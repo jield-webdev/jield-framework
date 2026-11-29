@@ -1,9 +1,10 @@
 # Jield migration: the mechanical first pass
 
-This standalone PHP 8.5 tool updates a consuming package or application for
-[`jield/framework` 0.1.0-alpha.1](https://packagist.org/packages/jield/framework).
-It needs no installed dependencies, network access or application bootstrap.
-Copy this entire directory into the framework package to distribute it.
+This standalone tool runs on PHP 8.5 or newer. It migrates an existing Laminas
+package or application to [`jield/framework` 0.1.0-alpha.1](https://packagist.org/packages/jield/framework).
+Get the tool before installing Jield by following the
+[getting-started steps](../../README.md#migrate-an-existing-laminas-application).
+If you copy the tool, keep `migrate.php` and `mapping.json` together.
 
 ## Run
 
@@ -11,8 +12,8 @@ Start from a Git checkout so you can review the resulting diff. From the target
 project root, preview and then apply:
 
 ```sh
-php tools/jield-migration/migrate.php --dry-run
-php tools/jield-migration/migrate.php --apply --report=/tmp/jield-migration-report.json
+php /path/to/jield-framework/tools/jield-migration/migrate.php --dry-run
+php /path/to/jield-framework/tools/jield-migration/migrate.php --apply --report=/tmp/jield-migration-report.json
 ```
 
 The default is a dry run. `--report` must name a new file outside the project.
@@ -20,22 +21,14 @@ The JSON report lists changed files, removed requirements and remaining review
 items. An error exits with status 1; review items alone do not indicate a failed
 mechanical conversion. Repeating the migration produces no further changes.
 
-To migrate another checkout or run the tool from an installed framework:
+From another working directory, pass the target project root explicitly.
 
 ```sh
-php /path/to/migrate.php --path=/path/to/package --dry-run
-php vendor/jield/framework/tools/jield-migration/migrate.php --path=. --apply
+php /path/to/jield-framework/tools/jield-migration/migrate.php --path=/path/to/package --dry-run
 ```
 
-For this application's Docker environment:
-
-```sh
-docker compose run --rm cli php /var/www/tools/jield-migration/migrate.php --path=/var/www --dry-run
-docker compose run --rm cli php /var/www/tools/jield-migration/migrate.php --path=/var/www --apply
-```
-
-When distributing with Composer, add `tools/jield-migration/migrate.php` to the
-framework's `bin` array. Its generated `vendor/bin/migrate.php` proxy is supported.
+You can also run the same script under `vendor/jield/framework` if the installed
+release includes it.
 
 ## What changes
 
@@ -89,21 +82,22 @@ composer validate --no-check-lock --no-plugins
 composer update --dry-run --with-all-dependencies --no-scripts --no-plugins
 ```
 
-Once dependencies resolve, install them, clear generated application caches and
-check the website and the **command list**, which exercises container creation:
+Once dependencies resolve, run `composer update`, clear generated application
+caches, and check the website and the **command list**, which exercises
+container creation. Use the application's CLI entry point.
 
 ```sh
-docker compose run --rm cli /var/www/bin/itea/run list --raw
+vendor/bin/laminas list --raw
 ```
 
 `--help` alone is insufficient to establish that application commands boot.
 Existing Doctrine-module executable wrappers are reported for adaptation to the
 application CLI. Dynamic autoload expressions, configuration keys and service
 IDs that are not class names require review. Existing test helpers may still
-bring in the old Laminas packages. Do not ignore platform requirements to hide
-these conflicts.
+bring in the old Laminas packages. For Composer on PHP 8.6, see the [PHP 8.6
+workflow](../../README.md#run-composer-in-docker).
 
-## Validation on this application
+## Validation on the ITEA application
 
 The working website returned HTTP 200 and the CLI listed application commands
 before migration. A separate copy was used for application-size conversion;

@@ -15,3 +15,7 @@ configuration can change during the 0.x prerelease series.
 This alpha uses development releases of several Laminas packages and Azure Blob
 Storage, Twig 4 alpha, and a Laminas Stdlib compatibility alias. See the
 [installation instructions](README.md) before adding it to another project.
+
+## [0.1.0-alpha.2]
+
+SOme

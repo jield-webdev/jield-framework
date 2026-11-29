@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$root = dirname(__DIR__, 2);
+$root      = dirname(__DIR__, 2);
 $directory = sys_get_temp_dir() . '/jield-consumer-' . bin2hex(random_bytes(6));
 mkdir($directory, 0700, true);
 
@@ -45,23 +45,23 @@ try {
         throw new RuntimeException('Package versions must come from tags, not composer.json.');
     }
     // Use the release tag in CI; test untagged commits as an unpublished alpha.
-    $version = getenv('GITHUB_REF_TYPE') === 'tag'
+    $version            = getenv('GITHUB_REF_TYPE') === 'tag'
         ? preg_replace('/^v/', '', getenv('GITHUB_REF_NAME'))
         : '0.1.0-alpha.1';
-    $stable = !str_contains($version, '-');
+    $stable             = !str_contains($version, '-');
     $package['version'] = $version;
-    $package['dist'] = ['type' => 'zip', 'url' => $archive];
-    $consumer = [
-        'name' => 'jield/framework-consumer-test',
-        'repositories' => [['type' => 'package', 'package' => $package]],
+    $package['dist']    = ['type' => 'zip', 'url' => $archive];
+    $consumer           = [
+        'name'          => 'jield/framework-consumer-test',
+        'repositories'  => [['type' => 'package', 'package' => $package]],
         'prefer-stable' => true,
-        'require' => ['jield/framework' => $version],
-        'scripts' => [
+        'require'       => ['jield/framework' => $version],
+        'scripts'       => [
             'post-update-cmd' => ['@php vendor/jield/framework/bin/build-pdf-fonts.php'],
         ],
     ];
     if (!$stable) {
-        $consumer['minimum-stability'] = 'dev';
+        $consumer['minimum-stability']                 = 'dev';
         $consumer['require']['laminas/laminas-stdlib'] = $package['require']['laminas/laminas-stdlib'];
     }
     file_put_contents(
@@ -69,7 +69,7 @@ try {
         json_encode($consumer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n",
     );
     $composer = getenv('COMPOSER_BINARY');
-    $command = $composer ? [PHP_BINARY, $composer] : ['composer'];
+    $command  = $composer ? [PHP_BINARY, $composer] : ['composer'];
     $run(
         [...$command, 'update', '--no-dev', '--prefer-dist', '--no-interaction', '--no-progress', '--no-plugins'],
         $directory,

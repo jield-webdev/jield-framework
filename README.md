@@ -2,26 +2,62 @@
 
 A modular PHP framework built on Laminas, Doctrine, and Twig.
 
-The first planned release is **0.1.0-alpha.1**, packaging the current `main`.
-The release path is 0.x alpha → 0.x beta → 0.x RC → **1.0.0**. Prerelease APIs
-and configuration can change; see [the release policy](docs/releases.md) and
+The migration and installation examples target **0.1.0-alpha.1**. The release
+path is 0.x alpha → 0.x beta → 0.x RC → **1.0.0**. Prerelease APIs and
+configuration can change. See the [release policy](docs/releases.md) and
 [changelog](CHANGELOG.md).
+
+## Migrate an existing Laminas application
+
+The standalone migration tool runs directly from a framework checkout with
+PHP 8.5 or newer. Start in the application's Git checkout, alongside its
+`composer.json`, and preview the changes before installing Jield.
+
+```sh
+git switch -c migrate-to-jield
+jield_setup=$(mktemp -d)
+git clone --depth 1 --branch main \
+  https://github.com/jield-webdev/jield-framework.git "$jield_setup/framework"
+php "$jield_setup/framework/tools/jield-migration/migrate.php" \
+  --dry-run --report="$jield_setup/preview.json"
+```
+
+Review `preview.json` in the temporary directory, then apply the migration and
+inspect the resulting Git diff.
+
+```sh
+php "$jield_setup/framework/tools/jield-migration/migrate.php" \
+  --apply --report="$jield_setup/applied.json"
+git status --short
+git diff
+```
+
+The tool adds the tagged alpha and its Composer settings, converts known
+Laminas classes and modules, and updates standard MVC bootstrap paths. Review
+`applied.json` for project-specific changes. If you get the package from Git,
+configure the repository as shown in [the installation instructions](#install-in-another-project).
+
+Use PHP 8.4 or 8.5 to run Composer, or follow the [PHP 8.6 Composer workflow](#run-composer-in-docker).
+
+```sh
+composer validate --no-check-lock
+composer update --dry-run --no-plugins --no-scripts
+```
+
+Once the dry run resolves, run `composer update`, clear generated application
+caches, and test the website and CLI command list (for example,
+`vendor/bin/laminas list --raw`). See the [migration tool guide](tools/jield-migration/README.md).
 
 ## Install in another project
 
-The current dependency stack supports PHP 8.4 and 8.5. Install the extensions
-required by Composer, including `igbinary` and `redis` (^6.0).
+Run the application on PHP 8.4 or 8.5. Install the extensions required by
+Composer, including `igbinary` and `redis` (^6.0).
 
-Until the repository is registered on Packagist, add its VCS URL to the **consuming application's root**`composer.json`:
+Merge these settings into the consuming application's root `composer.json`.
+Use `composer init` first if the application has no manifest.
 
 ```json
 {
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/jield-webdev/jield-framework"
-    }
-  ],
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
@@ -31,9 +67,15 @@ Until the repository is registered on Packagist, add its VCS URL to the **consum
 }
 ```
 
-Use the actual repository URL if the repository is hosted elsewhere. This works
-once `v0.1.0-alpha.1` has been pushed to that repository. For a private repository,
-configure Composer's authentication separately.
+`0.1.0-alpha.1` is available on Packagist. For a Git installation, add the
+repository that contains `v0.1.0-alpha.1` to the application's root configuration.
+Configure Composer authentication separately for a private repository.
+
+```sh
+composer config repositories.jield-framework vcs https://github.com/jield-webdev/jield-framework.git
+```
+
+Install the package and update the lock file.
 
 ```sh
 composer update
@@ -50,13 +92,12 @@ flag on `jield/framework` alone does not allow its development dependencies.
 `prefer-stable` keeps other packages on stable versions where constraints permit.
 Commit the application's lock file so deployments use the tested references.
 
-After Packagist registration, remove the VCS entry and use the same requirements.
-For deliberate updates within the first alpha series, replace the exact framework
-constraint with `~0.1.0@alpha`. To test the moving development branch, use
-`dev-main`; its Composer branch alias is `0.1.x-dev`.
+For another alpha or the moving `dev-main` branch (`0.1.x-dev`), use the Stdlib
+alias from that version's `composer.json`.
 
 When **another library** depends on this alpha, its final consuming application
-must carry the repository, stability configuration, and Stdlib alias too.
+must carry the stability configuration, the Stdlib alias, and any custom
+repository settings too.
 Composer does not inherit those root settings from libraries.
 
 ## Application bootstrap and PDF fonts
@@ -109,14 +150,23 @@ docker build --pull --build-arg PHP_VERSION=8.5 -t jield-composer:8.5 - < Docker
 docker build --pull --build-arg PHP_VERSION=8.6 -t jield-composer:8.6 - < Dockerfile
 ```
 
-Use either image with `install`, `update`, or any other Composer command. Composer
-uses your local user and group IDs when writing to the mounted checkout.
+Use any of these images with `install`, `update`, or another Composer command.
+Composer uses your local user and group IDs when writing to the mounted checkout.
 
 ```sh
 docker run --rm -it --user "$(id -u):$(id -g)" \
   --mount "type=bind,source=$PWD,target=/app" jield-composer:8.4 install
 docker run --rm -it --user "$(id -u):$(id -g)" \
-  --mount "type=bind,source=$PWD,target=/app" jield-composer:8.5 update
+  --mount "type=bind,source=$PWD,target=/app" jield-composer:8.6 update
+```
+
+The PHP 8.6 image tells Composer to ignore dependency PHP upper bounds. PHP
+minimums and extension requirements are still checked. When running Composer
+directly on PHP 8.6, use the same [Composer option](https://getcomposer.org/doc/03-cli.md#install-i).
+
+```sh
+composer install --ignore-platform-req=php+
+composer update --ignore-platform-req=php+
 ```
 
 ### Tag a release
