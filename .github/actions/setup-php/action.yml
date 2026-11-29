@@ -37,5 +37,6 @@ runs:
       run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
 
     - name: Verify PHP and extension requirements
+      continue-on-error: ${{ env.COMPOSER_IGNORE_PLATFORM_REQ == 'php+' }}
       shell: bash
       run: composer check-platform-reqs
