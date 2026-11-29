@@ -7,11 +7,11 @@ namespace Jield\Log\Factory;
 use Doctrine\DBAL\Connection;
 use Jield\Log\Handler\DoctrineDbalHandler;
 use Jield\Stdlib\Service;
-use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\HandlerInterface;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
+use Monolog\Processor\PsrLogMessageProcessor;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -43,7 +43,7 @@ final class LoggerFactory
         $loggerConfig = $config['loggers'][$loggerName] ?? ['name' => $loggerName, 'handlers' => []];
         $name = $loggerConfig['name'] ?? $loggerName;
 
-        $logger = new Logger($name);
+        $logger = new Logger($name, processors: [new PsrLogMessageProcessor()]);
 
         $handlers = $loggerConfig['handlers'] ?? [];
         foreach ($handlers as $handlerName) {
@@ -86,15 +86,18 @@ final class LoggerFactory
      */
     private function createStreamHandler(array $options): HandlerInterface
     {
-        $stream = $options['stream'] ?? 'data/log/app.log';
-        $level = $options['level'] ?? 'debug';
-        $bubble = $options['bubble'] ?? true;
+        [$defaultStream, $defaultLevel] = match (getenv('APP_ENV')) {
+            'dev' => ['var/log/dev.log', Level::Debug],
+            'prod' => ['php://stderr', Level::Warning],
+            default => ['data/log/app.log', Level::Debug],
+        };
+        $stream = $options['stream'] ?? null;
 
-        $handler = new StreamHandler($stream, $level, $bubble);
-        $formatter = new LineFormatter();
-        $handler->setFormatter($formatter);
-
-        return $handler;
+        return new StreamHandler(
+            $stream ?? $defaultStream,
+            $options['level'] ?? ($stream === null ? $defaultLevel : Level::Debug),
+            $options['bubble'] ?? true,
+        );
     }
 
     /**

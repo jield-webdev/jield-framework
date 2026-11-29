@@ -56,10 +56,6 @@ final class ConfigProvider
             'handlers' => [
                 'default' => [
                     'type' => 'stream',
-                    'options' => [
-                        'stream' => 'data/log/app.log',
-                        'level' => 'debug',
-                    ],
                 ],
                 'doctrine' => [
                     'type' => 'doctrine_dbal',

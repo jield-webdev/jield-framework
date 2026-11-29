@@ -130,6 +130,12 @@ PDF rendering should add these root scripts (adjust `vendor/` if customized):
 Run `composer pdf-fonts` once after adding the scripts. Font preparation downloads
 upstream font sources on its first run; later runs reuse generated fonts.
 
+## Logging
+
+Enable `Jield\Log\Module` to use Monolog 3 through `Psr\Log\LoggerInterface`.
+See the [logging guide](docs/logging.md) for destinations, configuration, and
+migrating from `laminas/laminas-log`.
+
 ## Development and releases
 
 ```sh

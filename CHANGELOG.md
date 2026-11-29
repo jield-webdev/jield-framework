@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Jield Log uses `var/log/dev.log` with `APP_ENV=dev` and stderr with
+  `APP_ENV=prod`. See the [logging guide](docs/logging.md).
+
 ## [0.1.0-alpha.1]
 
 The first Composer alpha packages the current `main` implementation. APIs and
