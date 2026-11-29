@@ -23,3 +23,7 @@ Fixed Mago issues and build in support for PHP 8.6
 ## [0.1.0-alpha.3]
 
 Some improvements on the migration code
+
+## [0.1.0-alpha.4]
+
+Upgrade jield-webdev/azure-blob-storage to dev-feature/upgrade-to-php86
