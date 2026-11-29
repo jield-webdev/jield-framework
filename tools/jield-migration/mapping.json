@@ -1,8 +1,8 @@
 {
     "framework": {
         "package": "jield/framework",
-        "version": "0.1.0-alpha.2",
-        "source": "https://github.com/jield-webdev/jield-framework/tree/v0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
+        "source": "https://github.com/jield-webdev/jield-framework/tree/v0.1.0-alpha.3",
         "require": {
             "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
             "psr/container": "^2",
