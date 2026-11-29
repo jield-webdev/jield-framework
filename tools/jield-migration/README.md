@@ -1,7 +1,8 @@
 # Jield migration: the mechanical first pass
 
 This standalone tool runs on PHP 8.5 or newer. It migrates an existing Laminas
-package or application to [`jield/framework` 0.1.0-alpha.1](https://packagist.org/packages/jield/framework).
+package or application to the version of `jield/framework` recorded in
+`mapping.json`.
 Get the tool before installing Jield by following the
 [getting-started steps](../../README.md#migrate-an-existing-laminas-application).
 If you copy the tool, keep `migrate.php` and `mapping.json` together.
@@ -115,20 +116,23 @@ the running checkout and its dependencies were left unchanged.
 
 ## Maintain the map
 
-The included map was generated from the checkout matching the published alpha
-(`4fbf901cb72ab0099c3b01bc20e5a2985049448c`). It includes Composer runtime
-requirements and exported symbols, so it can operate offline. It only converts
-to destinations actually present in that release. An existing framework
-requirement for a different version is rejected rather than silently changed.
+The map is generated from the checkout for the target release. It includes
+Composer runtime requirements and exported symbols, so it can operate offline.
+It only converts to destinations actually present in that release. The
+migration stops when the application already requires a different framework
+version.
 
 When targeting a new release, review the explicit package and relocation rules
 in `build-map.php`, regenerate against that release's checkout, and run the
 regression suite:
 
 ```sh
-php tools/jield-migration/build-map.php /path/to/jield-framework 0.1.0-alpha.1
+php tools/jield-migration/build-map.php /path/to/jield-framework 0.1.0-alpha.2
 php tools/jield-migration/test.php
 ```
+
+Commit the regenerated `mapping.json` before tagging. The release command
+verifies the map against the target version and the framework checkout.
 
 `--map=/path/to/mapping.json` selects another reviewed release map. A different
 version number alone does not establish compatibility with a new release.

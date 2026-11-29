@@ -2,7 +2,7 @@
 
 A modular PHP framework built on Laminas, Doctrine, and Twig.
 
-The migration and installation examples target **0.1.0-alpha.1**. The release
+The migration and installation examples target **0.1.0-alpha.2**. The release
 path is 0.x alpha → 0.x beta → 0.x RC → **1.0.0**. Prerelease APIs and
 configuration can change. See the [release policy](docs/releases.md) and
 [changelog](CHANGELOG.md).
@@ -61,14 +61,15 @@ Use `composer init` first if the application has no manifest.
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
-    "jield/framework": "0.1.0-alpha.1",
-    "laminas/laminas-stdlib": "4.0.x-dev as 3.21.0"
+    "jield/framework": "0.1.0-alpha.2",
+    "laminas/laminas-stdlib": "4.0.x-dev as 3.22.0"
   }
 }
 ```
 
-`0.1.0-alpha.1` is available on Packagist. For a Git installation, add the
-repository that contains `v0.1.0-alpha.1` to the application's root configuration.
+For a Packagist installation, use a version listed in the registry. For a Git
+installation, add the repository that contains the matching tag to the
+application's root configuration.
 Configure Composer authentication separately for a private repository.
 
 ```sh
@@ -171,12 +172,14 @@ composer update --ignore-platform-req=php+
 
 ### Tag a release
 
-After committing release changes on `main`:
+Regenerate the migration map for the target version and commit it with the
+release changes on `main`. Run the release commands with that same version.
 
 ```sh
-composer release -- 0.1.0-alpha.1 --dry-run
-composer release -- 0.1.0-alpha.1
-git push origin refs/tags/v0.1.0-alpha.1
+release_version=0.1.0-alpha.2
+composer release -- "$release_version" --dry-run
+composer release -- "$release_version"
+git push origin "refs/tags/v$release_version"
 ```
 
 The release command validates the version, phase order, changelog, clean `main`,

@@ -4,8 +4,8 @@
 declare(strict_types=1);
 
 // Run against a checkout of the release being targeted. No Composer autoloader is needed.
-if ($argc !== 3) {
-    fwrite(STDERR, "Usage: php build-map.php /path/to/jield-framework 0.1.0-alpha.1\n");
+if ($argc !== 3 && ($argc !== 4 || $argv[3] !== '--check')) {
+    fwrite(STDERR, "Usage: php build-map.php /path/to/jield-framework VERSION [--check]\n");
     exit(1);
 }
 
@@ -146,8 +146,22 @@ $map = [
     'renames' => $renames,
     'symbols' => $symbols,
 ];
-file_put_contents(
-    __DIR__ . '/mapping.json',
-    json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n",
-);
+$mapFile = __DIR__ . '/mapping.json';
+$contents = json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+if ($argc === 4) {
+    $existing = is_file($mapFile) ? file_get_contents($mapFile) : false;
+    if ($existing === false || str_replace("\r\n", "\n", $existing) !== $contents) {
+        fwrite(
+            STDERR,
+            "mapping.json is out of date for {$argv[2]}. Rerun build-map.php without --check and commit the result.\n",
+        );
+        exit(1);
+    }
+    fwrite(STDOUT, "Migration map matches {$argv[2]}.\n");
+    exit(0);
+}
+
+if (file_put_contents($mapFile, $contents) === false) {
+    throw new RuntimeException('Could not write ' . $mapFile);
+}
 fwrite(STDOUT, sprintf("Mapped %d symbols for %s.\n", count($symbols), $argv[2]));

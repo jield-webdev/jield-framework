@@ -36,23 +36,33 @@ cannot silently carry over into 1.0.0.
 2. Update dependencies deliberately in a development change with `composer
    update`, test them, and commit `composer.lock`. CI and releases use `composer
    install` with that lock; they never update dependencies while publishing.
-3. Commit all changes, push `main`, and wait for CI, including its consumer install
-   on PHP 8.4 and 8.5. Fetch tags and fast-forward local `main` before releasing.
-4. Run `composer release -- 0.1.0-alpha.1 --dry-run` and then `composer release --
-   0.1.0-alpha.1`. Each command runs the [complete local CI gate](ci.md), including
-   Composer metadata, PHP syntax, PHPStan, coding standards, Mago, PHPUnit, and
-   the dependency audit. Install Mago 1.59.0 before running the checks. The real
-   run creates an annotated `v0.1.0-alpha.1` tag
-   on the checked commit. The working tree must stay clean throughout.
-5. Push only that tag: `git push origin refs/tags/v0.1.0-alpha.1`. The GitHub
+3. Regenerate the migration map for the version you plan to tag. Review the
+   package and relocation rules in `tools/jield-migration/build-map.php` and run
+   the migration tests with PHP 8.5 or newer.
+
+   ```sh
+   release_version=0.1.0-alpha.2
+   php tools/jield-migration/build-map.php . "$release_version"
+   php tools/jield-migration/test.php
+   ```
+
+4. Commit the generated `mapping.json` and other release changes, push `main`,
+   and wait for CI, including its consumer install on PHP 8.4 and 8.5. Fetch
+   tags and fast-forward local `main` before releasing.
+5. Run `composer release -- "$release_version" --dry-run` and then
+   `composer release -- "$release_version"`. Each command verifies the committed
+   migration map for that version and runs the [complete local CI gate](ci.md).
+   Install Mago 1.59.0 before running the checks. The second command creates an
+   annotated tag on the checked commit. The working tree must stay clean throughout.
+6. Push the tag with `git push origin "refs/tags/v$release_version"`. The GitHub
    release workflow reruns every CI check and the consumer install, verifies the
    annotated tag and phase order with `--verify-tag`, then creates a
    GitHub prerelease for a suffixed tag or a stable release for 1.x and later.
    GitHub's generated source archives preserve runtime source, configuration,
    resources, bootstrap, and the PDF font builder; development tools and tests
    are excluded through `.gitattributes`.
-6. Verify the version is visible in the configured Composer registry. Install
-   `jield/framework:0.1.0-alpha.1` in a consuming application using the
+7. Verify the version is visible in the configured Composer registry. Install
+   `jield/framework` at the released version in a consuming application using the
    [README configuration](../README.md), then commit that application's lock.
    Deploy applications with `composer install --no-dev --prefer-dist
    --optimize-autoloader --no-interaction`, rather than updating on the server.

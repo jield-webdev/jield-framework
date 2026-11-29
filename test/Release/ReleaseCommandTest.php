@@ -16,6 +16,16 @@ final class ReleaseCommandTest extends TestCase
         $this->directory = sys_get_temp_dir() . '/jield-release-test-' . bin2hex(random_bytes(6));
         mkdir($this->directory . '/bin', 0700, true);
         copy(dirname(__DIR__, 2) . '/bin/release.php', $this->directory . '/bin/release.php');
+        $migrationDirectory = $this->directory . '/tools/jield-migration';
+        mkdir($migrationDirectory, 0700, true);
+        copy(dirname(__DIR__, 2) . '/tools/jield-migration/build-map.php', $migrationDirectory . '/build-map.php');
+        file_put_contents($this->directory . '/composer.json', json_encode([
+            'name' => 'jield/framework',
+            'homepage' => 'https://example.test/jield-framework',
+            'require' => ['php' => '^8.4'],
+            'autoload' => ['psr-4' => []],
+        ], JSON_THROW_ON_ERROR));
+        $this->buildMigrationMap('0.1.0-alpha.1');
         file_put_contents($this->directory . '/checks.php', '<?php exit((int) getenv("JIELD_RELEASE_CHECK_EXIT"));');
         file_put_contents($this->directory . '/CHANGELOG.md', implode("\n", [
             '## [0.1.0-alpha.1]',
@@ -129,6 +139,9 @@ final class ReleaseCommandTest extends TestCase
     public function testStableCanBeReleasedAfterAllPrereleasePhases(): void
     {
         $this->addPrereleaseTags();
+        $this->buildMigrationMap('1.0.0');
+        $this->git('add', 'tools/jield-migration/mapping.json');
+        $this->git('commit', '--quiet', '--message', 'Prepare stable migration map');
         [$status, $output] = $this->release('1.0.0');
 
         self::assertSame(0, $status, $output);
@@ -193,6 +206,29 @@ final class ReleaseCommandTest extends TestCase
         self::assertSame(1, $status);
         self::assertStringContainsString('Add a CHANGELOG.md entry', $output);
         self::assertSame('', $this->git('tag', '--list'));
+    }
+
+    public function testStaleMigrationMapPreventsRelease(): void
+    {
+        $manifest = $this->directory . '/composer.json';
+        $composer = json_decode(file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
+        $composer['require']['example/dependency'] = '^1';
+        file_put_contents($manifest, json_encode($composer, JSON_THROW_ON_ERROR));
+        $this->git('add', 'composer.json');
+        $this->git('commit', '--quiet', '--message', 'Update a runtime requirement');
+
+        [$status, $output] = $this->release('0.1.0-alpha.1');
+
+        self::assertSame(1, $status);
+        self::assertStringContainsString('mapping.json is out of date for 0.1.0-alpha.1', $output);
+        self::assertSame('', $this->git('tag', '--list'));
+        self::assertSame('', $this->git('status', '--porcelain'));
+    }
+
+    private function buildMigrationMap(string $version): void
+    {
+        [$status, $output] = $this->command([PHP_BINARY, 'tools/jield-migration/build-map.php', '.', $version]);
+        self::assertSame(0, $status, $output);
     }
 
     private function addPrereleaseTags(): void

@@ -110,6 +110,7 @@ try {
     if (!preg_match($changelogHeading, file_get_contents('CHANGELOG.md'))) {
         throw new RuntimeException('Add a CHANGELOG.md entry for ' . $version . ' before releasing.');
     }
+    $run([PHP_BINARY, 'tools/jield-migration/build-map.php', '.', $version, '--check']);
     if ($verifyTag) {
         fwrite(STDOUT, 'Verified ' . $tag . ' at ' . $commit . ".\n");
         exit(0);

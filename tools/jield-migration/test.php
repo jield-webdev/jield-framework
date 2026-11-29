@@ -137,7 +137,10 @@ PHP);
     $check($result->require->{'example/independent'} === '^2', 'Unrelated dependency was removed.');
     $check($result->require->{'ext-json'} === '*', 'Platform requirement was removed.');
     $check($result->require->{'ext-fileinfo'} === '*', 'Shared extension requirement was removed.');
-    $check($result->require->{'laminas/laminas-stdlib'} === '4.0.x-dev as 3.21.0', 'Root-only alias was lost.');
+    $check(
+        $result->require->{'laminas/laminas-stdlib'} === $map['framework']['require']['laminas/laminas-stdlib'],
+        'Root-only alias was lost.',
+    );
     $check($result->{'minimum-stability'} === 'dev' && $result->{'prefer-stable'}, 'Alpha stability settings missing.');
     $check($result->extra->empty instanceof stdClass, 'Empty JSON object changed to an array.');
     $check($result->extra->laminas->module === 'Jield\\Bootstrap5', 'Composer module metadata not converted.');
