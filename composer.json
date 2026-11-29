@@ -123,10 +123,7 @@
       "Jield\\Cors\\": "src/cors",
       "Jield\\Test\\": "src/test",
       "Jield\\Stdlib\\": "src/stdlib"
-    },
-    "files": [
-      "src/error-handler/HeroFunction.php"
-    ]
+    }
   },
   "autoload-dev": {
     "psr-4": {

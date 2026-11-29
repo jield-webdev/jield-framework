@@ -9738,16 +9738,16 @@
         },
         {
             "name": "tecnickcom/tc-lib-pdf",
-            "version": "8.87.1",
+            "version": "8.88.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tecnickcom/tc-lib-pdf.git",
-                "reference": "55d47ea33b0b2724ca94fe1d490e5369e3b1807a"
+                "reference": "f848c70379c24e746573729398d182e1435f5c2d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/55d47ea33b0b2724ca94fe1d490e5369e3b1807a",
-                "reference": "55d47ea33b0b2724ca94fe1d490e5369e3b1807a",
+                "url": "https://api.github.com/repos/tecnickcom/tc-lib-pdf/zipball/f848c70379c24e746573729398d182e1435f5c2d",
+                "reference": "f848c70379c24e746573729398d182e1435f5c2d",
                 "shasum": ""
             },
             "require": {
@@ -9820,8 +9820,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-29T14:59:16+00:00",
-            "published-time": "2026-11-29T15:07:17+00:00"
+            "time": "2026-11-29T18:52:53+00:00",
+            "published-time": "2026-11-29T18:57:17+00:00"
         },
         {
             "name": "tecnickcom/tc-lib-pdf-encrypt",
