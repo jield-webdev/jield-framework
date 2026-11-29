@@ -198,7 +198,7 @@
     "release:check": "Run the complete local quality gate before tagging a release (requires Mago 1.59.0).",
     "mago:check": "Check formatting, lint rules, and static analysis with Mago 1.59.0.",
     "security:check": "Audit locked dependencies for security advisories and abandoned packages.",
-    "release": "Check and tag a release on main: composer release -- 0.1.0-alpha.1 [--dry-run].",
+    "release": "Prepare, check, and tag a release on main with composer release -- VERSION [--dry-run].",
     "test:consumer": "Install the committed distribution archive in a separate Composer application."
   }
 }

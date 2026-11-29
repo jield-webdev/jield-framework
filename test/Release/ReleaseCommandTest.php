@@ -27,8 +27,27 @@ final class ReleaseCommandTest extends TestCase
         ], JSON_THROW_ON_ERROR));
         $this->buildMigrationMap('0.1.0-alpha.1');
         file_put_contents($this->directory . '/checks.php', '<?php exit((int) getenv("JIELD_RELEASE_CHECK_EXIT"));');
+        file_put_contents($this->directory . '/README.md', <<<'MARKDOWN'
+            The migration and installation examples target **0.1.0-alpha.1**.
+
+            ```json
+            {
+              "require": {
+                "jield/framework": "0.1.0-alpha.1"
+              }
+            }
+            ```
+
+            The first release was 0.1.0-alpha.1.
+            MARKDOWN);
         file_put_contents($this->directory . '/CHANGELOG.md', implode("\n", [
+            '# Changelog',
+            '',
+            '## [Unreleased]',
+            '',
             '## [0.1.0-alpha.1]',
+            '- First alpha.',
+            '',
             '## [0.2.0-beta.1]',
             '## [0.9.0-RC.1]',
             '## [1.0.0]',
@@ -62,20 +81,67 @@ final class ReleaseCommandTest extends TestCase
 
     public function testAlphaCreatesAnAnnotatedTagOnTheCheckedCommit(): void
     {
+        $commit = $this->git('rev-parse', 'HEAD');
         [$status, $output] = $this->release('0.1.0-alpha.1');
 
         self::assertSame(0, $status, $output);
         self::assertSame('tag', $this->git('cat-file', '-t', 'v0.1.0-alpha.1'));
-        self::assertSame($this->git('rev-parse', 'HEAD'), $this->git('rev-parse', 'v0.1.0-alpha.1^{}'));
+        self::assertSame($commit, $this->git('rev-parse', 'v0.1.0-alpha.1^{}'));
     }
 
-    public function testDryRunCreatesNoTag(): void
+    public function testDryRunPreviewsReleaseFilesAndKeepsTheCheckoutClean(): void
     {
-        [$status, $output] = $this->release('0.1.0-alpha.1', dryRun: true);
+        $this->commitUnreleasedNotes();
+        $commit = $this->git('rev-parse', 'HEAD');
+        [$status, $output] = $this->release('v0.1.0-alpha.2', dryRun: true);
 
         self::assertSame(0, $status, $output);
+        self::assertStringContainsString(
+            'Would update and commit CHANGELOG.md, README.md, tools/jield-migration/mapping.json.',
+            $output,
+        );
         self::assertStringContainsString('No tag created.', $output);
         self::assertSame('', $this->git('tag', '--list'));
+        self::assertSame('', $this->git('status', '--porcelain'));
+        self::assertSame($commit, $this->git('rev-parse', 'HEAD'));
+    }
+
+    public function testReleaseCommitsTheUpdatedFilesAndTagsThatCommit(): void
+    {
+        $this->commitUnreleasedNotes();
+        $base = $this->git('rev-parse', 'HEAD');
+        $this->git('tag', 'v0.1.0-alpha.1');
+        [$status, $output] = $this->release('0.1.0-alpha.2');
+
+        self::assertSame(0, $status, $output);
+        self::assertSame($base, $this->git('rev-parse', 'HEAD^'));
+        self::assertSame('tag', $this->git('cat-file', '-t', 'v0.1.0-alpha.2'));
+        self::assertSame($this->git('rev-parse', 'HEAD'), $this->git('rev-parse', 'v0.1.0-alpha.2^{}'));
+        self::assertSame(
+            "CHANGELOG.md\nREADME.md\ntools/jield-migration/mapping.json",
+            $this->git('diff', '--name-only', 'HEAD^', 'HEAD'),
+        );
+        self::assertSame('', $this->git('status', '--porcelain'));
+
+        $readme = $this->git('show', 'HEAD:README.md');
+        self::assertStringContainsString('examples target **0.1.0-alpha.2**', $readme);
+        self::assertStringContainsString('"jield/framework": "0.1.0-alpha.2"', $readme);
+        self::assertStringContainsString('The first release was 0.1.0-alpha.1.', $readme);
+        $changelog = $this->git('show', 'HEAD:CHANGELOG.md');
+        self::assertStringContainsString("## [Unreleased]\n\n## [0.1.0-alpha.2]\n\n- Pending update.", $changelog);
+        self::assertStringContainsString("## [0.1.0-alpha.1]\n- First alpha.", $changelog);
+
+        $map = json_decode(
+            $this->git('show', 'HEAD:tools/jield-migration/mapping.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        self::assertSame('0.1.0-alpha.2', $map['framework']['version']);
+        self::assertSame('https://example.test/jield-framework/tree/v0.1.0-alpha.2', $map['framework']['source']);
+
+        $this->git('checkout', '--quiet', '--detach', 'v0.1.0-alpha.2');
+        [$status, $output] = $this->command([PHP_BINARY, 'bin/release.php', '0.1.0-alpha.2', '--verify-tag']);
+        self::assertSame(0, $status, $output);
     }
 
     public function testDirtyWorkingTreeCannotBeReleased(): void
@@ -88,12 +154,41 @@ final class ReleaseCommandTest extends TestCase
         self::assertSame('', $this->git('tag', '--list'));
     }
 
-    public function testFailedQualityChecksCreateNoTag(): void
+    public function testFailedQualityChecksKeepTheCheckoutClean(): void
     {
-        [$status, $output] = $this->release('0.1.0-alpha.1', checkStatus: 2);
+        $this->commitUnreleasedNotes();
+        $commit = $this->git('rev-parse', 'HEAD');
+        [$status, $output] = $this->release('0.1.0-alpha.2', checkStatus: 2);
 
         self::assertSame(1, $status, $output);
         self::assertSame('', $this->git('tag', '--list'));
+        self::assertSame('', $this->git('status', '--porcelain'));
+        self::assertSame($commit, $this->git('rev-parse', 'HEAD'));
+    }
+
+    public function testFailedCommitRestoresTheFilesAndAllowsARetry(): void
+    {
+        $this->git('rm', 'tools/jield-migration/mapping.json');
+        $this->commitUnreleasedNotes();
+        $commit = $this->git('rev-parse', 'HEAD');
+        $hooks = $this->directory . '/.git/release-test-hooks';
+        mkdir($hooks, 0700);
+        $this->git('config', 'core.hooksPath', $hooks);
+        $hook = $hooks . '/pre-commit';
+        file_put_contents($hook, "#!/bin/sh\nexit 1\n");
+        chmod($hook, 0700);
+        [$status, $output] = $this->release('0.1.0-alpha.2');
+
+        self::assertSame(1, $status, $output);
+        self::assertStringContainsString('Command failed: git commit', $output);
+        self::assertSame('', $this->git('tag', '--list'));
+        self::assertSame('', $this->git('status', '--porcelain'));
+        self::assertSame($commit, $this->git('rev-parse', 'HEAD'));
+
+        unlink($hook);
+        [$status, $output] = $this->release('0.1.0-alpha.2');
+        self::assertSame(0, $status, $output);
+        self::assertSame('tag', $this->git('cat-file', '-t', 'v0.1.0-alpha.2'));
     }
 
     public function testReleasesMustUseMain(): void
@@ -139,13 +234,13 @@ final class ReleaseCommandTest extends TestCase
     public function testStableCanBeReleasedAfterAllPrereleasePhases(): void
     {
         $this->addPrereleaseTags();
-        $this->buildMigrationMap('1.0.0');
-        $this->git('add', 'tools/jield-migration/mapping.json');
-        $this->git('commit', '--quiet', '--message', 'Prepare stable migration map');
+        $this->commitUnreleasedNotes();
+        $changelog = $this->git('show', 'HEAD:CHANGELOG.md');
         [$status, $output] = $this->release('1.0.0');
 
         self::assertSame(0, $status, $output);
         self::assertSame('tag', $this->git('cat-file', '-t', 'v1.0.0'));
+        self::assertSame($changelog, $this->git('show', 'HEAD:CHANGELOG.md'));
     }
 
     public function testPublishedVersionCannotBeReused(): void
@@ -208,7 +303,7 @@ final class ReleaseCommandTest extends TestCase
         self::assertSame('', $this->git('tag', '--list'));
     }
 
-    public function testStaleMigrationMapPreventsRelease(): void
+    public function testReleaseRebuildsTheMapAfterARequirementChanges(): void
     {
         $manifest = $this->directory . '/composer.json';
         $composer = json_decode(file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
@@ -219,10 +314,38 @@ final class ReleaseCommandTest extends TestCase
 
         [$status, $output] = $this->release('0.1.0-alpha.1');
 
+        self::assertSame(0, $status, $output);
+        $map = json_decode(
+            $this->git('show', 'v0.1.0-alpha.1:tools/jield-migration/mapping.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        self::assertSame('^1', $map['framework']['require']['example/dependency']);
+    }
+
+    public function testVerificationRejectsAStaleMigrationMap(): void
+    {
+        $this->buildMigrationMap('0.1.0-alpha.2');
+        $this->git('add', 'tools/jield-migration/mapping.json');
+        $this->git('commit', '--quiet', '--message', 'Prepare the wrong migration map');
+        $this->git('tag', '--annotate', 'v0.1.0-alpha.1', '--message', 'Stale metadata');
+        $commit = $this->git('rev-parse', 'HEAD');
+        [$status, $output] = $this->command([PHP_BINARY, 'bin/release.php', '0.1.0-alpha.1', '--verify-tag']);
+
         self::assertSame(1, $status);
         self::assertStringContainsString('mapping.json is out of date for 0.1.0-alpha.1', $output);
-        self::assertSame('', $this->git('tag', '--list'));
+        self::assertSame('v0.1.0-alpha.1', $this->git('tag', '--list'));
         self::assertSame('', $this->git('status', '--porcelain'));
+        self::assertSame($commit, $this->git('rev-parse', 'HEAD'));
+    }
+
+    private function commitUnreleasedNotes(): void
+    {
+        $path = $this->directory . '/CHANGELOG.md';
+        $notes = str_replace('## [Unreleased]', "## [Unreleased]\n\n- Pending update.", file_get_contents($path));
+        file_put_contents($path, $notes);
+        $this->git('add', 'CHANGELOG.md');
+        $this->git('commit', '--quiet', '--message', 'Add release notes');
     }
 
     private function buildMigrationMap(string $version): void

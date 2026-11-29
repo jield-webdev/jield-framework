@@ -4,8 +4,8 @@
 declare(strict_types=1);
 
 // Run against a checkout of the release being targeted. No Composer autoloader is needed.
-if ($argc !== 3 && ($argc !== 4 || $argv[3] !== '--check')) {
-    fwrite(STDERR, "Usage: php build-map.php /path/to/jield-framework VERSION [--check]\n");
+if ($argc !== 3 && ($argc !== 4 || !in_array($argv[3], ['--check', '--stdout'], true))) {
+    fwrite(STDERR, "Usage: php build-map.php /path/to/jield-framework VERSION [--check | --stdout]\n");
     exit(1);
 }
 
@@ -148,7 +148,11 @@ $map = [
 ];
 $mapFile = __DIR__ . '/mapping.json';
 $contents = json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
-if ($argc === 4) {
+if (($argv[3] ?? null) === '--stdout') {
+    fwrite(STDOUT, $contents);
+    exit(0);
+}
+if (($argv[3] ?? null) === '--check') {
     $existing = is_file($mapFile) ? file_get_contents($mapFile) : false;
     if ($existing === false || str_replace("\r\n", "\n", $existing) !== $contents) {
         fwrite(

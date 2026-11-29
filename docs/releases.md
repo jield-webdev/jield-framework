@@ -30,33 +30,29 @@ cannot silently carry over into 1.0.0.
 
 ## Prepare and publish
 
-1. Work on `main`. Review the changelog entry, dependency changes, and application
-   upgrade notes. For the first alpha, release the current implementation plus
-   this packaging setup as `0.1.0-alpha.1`.
+1. Work on `main`. Put release notes under `Unreleased` or under the target
+   version in `CHANGELOG.md`. Review dependency changes and application upgrade
+   notes.
 2. Update dependencies deliberately in a development change with `composer
    update`, test them, and commit `composer.lock`. CI and releases use `composer
    install` with that lock; they never update dependencies while publishing.
-3. Regenerate the migration map for the version you plan to tag. Review the
-   package and relocation rules in `tools/jield-migration/build-map.php` and run
-   the migration tests with PHP 8.5 or newer.
-
-   ```sh
-   release_version=0.1.0-alpha.2
-   php tools/jield-migration/build-map.php . "$release_version"
-   php tools/jield-migration/test.php
-   ```
-
-4. Commit the generated `mapping.json` and other release changes, push `main`,
-   and wait for CI, including its consumer install on PHP 8.4 and 8.5. Fetch
-   tags and fast-forward local `main` before releasing.
-5. Run `composer release -- "$release_version" --dry-run` and then
-   `composer release -- "$release_version"`. Each command verifies the committed
-   migration map for that version and runs the [complete local CI gate](ci.md).
-   Install Mago 1.59.0 before running the checks. The second command creates an
-   annotated tag on the checked commit. The working tree must stay clean throughout.
-6. Push the tag with `git push origin "refs/tags/v$release_version"`. The GitHub
-   release workflow reruns every CI check and the consumer install, verifies the
-   annotated tag and phase order with `--verify-tag`, then creates a
+3. Review any changes to the package and relocation rules in
+   `tools/jield-migration/build-map.php`. Run
+   `php tools/jield-migration/test.php` with PHP 8.5 or newer.
+4. Commit the release notes and any code changes. Fetch tags and fast-forward
+   local `main` before releasing.
+5. Set `release_version` to the version you plan to publish. Run
+   `composer release -- "$release_version" --dry-run` and then
+   `composer release -- "$release_version"`. Both commands run the
+   [complete local CI gate](ci.md), which requires Mago 1.59.0. The dry run
+   previews the file changes. The release command regenerates the migration map,
+   updates the README installation version, and promotes the `Unreleased` notes
+   when the version has no changelog entry. It commits those updates as needed
+   and creates an annotated tag on the resulting commit.
+6. Push `main` and wait for CI, including consumer installation on PHP 8.4 and
+   8.5. Then push the tag with `git push origin "refs/tags/v$release_version"`.
+   The GitHub release workflow reruns every CI check and the consumer install,
+   verifies the annotated tag and release files with `--verify-tag`, then creates a
    GitHub prerelease for a suffixed tag or a stable release for 1.x and later.
    GitHub's generated source archives preserve runtime source, configuration,
    resources, bootstrap, and the PDF font builder; development tools and tests

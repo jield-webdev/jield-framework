@@ -32,7 +32,7 @@ git status --short
 git diff
 ```
 
-The tool adds the tagged alpha and its Composer settings, converts known
+The tool adds the target framework version and its Composer settings, converts known
 Laminas classes and modules, and updates standard MVC bootstrap paths. Review
 `applied.json` for project-specific changes. If you get the package from Git,
 configure the repository as shown in [the installation instructions](#install-in-another-project).
@@ -172,18 +172,26 @@ composer update --ignore-platform-req=php+
 
 ### Tag a release
 
-Regenerate the migration map for the target version and commit it with the
-release changes on `main`. Run the release commands with that same version.
+Add release notes under `Unreleased` or under the target version in
+`CHANGELOG.md`, then commit your changes on `main`. Set `release_version`
+to the version you plan to publish.
 
 ```sh
-release_version=0.1.0-alpha.2
+release_version=VERSION
 composer release -- "$release_version" --dry-run
 composer release -- "$release_version"
+git push origin main
+```
+
+The dry run previews the changed files. The release command runs the same
+checks, commits the updated migration map, installation version, and release
+notes when needed, and creates an annotated local tag. After CI passes on
+`main`, publish the tag.
+
+```sh
 git push origin "refs/tags/v$release_version"
 ```
 
-The release command validates the version, phase order, changelog, clean `main`,
-and quality checks before creating an annotated local tag. Publishing and the
-1.0.0 acceptance criteria are described in [the release guide](docs/releases.md).
+See [the release guide](docs/releases.md) for publishing and the 1.0.0 acceptance criteria.
 
 Jield BV

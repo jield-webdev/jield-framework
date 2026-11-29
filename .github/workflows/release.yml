@@ -175,6 +175,11 @@ jobs:
           version="${RELEASE_TAG#v}"
           php bin/release.php "$version" --verify-tag
           notes="$RUNNER_TEMP/release-notes.md"
-          awk -v heading="## [$version]" '$0 == heading { found = 1; next } found && /^## / { exit } found { print }' CHANGELOG.md > "$notes"
+          awk -v heading="## [$version]" '
+            { sub(/\r$/, "") }
+            $0 == heading || index($0, heading " ") == 1 || index($0, heading "\t") == 1 { found = 1; next }
+            found && /^##[ \t]+/ { exit }
+            found { print }
+          ' CHANGELOG.md > "$notes"
           test -s "$notes"
           gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes-file "$notes" "${flags[@]}"

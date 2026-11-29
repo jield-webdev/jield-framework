@@ -122,17 +122,15 @@ It only converts to destinations actually present in that release. The
 migration stops when the application already requires a different framework
 version.
 
-When targeting a new release, review the explicit package and relocation rules
-in `build-map.php`, regenerate against that release's checkout, and run the
-regression suite:
+The release command regenerates and commits the map for the target version.
+Review changes to the package and relocation rules in `build-map.php` with
+the regression suite. To generate a map from a specific framework checkout,
+pass the checkout and its version.
 
 ```sh
-php tools/jield-migration/build-map.php /path/to/jield-framework 0.1.0-alpha.2
+php tools/jield-migration/build-map.php /path/to/jield-framework VERSION
 php tools/jield-migration/test.php
 ```
-
-Commit the regenerated `mapping.json` before tagging. The release command
-verifies the map against the target version and the framework checkout.
 
 `--map=/path/to/mapping.json` selects another reviewed release map. A different
 version number alone does not establish compatibility with a new release.
