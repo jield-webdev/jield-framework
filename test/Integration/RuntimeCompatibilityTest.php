@@ -23,20 +23,29 @@ use Jield\GoogleAnalytics\View\Helper\Script\Gajs;
 use Jield\ModuleManager\Listener\ConfigListener;
 use Jield\ModuleManager\Listener\ServiceListener;
 use Jield\ModuleManager\ModuleEvent;
+use Jield\Mvc\Application;
+use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Navigation\View\Navigation;
 use Jield\Mvc\View\Renderer\PhpRenderer;
 use Jield\Stdlib\Value;
 use Laminas\Escaper\Escaper;
-use Laminas\Translator\TranslatorInterface;
-use Laminas\View\Helper\Doctype;
+use Laminas\Http\Request;
+use Laminas\Navigation\ConfigProvider as NavigationConfigProvider;
+use Laminas\Navigation\Navigation as NavigationContainer;
+use Laminas\Router\Http\Literal;
+use Laminas\Router\Http\TreeRouteStack;
+use Laminas\Router\RoutePluginManager;
 use Laminas\ServiceManager\Exception\CyclicAliasException;
 use Laminas\ServiceManager\ServiceManager;
+use Laminas\Translator\TranslatorInterface;
+use Laminas\View\Helper\Doctype;
 use Laminas\View\Helper\EscapeHtml;
 use Laminas\View\Helper\HeadScript;
 use Laminas\View\HelperPluginManager;
 use Laminas\View\Renderer\PhpRenderer as NativeRenderer;
 use Laminas\View\Resolver\TemplateMapResolver;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 final class RuntimeCompatibilityTest extends TestCase
 {
@@ -118,6 +127,39 @@ final class RuntimeCompatibilityTest extends TestCase
 
         self::assertSame($manager, $navigation->getPluginManager());
         self::assertSame($renderer, $manager->get('breadcrumbs')->getView());
+    }
+
+    public function testLaminasNavigationConfigProviderWorksWithServiceManager(): void
+    {
+        $services = new ServiceManager(new NavigationConfigProvider()->getDependencyConfig());
+        $services->setService('config', [
+            'navigation' => [
+                'default' => [['label' => 'Home', 'uri' => '/']],
+                'special' => [['label' => 'Special', 'route' => 'special']],
+            ],
+        ]);
+        $router = new TreeRouteStack(new RoutePluginManager($services), [
+            'special' => new Literal('special', '/special'),
+        ]);
+        $application = $this->createStub(Application::class);
+        $application->method('getMvcEvent')->willReturn(new MvcEvent()->setRequest(new Request())->setRouter($router));
+        $services->setService('Application', $application);
+        $services->setFactory(
+            'ViewHelperManager',
+            static fn(ContainerInterface $container): HelperPluginManager => new HelperPluginManager($container),
+        );
+
+        $default = $services->get('navigation');
+        self::assertInstanceOf(NavigationContainer::class, $default);
+        self::assertSame('/', $default->findOneBy('label', 'Home')?->getHref());
+
+        $named = $services->get('Laminas\\Navigation\\Special');
+        self::assertInstanceOf(NavigationContainer::class, $named);
+        self::assertSame('/special', $named->findOneBy('label', 'Special')?->getHref());
+
+        $helpers = $services->get('ViewHelperManager');
+        self::assertInstanceOf(HelperPluginManager::class, $helpers);
+        self::assertInstanceOf(Navigation::class, $helpers->get('navigation'));
     }
 
     public function testUnlabeledControlsRenderWithATranslator(): void
