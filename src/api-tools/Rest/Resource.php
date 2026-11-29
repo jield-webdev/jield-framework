@@ -414,7 +414,6 @@ class Resource implements ResourceInterface
      * layer to select the current page based on the query string or route.
      */
     // Variadic parameters are optional in PHP; Mago currently counts this one as required.
-    // @mago-expect analysis:incompatible-parameter-count
     #[Override]
     public function fetchAll(...$params): object|false|array
     {

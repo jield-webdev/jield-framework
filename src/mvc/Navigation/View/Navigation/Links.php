@@ -542,14 +542,11 @@ class Links extends AbstractHelper
             $found[] = $chapter;
         }
 
-        switch (count($found)) {
-            case 0:
-                return null;
-            case 1:
-                return $found[0];
-            default:
-                return $found;
-        }
+        return match (count($found)) {
+            0 => null,
+            1 => $found[0],
+            default => $found,
+        };
     }
 
     /**
@@ -576,14 +573,11 @@ class Links extends AbstractHelper
             }
         }
 
-        switch (count($found)) {
-            case 0:
-                return null;
-            case 1:
-                return $found[0];
-            default:
-                return $found;
-        }
+        return match (count($found)) {
+            0 => null,
+            1 => $found[0],
+            default => $found,
+        };
     }
 
     /**
@@ -618,14 +612,11 @@ class Links extends AbstractHelper
             }
         }
 
-        switch (count($found)) {
-            case 0:
-                return null;
-            case 1:
-                return $found[0];
-            default:
-                return $found;
-        }
+        return match (count($found)) {
+            0 => null,
+            1 => $found[0],
+            default => $found,
+        };
     }
 
     /**

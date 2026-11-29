@@ -65,6 +65,25 @@ final class CompatibilityTest extends TestCase
         self::assertSame('GET, POST', $response->getHeaders()->get('Access-Control-Allow-Methods')->getFieldValue());
     }
 
+    public function testCorsOriginComparisonHandlesDefaultAndExplicitPorts(): void
+    {
+        $request = new Request();
+        $request->getHeaders()->addHeaderLine('Origin', 'https://api.example.test');
+        $service = new CorsService(new CorsOptions());
+
+        $request->setUri('https://api.example.test:443/resource?limit=10');
+        self::assertFalse($service->isCorsRequest($request));
+
+        $request->setUri('https://api.example.test:8443/resource');
+        self::assertTrue($service->isCorsRequest($request));
+
+        $request->setUri('http://api.example.test/resource');
+        self::assertTrue($service->isCorsRequest($request));
+
+        $request->setUri('https:/resource');
+        self::assertTrue($service->isCorsRequest($request));
+    }
+
     public function testDoctrineAuthenticationFactoryUsesItsNamedConfiguration(): void
     {
         $repository = $this->createStub(ObjectRepository::class);

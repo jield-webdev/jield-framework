@@ -198,9 +198,9 @@ class RestControllerFactory implements AbstractFactoryInterface
                     // the whitelisted query parameters in order to seed the
                     // collection route options.
                     $whitelist = $value;
-                    $controller->getEventManager()->attach(eventName: 'getList.pre', listener: static function (Event $e) use (
-                        $whitelist,
-                    ): void {
+                    $controller->getEventManager()->attach(eventName: 'getList.pre', listener: static function (
+                        Event $e,
+                    ) use ($whitelist): void {
                         $controller = $e->getTarget();
                         if (!$controller instanceof RestController) {
                             return;
@@ -246,7 +246,9 @@ class RestControllerFactory implements AbstractFactoryInterface
                         $resource->setQueryParams(params: $params);
                     });
 
-                    $controller->getEventManager()->attach(eventName: 'getList.post', listener: static function (Event $e): void {
+                    $controller->getEventManager()->attach(eventName: 'getList.post', listener: static function (
+                        Event $e,
+                    ): void {
                         $controller = $e->getTarget();
                         if (!$controller instanceof RestController) {
                             return;

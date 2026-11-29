@@ -164,7 +164,7 @@ abstract class AutoloaderFactory
         }
 
         $autoloader = static::$loaders[$autoloaderClass];
-        spl_autoload_unregister([$autoloader, 'autoload']);
+        spl_autoload_unregister($autoloader->autoload(...));
         unset(static::$loaders[$autoloaderClass]);
         return true;
     }

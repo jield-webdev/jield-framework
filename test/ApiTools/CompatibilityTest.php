@@ -8,6 +8,7 @@ use ArrayObject;
 use Jield\ApiTools\ContentNegotiation\ContentNegotiationOptions;
 use Jield\ApiTools\ContentNegotiation\MultipartContentParser;
 use Jield\ApiTools\Hal\EntityHydratorManager;
+use Jield\ApiTools\Hal\Exception\InvalidArgumentException;
 use Jield\ApiTools\Hal\Extractor\EntityExtractor;
 use Jield\ApiTools\Hal\Link\Link;
 use Jield\ApiTools\Hal\Link\LinkCollection;
@@ -19,6 +20,7 @@ use Laminas\Http\Header\ContentType;
 use Laminas\Http\Request;
 use Laminas\Hydrator\HydratorPluginManager;
 use Laminas\ServiceManager\ServiceManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class CompatibilityTest extends TestCase
@@ -101,6 +103,27 @@ final class CompatibilityTest extends TestCase
         $links->idempotentAdd($second);
         self::assertSame([$first, $second], $links->get('item'));
         self::assertNull($links->get('missing'));
+    }
+
+    public function testHalLinkRetainsTheOriginalRelativeUrl(): void
+    {
+        $url = '../items?q=two+words#details';
+
+        self::assertSame($url, new Link('item')->setUrl($url)->getHref());
+    }
+
+    #[DataProvider('invalidHalUrls')]
+    public function testHalLinkRejectsInvalidUrls(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Link('item')->setUrl($url);
+    }
+
+    public static function invalidHalUrls(): iterable
+    {
+        yield 'empty reference' => [''];
+        yield 'malformed host' => ['https://[invalid]/'];
+        yield 'unsupported scheme' => ['javascript:alert(1)'];
     }
 
     public function testResourceEventsExtractRequestsFromBothArrayFormats(): void

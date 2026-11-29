@@ -26,8 +26,8 @@ use Laminas\Stdlib\Exception\LogicException;
 use Laminas\Stdlib\Parameters;
 use Laminas\Stdlib\RequestInterface;
 use Laminas\Stdlib\ResponseInterface;
-use Laminas\Uri\Http as HttpUri;
 use Laminas\View\Model\ModelInterface;
+use League\Uri\Uri;
 use Override;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -246,7 +246,7 @@ abstract class AbstractControllerTestCase extends TestCase
             WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)->getPost(),
             'toArray',
         );
-        $uri = new HttpUri($url);
+        $uri = Uri::new($url);
         $queryString = $uri->getQuery();
 
         if (null !== $queryString) {
@@ -286,10 +286,8 @@ abstract class AbstractControllerTestCase extends TestCase
             $request,
             \Laminas\Http\Request::class,
         )->setPost(new Parameters(Value::nullableArray($post)));
-        WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)->setUri($uri);
-        WebmozartAssert::isInstanceOf($request, Request::class)->setRequestUri(
-            WebmozartAssert::string($uri->getPath()),
-        );
+        WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)->setUri($url);
+        WebmozartAssert::isInstanceOf($request, Request::class)->setRequestUri($uri->getPath());
 
         return $this;
     }
@@ -605,7 +603,7 @@ abstract class AbstractControllerTestCase extends TestCase
     {
         $controllerClass = $this->getControllerFullClassName();
         $position = strrpos($controllerClass, '\\');
-        $match = substr($controllerClass, ($position ? $position : -1) + 1);
+        $match = substr($controllerClass, ($position ?: -1) + 1);
         $match = strtolower($match);
         $controller = strtolower($controller);
         if ($controller !== $match) {
@@ -630,7 +628,7 @@ abstract class AbstractControllerTestCase extends TestCase
     {
         $controllerClass = $this->getControllerFullClassName();
         $position = strrpos($controllerClass, '\\');
-        $match = substr($controllerClass, ($position ? $position : -1) + 1);
+        $match = substr($controllerClass, ($position ?: -1) + 1);
         $match = strtolower($match);
         $controller = strtolower($controller);
         if ($controller === $match) {

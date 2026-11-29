@@ -138,7 +138,7 @@ class InjectTemplateListener extends AbstractListenerAggregate
             if (is_string($replacement)) {
                 $mapped = rtrim($replacement, '/') . '/';
                 $controller = substr($controller, strlen(Assert::string($namespace)) + 1);
-                $controller = $controller ? $controller : '';
+                $controller = $controller ?: '';
                 break;
             }
         }
@@ -191,7 +191,7 @@ class InjectTemplateListener extends AbstractListenerAggregate
     {
         if (str_contains($controller, '\\')) {
             $position = strrpos($controller, '\\');
-            $controller = substr($controller, ($position ? $position : -1) + 1);
+            $controller = substr($controller, ($position ?: -1) + 1);
         }
 
         if (10 < strlen($controller) && str_ends_with($controller, 'Controller')) {

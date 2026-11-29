@@ -179,12 +179,12 @@ class MvcPage extends AbstractPage
             /**
              * @todo In Laminas1, this was configurable and pulled from the front controller
              */
-            $pageParams['controller'] = null !== $this->controller ? $this->controller : 'index';
+            $pageParams['controller'] = $this->controller ?? 'index';
 
             /**
              * @todo In Laminas1, this was configurable and pulled from the front controller
              */
-            $pageParams['action'] = null !== $this->action ? $this->action : 'index';
+            $pageParams['action'] = $this->action ?? 'index';
 
             if (count(array_intersect_assoc($reqParams, $pageParams)) === count($pageParams)) {
                 $this->active = true;

@@ -99,6 +99,28 @@ composer release:check
 deliberately during development. It does not constrain dependencies in consuming
 projects and is excluded from distribution archives.
 
+### Run Composer in Docker
+
+Build the images from the repository root. The Dockerfile defaults to PHP 8.4.
+
+```sh
+docker build --pull -t jield-composer:8.4 - < Dockerfile
+docker build --pull --build-arg PHP_VERSION=8.5 -t jield-composer:8.5 - < Dockerfile
+docker build --pull --build-arg PHP_VERSION=8.6 -t jield-composer:8.6 - < Dockerfile
+```
+
+Use either image with `install`, `update`, or any other Composer command. Composer
+uses your local user and group IDs when writing to the mounted checkout.
+
+```sh
+docker run --rm -it --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$PWD,target=/app" jield-composer:8.4 install
+docker run --rm -it --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$PWD,target=/app" jield-composer:8.5 update
+```
+
+### Tag a release
+
 After committing release changes on `main`:
 
 ```sh

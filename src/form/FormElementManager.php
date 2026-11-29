@@ -225,7 +225,7 @@ class FormElementManager extends AbstractPluginManager
      */
     public function setInvokableClass(string $name, ?string $class = null): void
     {
-        $class = $class ? $class : $name;
+        $class = $class ?: $name;
 
         if (!$this->has($class)) {
             $this->configure(['factories' => [$class => ElementFactory::class]]);

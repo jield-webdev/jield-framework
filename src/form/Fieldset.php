@@ -113,9 +113,7 @@ class Fieldset extends Element implements FieldsetInterface
      */
     public function getFormFactory(): Factory
     {
-        if (null === $this->factory) {
-            $this->factory = new Factory();
-        }
+        $this->factory ??= new Factory();
 
         return $this->factory;
     }

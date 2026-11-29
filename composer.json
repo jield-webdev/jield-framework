@@ -15,18 +15,19 @@
       "homepage": "https://jield.nl"
     }
   ],
+  "version": "0.1.0",
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
     "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
     "psr/container": "^2",
-    "doctrine/orm": "^3.6",
+    "doctrine/orm": "^3.7",
     "doctrine/dbal": "^4.4",
-    "doctrine/common": "^3.5",
+    "doctrine/collections": "^3.1",
     "twig/twig": "^4",
     "gedmo/doctrine-extensions": "~v3.22.0",
     "beberlei/doctrineextensions": "~v1.5.0",
-    "laminas/laminas-cache": "^4.3.0",
+    "laminas/laminas-cache": "^4.4.0",
     "laminas/laminas-cli": "^1.16",
     "laminas/laminas-authentication": "^3",
     "laminas/laminas-cache-storage-adapter-filesystem": "^3.3.0",
@@ -34,9 +35,9 @@
     "laminas/laminas-cache-storage-adapter-redis": "^3.3.0",
     "laminas/laminas-view": "^3.1.0",
     "laminas/laminas-i18n": "^3.0",
-    "laminas/laminas-stdlib": "4.0.x-dev as 3.21.0",
+    "laminas/laminas-stdlib": "4.0.x-dev as 3.22.0",
     "laminas/laminas-translator": "^2",
-    "laminas/laminas-filter": "^3.4.0",
+    "laminas/laminas-filter": "^3.5",
     "laminas/laminas-config-aggregator": "^1.20",
     "laminas/laminas-inputfilter": "^3",
     "laminas/laminas-validator": "^3.16",
@@ -45,8 +46,8 @@
     "laminas/laminas-eventmanager": "^3.15",
     "laminas/laminas-navigation": "^2.4",
     "laminas/laminas-router": "^4",
-    "laminas/laminas-hydrator": "^5",
-    "laminas/laminas-uri": "^2.15",
+    "laminas/laminas-hydrator": "^5.1",
+    "league/uri": "^7.10",
     "laminas/laminas-http": "^3.0",
     "laminas/laminas-session": "^3.0",
     "laminas/laminas-serializer": "^4.0",
@@ -122,8 +123,7 @@
       "Jield\\ErrorHandler\\": "src/error-handler",
       "Jield\\Cors\\": "src/cors",
       "Jield\\Test\\": "src/test",
-      "Jield\\Stdlib\\": "src/stdlib",
-      "Jield\\Pdf\\": "src/pdf"
+      "Jield\\Stdlib\\": "src/stdlib"
     },
     "files": [
       "src/error-handler/HeroFunction.php"

@@ -7,8 +7,8 @@ namespace Jield\ApiTools\Hal\Link;
 use Jield\ApiTools\ApiProblem\Exception\DomainException;
 use Jield\ApiTools\Hal\Exception;
 use Laminas\Stdlib\ArrayUtils;
-use Laminas\Uri\Exception as UriException;
-use Laminas\Uri\UriFactory;
+use League\Uri\Contracts\UriException;
+use League\Uri\Uri;
 use Override;
 use Psr\Link\LinkInterface;
 use Throwable;
@@ -16,6 +16,7 @@ use Traversable;
 use Webmozart\Assert\Assert;
 
 use function get_debug_type;
+use function in_array;
 use function is_array;
 use function is_string;
 use function reset;
@@ -215,7 +216,8 @@ class Link implements LinkInterface
     /**
      * Set an explicit URL for the link relation
      *
-     * @throws Throwable
+     * @throws DomainException
+     * @throws Exception\InvalidArgumentException
      */
     public function setUrl(string $href): static
     {
@@ -224,11 +226,8 @@ class Link implements LinkInterface
         }
 
         try {
-            $uri = UriFactory::factory(uriString: $href);
-        } catch (Throwable $exception) {
-            if (!$exception instanceof UriException\ExceptionInterface) {
-                throw $exception;
-            }
+            $uri = Uri::new($href);
+        } catch (UriException $exception) {
             throw new Exception\InvalidArgumentException(
                 message: sprintf('Received invalid URL: %s', $exception->getMessage()),
                 code: (int) $exception->getCode(),
@@ -236,7 +235,12 @@ class Link implements LinkInterface
             );
         }
 
-        if (!$uri->isValid()) {
+        // Keep the schemes accepted by the original HAL URL validator.
+        if (!in_array($uri->getScheme(), [null, 'http', 'https', 'mailto', 'file', 'urn', 'tag'], strict: true)) {
+            throw new Exception\InvalidArgumentException(message: 'Received invalid URL');
+        }
+
+        if (!$uri->getHost() && !$uri->getPath() && !$uri->getQuery() && !$uri->getFragment()) {
             throw new Exception\InvalidArgumentException(message: 'Received invalid URL');
         }
 

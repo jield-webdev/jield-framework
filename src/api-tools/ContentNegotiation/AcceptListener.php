@@ -138,7 +138,7 @@ class AcceptListener
         $criteria = $controllers[$controllerName];
 
         $criteria = $this->getCriteria(criteria: \Jield\Stdlib\Value::nullableArrayOrString($criteria));
-        return $criteria ? $criteria : $this->getCriteria(criteria: $fallbackConfig);
+        return $criteria ?: $this->getCriteria(criteria: $fallbackConfig);
     }
 
     /**

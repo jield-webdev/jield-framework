@@ -65,9 +65,7 @@ class Factory
      */
     public function getInputFilterFactory(): InputFilterFactory
     {
-        if (null === $this->inputFilterFactory) {
-            $this->inputFilterFactory = \Jield\Form\InputFilterFactory::create();
-        }
+        $this->inputFilterFactory ??= \Jield\Form\InputFilterFactory::create();
         return $this->inputFilterFactory;
     }
 
@@ -85,9 +83,7 @@ class Factory
      */
     public function getFormElementManager(): FormElementManager
     {
-        if ($this->formElementManager === null) {
-            $this->formElementManager = new FormElementManager(creationContext: new ServiceManager());
-        }
+        $this->formElementManager ??= new FormElementManager(creationContext: new ServiceManager());
 
         return $this->formElementManager;
     }

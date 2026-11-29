@@ -32,7 +32,7 @@ use Laminas\Http\Headers;
 use Laminas\Http\Request as HttpRequest;
 use Laminas\Http\Response as HttpResponse;
 use Laminas\Router\RouteMatchInterface;
-use Laminas\Uri\UriFactory;
+use League\Uri\Uri;
 use Webmozart\Assert\Assert;
 
 use function fnmatch;
@@ -75,15 +75,20 @@ class CorsService
             throw InvalidOriginException::fromInvalidHeaderValue();
         }
 
-        $originUri = UriFactory::factory($origin->getFieldValue());
-        $requestUri = $request->getUri();
+        $originUri = Uri::tryNew($origin->getFieldValue());
+        if ($originUri === null) {
+            throw InvalidOriginException::fromInvalidHeaderValue();
+        }
+
+        $requestUri = Uri::tryNew($request->getUri());
 
         // According to the spec (http://tools.ietf.org/html/rfc6454#section-4), we should check host, port and scheme
 
         return (
-            !($originUri->getHost() === $requestUri->getHost())
-            || !($originUri->getPort() === $requestUri->getPort())
-            || !($originUri->getScheme() === $requestUri->getScheme())
+            $requestUri === null
+            || $originUri->getHost() !== $requestUri->getHost()
+            || $originUri->getPort() !== $requestUri->getPort()
+            || $originUri->getScheme() !== $requestUri->getScheme()
         );
     }
 
@@ -141,7 +146,7 @@ class CorsService
         if ($routeMatch !== null) {
             /** @mago-var mixed $routeOptions */
             $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-            $options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ? $routeOptions : []) ?? []);
+            $options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ?: []) ?? []);
         }
         return $this->createPreflightCorsResponse($request);
     }
@@ -159,7 +164,7 @@ class CorsService
         if ($routeMatch !== null) {
             /** @mago-var mixed $routeOptions */
             $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-            $this->options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ? $routeOptions : []) ?? []);
+            $this->options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ?: []) ?? []);
         }
 
         $origin = $this->getAllowedOriginValue($request);
