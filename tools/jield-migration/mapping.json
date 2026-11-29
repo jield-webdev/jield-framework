@@ -1,8 +1,8 @@
 {
     "framework": {
         "package": "jield/framework",
-        "version": "0.1.0-alpha.3",
-        "source": "https://github.com/jield-webdev/jield-framework/tree/v0.1.0-alpha.3",
+        "version": "0.1.0-alpha.4",
+        "source": "https://github.com/jield-webdev/jield-framework/tree/v0.1.0-alpha.4",
         "require": {
             "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
             "psr/container": "^2",
@@ -61,7 +61,7 @@
             "ext-zlib": "*",
             "ext-intl": "*",
             "codename/parquet": "^0.7",
-            "jield-webdev/azure-blob-storage": "dev-main",
+            "jield-webdev/azure-blob-storage": "dev-feature/upgrade-to-php86",
             "phpoffice/phpspreadsheet": "^5.0",
             "webmozart/assert": "^2.0",
             "psr/link": "^2.0",
