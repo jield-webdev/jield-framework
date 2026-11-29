@@ -10,11 +10,12 @@ use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
 use Doctrine\ORM\Tools\Pagination\Window;
+use InvalidArgumentException;
 use IteratorAggregate;
 use Traversable;
 use Webmozart\Assert\Assert;
 
-/** @implements IteratorAggregate<int, object> */
+/** @implements IteratorAggregate<array-key, object> */
 abstract class AbstractDoctrinePaginator implements Countable, IteratorAggregate
 {
     private readonly Query $query;
@@ -50,11 +51,14 @@ abstract class AbstractDoctrinePaginator implements Countable, IteratorAggregate
         return $this;
     }
 
-    /** @return list<object> */
+    /** @return array<array-key, object> */
     protected function pageItems(int $offset, int $limit): array
     {
         if ($limit < 1) {
             return [];
+        }
+        if ($offset < 0) {
+            throw new InvalidArgumentException('firstResult must be greater than or equal to 0.');
         }
         /** @var OffsetPaginator<object> $paginator */
         $paginator = new OffsetPaginator($this->fetchJoinCollection, $this->useOutputWalkers);
@@ -71,7 +75,7 @@ abstract class AbstractDoctrinePaginator implements Countable, IteratorAggregate
         return $this->totalCount;
     }
 
-    /** @return Traversable<int, object> */
+    /** @return Traversable<array-key, object> */
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->pageItems(

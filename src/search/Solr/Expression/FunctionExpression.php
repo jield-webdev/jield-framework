@@ -19,7 +19,7 @@ class FunctionExpression extends Expression implements Stringable
     #[Pure]
     public function __toString(): string
     {
-        $parameters = $this->parameters ?: null;
+        $parameters = $this->parameters ? $this->parameters : null;
 
         if ($parameters && !$parameters instanceof ParameterExpression) {
             $parameters = new ParameterExpression(parameters: is_array($parameters) ? $parameters : [$parameters]);

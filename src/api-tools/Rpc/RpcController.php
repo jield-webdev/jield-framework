@@ -71,7 +71,7 @@ final class RpcController extends BaseAbstractActionController
 
         $dispatchParameters = $parameterMatcher->getMatchedParameters(
             callable: Assert::isCallable($callable),
-            parameters: Assert::isArray($routeParameters ?: []),
+            parameters: Assert::isArray($routeParameters ? $routeParameters : []),
         );
         /** @mago-var mixed $result */
         $result = call_user_func_array(callback: $callable, args: $dispatchParameters);

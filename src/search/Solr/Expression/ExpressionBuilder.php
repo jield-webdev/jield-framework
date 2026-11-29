@@ -707,7 +707,7 @@ class ExpressionBuilder
             limit: -1,
             flags: PREG_SPLIT_NO_EMPTY,
         );
-        foreach ($words ?: [] as $word) {
+        foreach ($words ? $words : [] as $word) {
             // Escape special characters according to SOLR rules
             $escapedWord = Util::escape(value: $word);
             $expressions[] = new Expression(expr: $escapedWord);

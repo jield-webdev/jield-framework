@@ -95,7 +95,7 @@ final class AuthController extends AbstractActionController
             $response = $oauth2server->handleTokenRequest(request: $oauth2request);
         } catch (ProblemExceptionInterface $problemException) {
             $status = $problemException->getCode();
-            $status = $status ?: 401;
+            $status = $status ? $status : 401;
             $status = $status >= 400 && Assert::numeric($status) < 600 ? $status : 401;
 
             return new ApiProblemResponse(apiProblem: new ApiProblem(status: $status, detail: $problemException));

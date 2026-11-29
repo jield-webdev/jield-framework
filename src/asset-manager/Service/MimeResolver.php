@@ -575,6 +575,6 @@ class MimeResolver
             $extension = array_search(needle: $mimetype, haystack: $this->mimeTypes, strict: true);
         }
 
-        return $extension ?: null;
+        return $extension ? $extension : null;
     }
 }

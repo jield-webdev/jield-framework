@@ -17,6 +17,6 @@ class FormFileSessionProgress extends FormFileUploadProgress
     protected function getName(): string
     {
         $name = ini_get(option: 'session.upload_progress.name');
-        return $name ?: '';
+        return $name ? $name : '';
     }
 }

@@ -195,6 +195,6 @@ class RecaptchaValidator extends AbstractValidator
             return null;
         }
 
-        return $ipAddress ?: $_SERVER['REMOTE_ADDR'];
+        return $ipAddress ? $ipAddress : $_SERVER['REMOTE_ADDR'];
     }
 }

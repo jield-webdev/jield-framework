@@ -408,7 +408,7 @@ abstract class AbstractHelper extends \Jield\Form\View\Helper\AbstractHelper imp
 
         $translator = $this->getTranslator();
         assert($translator instanceof TranslatorInterface, 'Expected $translator instanceof TranslatorInterface.');
-        $textDomain = $textDomain ?: $this->getTranslatorTextDomain();
+        $textDomain = $textDomain ? $textDomain : $this->getTranslatorTextDomain();
 
         return $translator->translate($message, $textDomain);
     }

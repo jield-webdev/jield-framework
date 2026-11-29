@@ -32,7 +32,7 @@ class EnvironmentFactory implements FactoryInterface
             : new ModuleOptions(Value::options($options));
 
         $envClass = $moduleOptions->getEnvironmentClass();
-        $envClass = $envClass ?: Environment::class;
+        $envClass = $envClass ? $envClass : Environment::class;
 
         if (!$container->has($moduleOptions->getEnvironmentLoader())) {
             throw new RuntimeException(sprintf(

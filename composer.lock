@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a577d705a157bb2644ad3a634ae70539",
+    "content-hash": "a5eba9888216035bad66c8c5aa554ac0",
     "packages": [
         {
             "name": "assetic/framework",

@@ -7,6 +7,8 @@ namespace DoctrineORMModule\Service;
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\TypeProvider;
+use Doctrine\DBAL\Types\TypeRegistry;
 use DoctrineORMModule\Options\Configuration as DoctrineORMModuleConfiguration;
 use InvalidArgumentException;
 use Laminas\ServiceManager\Factory\FactoryInterface;
@@ -78,18 +80,46 @@ class DBALConfigurationFactory implements FactoryInterface
 
         $config->setMiddlewares(middlewares: $middlewares);
 
+        $types = Assert::isArray($options->getTypes());
+        if ($types === []) {
+            return;
+        }
+
+        // Configuration type providers are available starting with DBAL 4.6.
+        $typeProvider = interface_exists(TypeProvider::class) ? $config->getTypeProvider() : null;
         /** @mago-var mixed $class */
-        foreach (Assert::isArray($options->getTypes()) as $name => $class) {
+        foreach ($types as $name => $class) {
             if (!$class instanceof Type) {
                 Assert::string($class);
                 Assert::isAOf($class, Type::class);
             }
-            if (Type::hasType(name: Assert::string($name))) {
-                Type::overrideType(name: Assert::string($name), type: $class);
+
+            $name = Assert::string($name);
+            if (!$typeProvider instanceof TypeRegistry) {
+                $this->registerGlobalType($name, $class);
                 continue;
             }
-            Type::addType(name: Assert::string($name), type: $class);
+
+            if ($typeProvider->has($name)) {
+                $typeProvider->override($name, $class);
+                continue;
+            }
+            $typeProvider->register($name, $class);
         }
+    }
+
+    /** @param class-string<Type>|Type $type */
+    private function registerGlobalType(string $name, string|Type $type): void
+    {
+        // DBAL 4.4 and 4.5 expose registration through the global type map.
+        // @mago-expect analysis:deprecated-method
+        if (Type::hasType($name)) {
+            // @mago-expect analysis:deprecated-method
+            Type::overrideType($name, $type);
+            return;
+        }
+        // @mago-expect analysis:deprecated-method
+        Type::addType($name, $type);
     }
 
     /**

@@ -15,7 +15,6 @@
       "homepage": "https://jield.nl"
     }
   ],
-  "version": "0.1.0",
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {

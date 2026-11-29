@@ -14,6 +14,7 @@ use Laminas\Http\Request;
 use Laminas\Navigation\Exception;
 use Laminas\Navigation\Exception\InvalidArgumentException;
 use Laminas\Navigation\Navigation;
+use Laminas\Navigation\Page\AbstractPage;
 use Laminas\Navigation\Page\Mvc;
 use Laminas\Router\RouteStackInterface as Router;
 use Laminas\ServiceManager\Factory\FactoryInterface;
@@ -27,6 +28,7 @@ use function sprintf;
 
 /**
  * Abstract navigation factory
+ * @psalm-import-type PageOptions from AbstractPage
  */
 // Preserve the existing public API and the state and operations that implement it.
 // @mago-expect lint:cyclomatic-complexity(1)
@@ -42,7 +44,10 @@ abstract class AbstractNavigationFactory implements FactoryInterface
      */
     public function __invoke(ContainerInterface $container, string $requestedName, ?array $options = null): mixed
     {
-        return new Navigation($this->getPages($container));
+        // Laminas validates the page options as it creates each page.
+        /** @var array<array-key, PageOptions>|null $pages */
+        $pages = $this->getPages($container);
+        return new Navigation($pages);
     }
 
     /**

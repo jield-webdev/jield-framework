@@ -36,8 +36,8 @@ final class FormDescription extends AbstractHelper
         ?string $blockWrapper = null,
         ?string $inlineWrapper = null,
     ): string {
-        $blockWrapper = $blockWrapper ?: $this->blockWrapper;
-        $inlineWrapper = $inlineWrapper ?: $this->inlineWrapper;
+        $blockWrapper = $blockWrapper ? $blockWrapper : $this->blockWrapper;
+        $inlineWrapper = $inlineWrapper ? $inlineWrapper : $this->inlineWrapper;
 
         $html = '';
         /** @mago-var mixed $inline */

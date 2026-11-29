@@ -485,9 +485,9 @@ class ConsoleService
 
             //Based on the getType() of the storage location, we filter the storage locations on the export file type
             //This does not have to be a column but can also be derived from a local purpose or ID
-            $this->storageLocations = array_filter(array: $storageLocations, callback: static fn(
-                StorageLocationInterface $storageLocation,
-            ) => $storageLocation->getType()->isExport());
+            $this->storageLocations = array_filter(array: $storageLocations, callback: static fn(StorageLocationInterface $storageLocation) => $storageLocation
+                ->getType()
+                ->isExport());
         }
 
         return $this->storageLocations;

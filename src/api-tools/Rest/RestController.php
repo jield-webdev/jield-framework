@@ -398,7 +398,7 @@ final class RestController extends AbstractRestfulController
         }
 
         /** @mago-var mixed $result */
-        $result = $result ?: new ApiProblem(status: 422, detail: 'Unable to delete entity.');
+        $result = $result ? $result : new ApiProblem(status: 422, detail: 'Unable to delete entity.');
 
         if ($this->isPreparedResponse(object: $result)) {
             return $result;
@@ -432,7 +432,7 @@ final class RestController extends AbstractRestfulController
         }
 
         /** @mago-var mixed $result */
-        $result = $result ?: new ApiProblem(status: 422, detail: 'Unable to delete collection.');
+        $result = $result ? $result : new ApiProblem(status: 422, detail: 'Unable to delete collection.');
 
         if ($this->isPreparedResponse(object: $result)) {
             return $result;
@@ -468,7 +468,7 @@ final class RestController extends AbstractRestfulController
         }
 
         /** @mago-var mixed $entity */
-        $entity = $entity ?: new ApiProblem(status: 404, detail: 'Entity not found.');
+        $entity = $entity ? $entity : new ApiProblem(status: 404, detail: 'Entity not found.');
 
         if ($this->isPreparedResponse(object: $entity)) {
             return $entity;
@@ -623,7 +623,7 @@ final class RestController extends AbstractRestfulController
 
         try {
             /** @mago-var mixed $entity */
-            $entity = $this->getResource()->patch(id: (int) $id, data: Value::arrayOrObject($data ?: []));
+            $entity = $this->getResource()->patch(id: (int) $id, data: Value::arrayOrObject($data ? $data : []));
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
         }

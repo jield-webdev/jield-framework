@@ -93,7 +93,7 @@ class DefaultAuthenticationListener
             return $identity;
         }
 
-        $type = $type ?: $this->getTypeFromRequest(request: $request);
+        $type = $type ? $type : $this->getTypeFromRequest(request: $request);
         if (false === $type) {
             // No authentication type known; trigger any pre-flight actions,
             // and return a guest identity.

@@ -17,6 +17,6 @@ class FormFileApcProgress extends FormFileUploadProgress
     protected function getName(): string
     {
         $name = ini_get(option: 'apc.rfc1867_name');
-        return $name ?: '';
+        return $name ? $name : '';
     }
 }

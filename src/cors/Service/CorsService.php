@@ -146,7 +146,7 @@ class CorsService
         if ($routeMatch !== null) {
             /** @mago-var mixed $routeOptions */
             $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-            $options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ?: []) ?? []);
+            $options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ? $routeOptions : []) ?? []);
         }
         return $this->createPreflightCorsResponse($request);
     }
@@ -164,7 +164,7 @@ class CorsService
         if ($routeMatch !== null) {
             /** @mago-var mixed $routeOptions */
             $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-            $this->options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ?: []) ?? []);
+            $this->options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ? $routeOptions : []) ?? []);
         }
 
         $origin = $this->getAllowedOriginValue($request);

@@ -603,7 +603,7 @@ abstract class AbstractControllerTestCase extends TestCase
     {
         $controllerClass = $this->getControllerFullClassName();
         $position = strrpos($controllerClass, '\\');
-        $match = substr($controllerClass, ($position ?: -1) + 1);
+        $match = substr($controllerClass, ($position ? $position : -1) + 1);
         $match = strtolower($match);
         $controller = strtolower($controller);
         if ($controller !== $match) {
@@ -628,7 +628,7 @@ abstract class AbstractControllerTestCase extends TestCase
     {
         $controllerClass = $this->getControllerFullClassName();
         $position = strrpos($controllerClass, '\\');
-        $match = substr($controllerClass, ($position ?: -1) + 1);
+        $match = substr($controllerClass, ($position ? $position : -1) + 1);
         $match = strtolower($match);
         $controller = strtolower($controller);
         if ($controller === $match) {

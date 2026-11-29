@@ -24,7 +24,7 @@ class DateTimeExpression extends Expression implements Stringable
         private readonly DateTimeZone|string $timezone = 'UTC',
     ) {
         $this->date = clone $date;
-        $this->format = $format ?: static::FORMAT_DEFAULT;
+        $this->format = $format ? $format : static::FORMAT_DEFAULT;
     }
 
     /**

@@ -214,7 +214,8 @@ class ModuleAutoloader implements SplAutoloader
 
             // No directory with Module.php, searching for phars
             if ($pharSuffixPattern) {
-                foreach (new GlobIterator($path . '.*', GlobIterator::CURRENT_AS_FILEINFO | \FilesystemIterator::SKIP_DOTS) as $entry) {
+                $flags = GlobIterator::CURRENT_AS_FILEINFO | GlobIterator::SKIP_DOTS;
+                foreach (new GlobIterator($path . '.*', $flags) as $entry) {
                     $entry = new SplFileInfo((string) $entry);
                     if ($entry->isDir()) {
                         continue;
