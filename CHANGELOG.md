@@ -18,4 +18,4 @@ Storage, Twig 4 alpha, and a Laminas Stdlib compatibility alias. See the
 
 ## [0.1.0-alpha.2]
 
-SOme
+Fixed Mago issues and build in support for PHP 8.6
