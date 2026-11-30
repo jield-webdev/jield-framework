@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jield\Bootstrap5\View\Helper\Navigation;
 
+use Closure;
 use Jield\Stdlib\Value;
 use Laminas\Navigation\AbstractContainer;
 use Laminas\Navigation\Page\AbstractPage;
@@ -14,19 +15,18 @@ use Laminas\View\Helper\HtmlAttributes;
 use RecursiveIteratorIterator;
 use Webmozart\Assert\Assert;
 
+use function array_filter;
+use function array_values;
 use function implode;
-use function is_int;
+use function max;
+use function rtrim;
 use function str_repeat;
-use function trim;
 
 // Preserve the existing public API and the state and operations that implement it.
 // @mago-expect lint:cyclomatic-complexity(1)
 // @mago-expect lint:kan-defect(1)
 final class Menu
 {
-    private string $ulClass = 'nav';
-    private bool $renderInvisible = false;
-
     public function __construct(
         private readonly EscapeHtml $escapeHtml,
         private readonly EscapeHtmlAttr $escapeHtmlAttr,
@@ -37,12 +37,13 @@ final class Menu
 
     /**
      * @param array<string, mixed> $options
+     * @param (Closure(AbstractPage): bool)|null $accept
      * @throws \Exception
      */
-    public function __invoke(AbstractContainer $container, array $options = []): string
+    public function __invoke(AbstractContainer $container, array $options = [], ?Closure $accept = null): string
     {
         /** @mago-var mixed $ulClass */
-        $ulClass = $options['ulClass'] ?? $this->ulClass;
+        $ulClass = $options['ulClass'] ?? 'nav';
         /** @mago-var mixed $indent */
         $indent = $options['indent'] ?? '';
         /** @mago-var mixed $minDepth */
@@ -57,257 +58,230 @@ final class Menu
         $addClassToListItem = $options['addClassToListItem'] ?? false;
         /** @mago-var mixed $liActiveClass */
         $liActiveClass = $options['liActiveClass'] ?? 'active';
-        $this->renderInvisible = Value::truthy($options['renderInvisible'] ?? $this->renderInvisible);
+        $minDepth = max(0, Assert::integer($minDepth));
+        $maxDepth = Assert::nullOrInteger($maxDepth);
+        $renderInvisible = Value::truthy($options['renderInvisible'] ?? false);
+        $accept ??= static fn(AbstractPage $page): bool => $renderInvisible || $page->isVisible(true);
+        $pages = $this->getRenderablePages($container, $minDepth, $maxDepth, $accept);
+
+        if (Assert::boolean($onlyActive)) {
+            $active = $this->findActive($pages);
+            $relativeMaxDepth = $maxDepth === null ? null : $maxDepth - $minDepth;
+            $pages = array_values(array_filter(
+                $pages,
+                fn(array $item): bool => (
+                    $item['page']->isActive(true)
+                    || $this->isInActiveBranch($item['page'], $active, $relativeMaxDepth, $renderInvisible)
+                ),
+            ));
+        }
 
         return $this->renderNormalMenu(
-            container: $container,
+            pages: $pages,
             ulClass: Assert::string($ulClass),
             indent: Assert::string($indent),
-            minDepth: Assert::integer($minDepth),
-            maxDepth: Assert::nullOrInteger($maxDepth),
-            onlyActive: Assert::boolean($onlyActive),
-            escapeLabels: Assert::boolean($escapeLabels),
-            addClassToListItem: Assert::boolean($addClassToListItem),
-            liActiveClass: Assert::string($liActiveClass),
+            itemOptions: [
+                'escapeLabels' => Assert::boolean($escapeLabels),
+                'addClassToListItem' => Assert::boolean($addClassToListItem),
+                'liActiveClass' => Assert::string($liActiveClass),
+            ],
         );
     }
 
     /**
-     * @throws \Exception
+     * @param list<array{page: AbstractPage, depth: int}> $pages
+     * @param array{escapeLabels: bool, addClassToListItem: bool, liActiveClass: string} $itemOptions
      */
-    // Preserve the existing parameter contract used by callers and inherited interfaces.
-    // @mago-expect lint:excessive-parameter-list(1)
-    // @mago-expect lint:no-boolean-flag-parameter(2)
-    // Keep the coordinated parsing or rendering steps of this compatibility method together.
+    // Keep opening and closing tags together so they follow the rendered page depths.
     // @mago-expect lint:halstead(1)
-    private function renderNormalMenu(
-        AbstractContainer $container,
-        string $ulClass,
-        string $indent,
-        int $minDepth,
-        ?int $maxDepth,
-        bool $onlyActive,
-        bool $escapeLabels,
-        bool $addClassToListItem,
-        string $liActiveClass,
-    ): string {
-        $html = '';
-
-        $found = $this->findActive($container, $minDepth, $maxDepth);
-        $foundPage = $found['page'] ?? null;
-        $foundDepth = $found['depth'] ?? 0;
-
-        $iterator = new RecursiveIteratorIterator(iterator: $container, mode: RecursiveIteratorIterator::SELF_FIRST);
-
-        if (is_int($maxDepth)) {
-            $iterator->setMaxDepth($maxDepth);
+    private function renderNormalMenu(array $pages, string $ulClass, string $indent, array $itemOptions): string
+    {
+        if ($pages === []) {
+            return '';
         }
 
+        $html = '';
         $prevDepth = -1;
+        $dropdownId = null;
 
-        foreach ($iterator as $key => $page) {
-            $depth = $iterator->getDepth();
-            $isActive = $page->isActive(true);
-
-            // These alternatives are mutually exclusive; the following code consumes the selected state.
-            // @mago-expect lint:no-else-clause(1)
-            if ($depth === 0) {
-                $page->setClass(trim('nav-link ' . (string) $page->getClass()));
-            } elseif ($depth > 0) {
-                $page->setClass(trim('dropdown-item ' . (string) $page->getClass()));
-            }
-
-            $parent = $page->getParent();
-            if ($parent?->hasChildren() && $depth === 0) {
-                $page->setClass(trim('dropdown-toggle ' . (string) $page->getClass()));
-                $page->setId($key);
-                $page->setOptions(['role' => 'button', 'data-bs-toggle' => 'dropdown', 'aria-expanded' => false]);
-            }
-
-            if ($depth < $minDepth || !$this->accept($page)) {
-                continue;
-            }
-
-            if ($onlyActive && !$isActive) {
-                $accept = false;
-                if ($foundPage instanceof AbstractPage) {
-                    // These alternatives are mutually exclusive; the following code consumes the selected state.
-                    // @mago-expect lint:no-else-clause(1)
-                    if ($foundPage->hasPage($page)) {
-                        $accept = true;
-                    } else {
-                        $foundParent = $foundPage->getParent();
-                        if ($foundParent && $foundParent->hasPage($page)) {
-                            if (
-                                !$foundPage->hasPages(!$this->renderInvisible)
-                                || is_int($maxDepth)
-                                && ($foundDepth + 1) > $maxDepth
-                            ) {
-                                $accept = true;
-                            }
-                        }
-                    }
-                }
-                if (!$accept) {
-                    continue;
-                }
-            }
-
-            $depth -= $minDepth;
+        foreach ($pages as $index => $item) {
+            ['page' => $page, 'depth' => $depth] = $item;
             $myIndent = $indent . str_repeat('        ', Assert::notNegativeInteger($depth));
 
-            // These alternatives are mutually exclusive; the following code consumes the selected state.
-            // @mago-expect lint:no-else-clause(2)
+            // Open a child list or close the lists for the preceding branch.
+            // @mago-expect lint:no-else-clause(1)
             if ($depth > $prevDepth) {
-                $ulClass =
-                    $ulClass !== '' && $depth === 0
-                        ? ' class="' . Value::stringify($this->escapeHtmlAttr->__invoke($ulClass)) . '"'
-                        : ' class="dropdown-menu" aria-labelledby="' . $key . '"';
-                $html .= $myIndent . '<ul' . $ulClass . '>' . PHP_EOL;
-            } elseif ($prevDepth > $depth) {
+                $ulAttributes = $this->listAttributes($depth, $ulClass, $dropdownId);
+                $html .= $myIndent . '<ul' . $ulAttributes . '>' . PHP_EOL;
+            } else {
                 for ($i = $prevDepth; $i > $depth; $i--) {
                     $ind = $indent . str_repeat('        ', Assert::notNegativeInteger($i));
-                    $html .= $ind . '    </li>' . PHP_EOL;
-                    $html .= $ind . '</ul>' . PHP_EOL;
+                    $html .= $ind . '    </li>' . PHP_EOL . $ind . '</ul>' . PHP_EOL;
                 }
                 $html .= $myIndent . '    </li>' . PHP_EOL;
-            } else {
-                $html .= $myIndent . '    </li>' . PHP_EOL;
             }
 
-            $liClasses = ['nav-item'];
-
-            if ($depth === 0 && $parent?->hasChildren()) {
-                $liClasses[] = 'dropdown';
+            $dropdownId = null;
+            if ($depth === 0 && ($pages[$index + 1]['depth'] ?? 0) === 1) {
+                $id = (string) $page->getId();
+                $dropdownId = $id === '' ? 'navigation-' . $page->hashCode() : $id;
             }
 
-            if ($isActive) {
-                $liClasses[] = $liActiveClass;
-            }
-
-            if ($addClassToListItem && $page->getClass()) {
-                $liClasses[] = $page->getClass();
-            }
-
-            $liClass = ' class="' . Value::stringify($this->escapeHtmlAttr->__invoke(implode(' ', $liClasses))) . '"';
-            $html .=
-                $myIndent
-                . '    <li'
-                . $liClass
-                . '>'
-                . PHP_EOL
-                . $myIndent
-                . '        '
-                . $this->htmlify($page, $escapeLabels, $addClassToListItem)
-                . PHP_EOL;
-
+            $html .= $this->renderItem($item, $myIndent, $dropdownId, $itemOptions);
             $prevDepth = $depth;
         }
 
-        if ($html !== '') {
-            for ($i = $prevDepth + 1; $i > 0; $i--) {
-                $myIndent = $indent . str_repeat('        ', $i - 1);
-                $html .= $myIndent . '    </li>' . PHP_EOL . $myIndent . '</ul>' . PHP_EOL;
-            }
-            $html = rtrim($html, PHP_EOL);
+        for ($i = $prevDepth; $i >= 0; $i--) {
+            $myIndent = $indent . str_repeat('        ', $i);
+            $html .= $myIndent . '    </li>' . PHP_EOL . $myIndent . '</ul>' . PHP_EOL;
         }
 
-        return $html;
+        return rtrim($html, PHP_EOL);
     }
 
-    // Preserve the existing parameter contract used by callers and inherited interfaces.
-    // @mago-expect lint:no-boolean-flag-parameter(2)
-    private function htmlify(AbstractPage $page, bool $escapeLabel = true, bool $addClassToListItem = false): string
+    private function listAttributes(int $depth, string $ulClass, ?string $dropdownId): string
     {
-        $attribs = [
-            'id' => $page->getId(),
+        return match ($depth) {
+            0 => $ulClass === '' ? '' : ' class="' . Value::stringify(($this->escapeHtmlAttr)($ulClass)) . '"',
+            1 => (string) ($this->htmlAttributes)(['class' => 'dropdown-menu', 'aria-labelledby' => $dropdownId]),
+            default => ' class="list-unstyled ms-3"',
+        };
+    }
+
+    /**
+     * @param array{page: AbstractPage, depth: int} $item
+     * @param array{escapeLabels: bool, addClassToListItem: bool, liActiveClass: string} $options
+     */
+    private function renderItem(array $item, string $indent, ?string $dropdownId, array $options): string
+    {
+        $page = $item['page'];
+        $isDropdown = $dropdownId !== null;
+        $isActive = $page->isActive(true);
+        $pageClass = (string) $page->getClass();
+        $hasClass = static fn(string $class): bool => $class !== '';
+        $liClass = implode(' ', array_filter([
+            'nav-item',
+            $isDropdown ? 'dropdown' : '',
+            $isActive ? $options['liActiveClass'] : '',
+            $options['addClassToListItem'] ? $pageClass : '',
+        ], $hasClass));
+        $linkClass = implode(' ', array_filter([
+            $item['depth'] === 0 ? 'nav-link' : 'dropdown-item',
+            $isDropdown ? 'dropdown-toggle' : '',
+            $isActive ? 'active' : '',
+            $options['addClassToListItem'] ? '' : $pageClass,
+        ], $hasClass));
+        $attributes = ['id' => $dropdownId ?? $page->getId(), 'class' => $linkClass];
+        if ($isDropdown) {
+            $attributes += ['role' => 'button', 'data-bs-toggle' => 'dropdown', 'aria-expanded' => 'false'];
+        }
+
+        $label = $this->translate($page->getLabel(), $page->getTextDomain());
+        if ($options['escapeLabels']) {
+            $label = Value::stringify(($this->escapeHtml)($label));
+        }
+
+        return (
+            $indent
+            . '    <li'
+            . (string) ($this->htmlAttributes)(['class' => $liClass])
+            . '>'
+            . PHP_EOL
+            . $indent
+            . '        '
+            . $this->htmlify($page, $attributes, $label)
+            . PHP_EOL
+        );
+    }
+
+    /** @param array<string, scalar|null> $attribs */
+    private function htmlify(AbstractPage $page, array $attribs, string $label): string
+    {
+        $attribs += [
             'title' => $this->translate($page->getTitle(), $page->getTextDomain()),
+            'role' => $page->get('role'),
+            'data-bs-toggle' => $page->get('data-bs-toggle'),
+            'aria-expanded' => $page->get('aria-expanded'),
+            'aria-current' => $page->isActive() ? 'page' : null,
         ];
 
-        if (null !== $page->get('role')) {
-            $attribs['role'] = $page->get('role');
-        }
-        if (null !== $page->get('data-bs-toggle')) {
-            $attribs['data-bs-toggle'] = $page->get('data-bs-toggle');
-        }
-        if (null !== $page->get('aria-expanded')) {
-            $attribs['aria-expanded'] = $page->get('aria-expanded');
-        }
-
-        if (!$addClassToListItem) {
-            $attribs['class'] = $page->getClass();
-        }
-
+        $element = 'span';
         $href = $page->getHref();
-        // These alternatives are mutually exclusive; the following code consumes the selected state.
+        // Pages with a destination use a link. A dropdown without one needs a focusable button.
         // @mago-expect lint:no-else-clause(1)
         if ($href) {
             $element = 'a';
             $attribs['href'] = $href;
             $attribs['target'] = $page->getTarget();
-        } else {
-            $element = 'span';
+        } elseif ($attribs['data-bs-toggle'] === 'dropdown') {
+            $element = 'button';
+            $attribs['type'] = 'button';
         }
 
-        $html = '<' . $element . $this->htmlAttribs(Value::scalarMap($attribs)) . '>';
-        $label = $this->translate($page->getLabel(), $page->getTextDomain());
-
-        // These alternatives are mutually exclusive; the following code consumes the selected state.
-        // @mago-expect lint:no-else-clause(1)
-        if ($escapeLabel) {
-            $html .= Value::stringify($this->escapeHtml->__invoke($label));
-        } else {
-            $html .= $label;
-        }
-
-        $html .= '</' . $element . '>';
-        return $html;
+        $attribs = array_filter(
+            Value::scalarMap($attribs),
+            static fn($value): bool => $value !== null && $value !== '',
+        );
+        return '<' . $element . (string) ($this->htmlAttributes)($attribs) . '>' . $label . '</' . $element . '>';
     }
 
     /**
-     * @param array<string, scalar|null> $attribs
+     * @param Closure(AbstractPage): bool $accept
+     * @return list<array{page: AbstractPage, depth: int}>
      */
-    private function htmlAttribs(array $attribs): string
-    {
-        return (string) ($this->htmlAttributes)($attribs);
-    }
-
-    private function accept(AbstractPage $page): bool
-    {
-        if (!$this->renderInvisible && !$page->isVisible()) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * @return array{page: AbstractPage, depth: int}|null
-     * @throws \Exception
-     */
-    private function findActive(AbstractContainer $container, int $minDepth, ?int $maxDepth): ?array
-    {
-        $found = null;
-
+    private function getRenderablePages(
+        AbstractContainer $container,
+        int $minDepth,
+        ?int $maxDepth,
+        Closure $accept,
+    ): array {
         $iterator = new RecursiveIteratorIterator(iterator: $container, mode: RecursiveIteratorIterator::SELF_FIRST);
-
-        if (is_int($maxDepth)) {
+        if ($maxDepth !== null) {
             $iterator->setMaxDepth($maxDepth);
         }
 
+        $pages = [];
         foreach ($iterator as $page) {
             $depth = $iterator->getDepth();
-            if ($depth < $minDepth || !$this->accept($page)) {
+            if ($depth < $minDepth || !$accept($page)) {
                 continue;
             }
 
-            if (!$page->isActive(true)) {
+            $pages[] = ['page' => $page, 'depth' => $depth - $minDepth];
+        }
+
+        return $pages;
+    }
+
+    /** @param array{page: AbstractPage, depth: int}|null $found */
+    private function isInActiveBranch(AbstractPage $page, ?array $found, ?int $maxDepth, bool $renderInvisible): bool
+    {
+        if ($found === null) {
+            return false;
+        }
+
+        $activePage = $found['page'];
+        return (
+            $activePage->hasPage($page)
+            || $activePage->getParent()?->hasPage($page) === true
+            && (!$activePage->hasPages(!$renderInvisible) || $found['depth'] === $maxDepth)
+        );
+    }
+
+    /**
+     * @param list<array{page: AbstractPage, depth: int}> $pages
+     * @return array{page: AbstractPage, depth: int}|null
+     */
+    private function findActive(array $pages): ?array
+    {
+        $found = null;
+
+        foreach ($pages as $item) {
+            if (!$item['page']->isActive(true) || $found !== null && $item['depth'] < $found['depth']) {
                 continue;
             }
 
-            if ($found === null || $depth >= $found['depth']) {
-                $found = ['page' => $page, 'depth' => $depth];
-            }
+            $found = $item;
         }
 
         return $found;

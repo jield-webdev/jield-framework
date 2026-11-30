@@ -11,7 +11,7 @@ use Laminas\View\Renderer\RendererInterface;
 
 return [
     [
-        'types' => [
+        'types'   => [
             TwigRenderer::class,
             'ZfcTwig\View\TwigRenderer',
             PhpRenderer::class,
@@ -23,13 +23,25 @@ return [
         ],
     ],
     [
-        'types' => [EntityManager::class, EntityManagerInterface::class],
+        'types'   => [EntityManager::class, EntityManagerInterface::class],
         'methods' => [
-            'contains' => ['entity' => 'object'],
-            'persist' => ['entity' => 'object'],
-            'remove' => ['entity' => 'object'],
-            'detach' => ['entity' => 'object'],
-            'refresh' => ['entity' => 'object'],
+            'contains'      => ['entity' => 'object'],
+            'persist'       => ['entity' => 'object'],
+            'remove'        => ['entity' => 'object'],
+            'detach'        => ['entity' => 'object'],
+            'refresh'       => ['entity' => 'object'],
+            'getRepository' => ['entityName' => 'className']
+        ],
+    ],
+    [
+        'types'   => [\Doctrine\DBAL\Statement::class],
+        'methods' => [
+            'executeQuery'  => ['entity' => 'object'],
+            'persist'       => ['entity' => 'object'],
+            'remove'        => ['entity' => 'object'],
+            'detach'        => ['entity' => 'object'],
+            'refresh'       => ['entity' => 'object'],
+            'getRepository' => ['entityName' => 'className']
         ],
     ],
 ];

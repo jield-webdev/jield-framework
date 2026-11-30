@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2dd25829fbd88f88dfb55fd7bff6ac1b",
+    "content-hash": "2a333ff502b5946d1878e4f09aa42c60",
     "packages": [
         {
             "name": "assetic/framework",
@@ -2471,12 +2471,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-cache-storage-adapter-memory.git",
-                "reference": "e28f7d04ef1041f61f03c504ca8a2a8f4cf24733"
+                "reference": "ed3addbd7c6a5ab84d89b464ffbe9edd9bfdcfc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-cache-storage-adapter-memory/zipball/e28f7d04ef1041f61f03c504ca8a2a8f4cf24733",
-                "reference": "e28f7d04ef1041f61f03c504ca8a2a8f4cf24733",
+                "url": "https://api.github.com/repos/laminas/laminas-cache-storage-adapter-memory/zipball/ed3addbd7c6a5ab84d89b464ffbe9edd9bfdcfc0",
+                "reference": "ed3addbd7c6a5ab84d89b464ffbe9edd9bfdcfc0",
                 "shasum": ""
             },
             "require": {
@@ -2531,8 +2531,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-09-28T00:27:45+00:00",
-            "published-time": "2026-09-28T04:40:22+00:00"
+            "time": "2026-11-30T03:57:30+00:00",
+            "published-time": "2026-11-30T07:59:09+00:00"
         },
         {
             "name": "laminas/laminas-cache-storage-adapter-redis",
@@ -11683,12 +11683,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Roave/SecurityAdvisories.git",
-                "reference": "2332169dd53ec68cd296396c5bf75a42c5a08db0"
+                "reference": "d07baa722cb58e02943f99da715706cf1f444911"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/2332169dd53ec68cd296396c5bf75a42c5a08db0",
-                "reference": "2332169dd53ec68cd296396c5bf75a42c5a08db0",
+                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/d07baa722cb58e02943f99da715706cf1f444911",
+                "reference": "d07baa722cb58e02943f99da715706cf1f444911",
                 "shasum": ""
             },
             "conflict": {
@@ -11832,7 +11832,7 @@
                 "code16/sharp": "<9.23|>=10.0.0.0-beta1,<10.0.0.0-beta4",
                 "codeception/codeception": "<3.1.3|>=4,<4.1.22",
                 "codeigniter/framework": "<3.1.10",
-                "codeigniter4/framework": "<4.7.4",
+                "codeigniter4/framework": "<4.7.6",
                 "codeigniter4/shield": "<1.0.0.0-beta8",
                 "codiad/codiad": "<=2.8.4",
                 "codingms/additional-tca": ">=1.7,<1.15.17|>=1.16,<1.16.9",
@@ -11952,6 +11952,11 @@
                 "ectouch/ectouch": "<=2.7.2",
                 "egroupware/egroupware": "<23.1.20260601|>=26.0.20251208,<26.6.20260616",
                 "elefant/cms": "<2.0.7",
+                "elgentos/magento2-consentmode-v2": "<1.1.1",
+                "elgentos/magento2-inventory-log": "<1.2.2",
+                "elgentos/module-prismicio": "<4.2.1",
+                "elgentos/regenerate-catalog-urls": "<0.4.10",
+                "elgentos/serversideanalytics2": "<2.0.8",
                 "elgg/elgg": "<3.3.24|>=4,<4.0.5",
                 "elijaa/phpmemcacheadmin": "<=1.3",
                 "elmsln/haxcms": "<11.0.14",
@@ -11990,11 +11995,14 @@
                 "feehi/cms": "<=2.1.1",
                 "feehi/feehicms": "<=2.1.1",
                 "fenom/fenom": "<=2.12.1",
-                "filament/actions": ">=3.2,<3.2.123|>=4,<=4.11.3|>=5,<=5.6.3",
-                "filament/filament": ">=3,<=3.3.51|>=4,<=4.13.2|>=5,<=5.8.2",
-                "filament/forms": ">=3,<=3.3.52",
-                "filament/infolists": ">=3,<3.2.115|>=4,<=4.11.4|>=5,<=5.6.4",
-                "filament/tables": ">=3,<=3.3.50|>=4,<=4.11.4|>=5,<=5.6.4",
+                "filament/actions": ">=3,<3.3.59|>=4,<4.17.1|>=5,<5.12.1",
+                "filament/filament": ">=3,<3.3.59|>=4,<4.17.1|>=5,<5.12.1",
+                "filament/forms": ">=3,<3.3.59|>=4,<4.17.1|>=5,<5.12.1",
+                "filament/infolists": ">=3,<3.3.59|>=4,<=4.11.4|>=5,<=5.6.4",
+                "filament/notifications": ">=3,<3.3.59|>=4,<4.17.1|>=5,<5.12.1",
+                "filament/schemas": ">=4,<4.17.1|>=5,<5.12.1",
+                "filament/support": ">=4.12,<4.17.1|>=5.7,<5.12.1",
+                "filament/tables": ">=3,<3.3.59|>=4,<4.17.1|>=5,<5.12.1",
                 "filegator/filegator": "<=7.14.4",
                 "filp/whoops": "<2.1.13",
                 "fineuploader/php-traditional-server": "<=1.2.2",
@@ -12297,7 +12305,7 @@
                 "neos/neos": ">=1.1,<1.1.3|>=1.2,<1.2.13|>=2,<2.0.4|>=2.3,<3.0.20|>=3.1,<3.1.18|>=3.2,<3.2.14|>=3.3,<5.3.10|>=7,<7.0.9|>=7.1,<7.1.7|>=7.2,<7.2.6|>=7.3,<7.3.4|>=8,<8.0.2",
                 "neos/swiftmailer": "<5.4.5",
                 "nesbot/carbon": "<2.72.6|>=3,<3.8.4",
-                "netcarver/textile": "<=4.1.2",
+                "netcarver/textile": "<4.1.10",
                 "netgen/tagsbundle": ">=3.4,<3.4.11|>=4,<4.0.15",
                 "nette/application": ">=2,<2.0.19|>=2.1,<2.1.13|>=2.2,<2.2.10|>=2.3,<2.3.14|>=2.4,<2.4.16|>=3,<3.0.6",
                 "nette/nette": ">=2,<2.0.19|>=2.1,<2.1.13",
@@ -12539,7 +12547,7 @@
                 "smarty/smarty": "<4.5.7|>=5,<5.8.4",
                 "smile/elasticsuite": ">=2.1,<2.10.37|>=2.11,<2.11.22|>=2.12,<2.12.3",
                 "smile/module-custom-entity": ">=1.3.14,<1.3.16",
-                "smile/module-gift-sales-rule": ">=1,<2.0.2",
+                "smile/module-gift-sales-rule": ">=1,<1.2|>=2,<2.0.2",
                 "smile/module-retailer": ">=1.2,<2.0.4",
                 "smile/module-scoped-eav": ">=1,<1.3.10",
                 "snipe/snipe-it": "<8.7",
@@ -12892,8 +12900,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T17:15:27+00:00",
-            "published-time": "2026-11-27T17:15:32+00:00"
+            "time": "2026-11-30T15:01:55+00:00",
+            "published-time": "2026-11-30T15:02:01+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -14314,12 +14322,12 @@
     "prefer-lowest": false,
     "platform": {
         "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-        "ext-dom": "*",
-        "ext-igbinary": "*",
-        "ext-fileinfo": "*",
         "ext-curl": "*",
-        "ext-zlib": "*",
-        "ext-intl": "*"
+        "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-igbinary": "*",
+        "ext-intl": "*",
+        "ext-zlib": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

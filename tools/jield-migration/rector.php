@@ -5,12 +5,14 @@ declare(strict_types=1);
 use Jield\Migration\Rector\InjectInputFilterFactoryRector;
 use Jield\Migration\Rector\MigrateInputFilterFactoryConfigRector;
 use Jield\Migration\Rector\NarrowInputBeforeSetRequiredRector;
+use Jield\Migration\Rector\RemoveFlushArgumentsRector;
+use Jield\Migration\Rector\RemoveQueryBuilderDistinctStringArgumentRector;
+use Jield\Migration\Rector\RemoveSelectAndAddGroupByArgumentNamesRector;
 use Jield\Migration\Rector\RenameNamedArgumentsRector;
 use Jield\Migration\Rector\RenameServiceLocatorGetArgumentRector;
 use Jield\Migration\Rector\RenameTcpdfNamedArgumentsRector;
 use Jield\Migration\Rector\ReplaceEntityManagerPropertyFetchRector;
 use Jield\Migration\Rector\UpgradePaginatorRector;
-use Jield\Migration\Rector\RemoveFlushArgumentsRector;
 use Rector\Config\RectorConfig;
 
 return static function (RectorConfig $config): void {
@@ -23,6 +25,10 @@ return static function (RectorConfig $config): void {
     require_once __DIR__ . '/rector/MigrateInputFilterFactoryConfigRector.php';
     require_once __DIR__ . '/rector/NarrowInputBeforeSetRequiredRector.php';
     require_once __DIR__ . '/rector/RemoveFlushArgumentsRector.php';
+    require_once __DIR__ . '/rector/RemoveQueryBuilderDistinctStringArgumentRector.php';
+    require_once __DIR__ . '/rector/RemoveSelectAndAddGroupByArgumentNamesRector.php';
+    require_once __DIR__ . '/rector/ReadJsonFormMessagesRector.php';
+    require_once __DIR__ . '/rector/ReadValidatedFormValueRector.php';
 
     $config->ruleWithConfiguration(RenameNamedArgumentsRector::class, require __DIR__ . '/rector/named-arguments.php');
     $config->rule(RenameServiceLocatorGetArgumentRector::class);
@@ -33,7 +39,10 @@ return static function (RectorConfig $config): void {
     $config->rule(MigrateInputFilterFactoryConfigRector::class);
     $config->rule(NarrowInputBeforeSetRequiredRector::class);
     $config->rule(RemoveFlushArgumentsRector::class);
-
+    $config->rule(RemoveQueryBuilderDistinctStringArgumentRector::class);
+    $config->rule(RemoveSelectAndAddGroupByArgumentNamesRector::class);
+    $config->rule(\Jield\Migration\Rector\ReadJsonFormMessagesRector::class);
+    $config->rule(\Jield\Migration\Rector\ReadValidatedFormValueRector::class);
 
 
 };

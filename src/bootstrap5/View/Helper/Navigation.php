@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Jield\Bootstrap5\View\Helper;
 
 use InvalidArgumentException;
+use Jield\Bootstrap5\View\Helper\Navigation\FluentMenu;
 use Jield\Bootstrap5\View\Helper\Navigation\Menu;
+use Jield\Mvc\View\Renderer\PhpRenderer;
 use Jield\Stdlib\Service;
 use Jield\Stdlib\Value;
 use Laminas\Navigation\AbstractContainer;
@@ -54,7 +56,25 @@ final class Navigation
     }
 
     /**
-     * Backwards-compatible proxy for "lbs5menu".
+     * Return the Bootstrap menu helper for templates that configure it through setters.
+     *
+     * @throws \Psr\Container\ContainerExceptionInterface
+     */
+    public function lbs5menu(AbstractContainer|string|null $container = null): FluentMenu
+    {
+        $menu = new FluentMenu($this->menuHelper);
+        $menu->setServiceLocator($this->services);
+        $menu->setContainer($this->resolveContainer($container ?? $this->container));
+
+        if ($this->services->has(PhpRenderer::class)) {
+            $menu->setView(Service::get($this->services, PhpRenderer::class));
+        }
+
+        return $menu;
+    }
+
+    /**
+     * Forward other navigation helpers, such as breadcrumbs, to MVC navigation.
      *
      * @param array<int, mixed> $arguments
      * @throws \Psr\Container\ContainerExceptionInterface
@@ -66,7 +86,7 @@ final class Navigation
         $proxy = Assert::isInstanceOf($proxy, \Jield\Mvc\Navigation\View\Navigation::class);
         $proxy($this->resolveContainer($this->container));
 
-        return Value::call($proxy, $name === 'lbs5menu' ? 'menu' : $name, $arguments);
+        return Value::call($proxy, $name, $arguments);
     }
 
     /**
