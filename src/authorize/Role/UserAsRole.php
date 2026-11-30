@@ -8,14 +8,14 @@ use Laminas\Permissions\Acl\Role\RoleInterface;
 use RuntimeException;
 use Stringable;
 
-class UserAsRole implements RoleInterface, Stringable
+readonly class UserAsRole implements RoleInterface, Stringable
 {
     public function __construct(
-        private readonly mixed $userAsRole,
-    ) {
-    }
+        private mixed $userAsRole,
+    )
+    {}
 
-    public function hasLoggedinUser(): bool
+    public function hasLoggedInUser(): bool
     {
         return null !== $this->userAsRole;
     }

@@ -4,6 +4,9 @@
 
 - Jield Log uses `var/log/dev.log` with `APP_ENV=dev` and stderr with
   `APP_ENV=prod`. See the [logging guide](docs/logging.md).
+- Replaced the legacy Solr expression API with an eDisMax query builder that
+  supports phrases, required and excluded clauses, and named filters. See the
+  [Solr migration guide](src/search/README.md#migration-instructions-for-coding-agents).
 
 ## [0.1.0-alpha.1]
 

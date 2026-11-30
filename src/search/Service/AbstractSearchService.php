@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Order;
 use Doctrine\ORM\EntityManager;
 use Jield\Search\Document\DocumentHelperInterface;
 use Jield\Search\Entity\HasSearchInterface;
+use Jield\Search\Solr\QueryBuilder;
 use Jield\Search\ValueObject\FacetField;
 use Jield\Stdlib\Service;
 use Jield\Stdlib\Value;
@@ -580,6 +581,11 @@ abstract class AbstractSearchService implements SearchServiceInterface
     public function getQuery(): Query
     {
         return Assert::isInstanceOf($this->query, \Solarium\QueryType\Select\Query\Query::class);
+    }
+
+    protected function createQueryBuilder(): QueryBuilder
+    {
+        return new QueryBuilder($this->getQuery());
     }
 
     protected function setQuery(Query $query): AbstractSearchService

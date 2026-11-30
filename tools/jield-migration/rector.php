@@ -12,6 +12,7 @@ use Jield\Migration\Rector\RenameNamedArgumentsRector;
 use Jield\Migration\Rector\RenameServiceLocatorGetArgumentRector;
 use Jield\Migration\Rector\RenameTcpdfNamedArgumentsRector;
 use Jield\Migration\Rector\ReplaceEntityManagerPropertyFetchRector;
+use Jield\Migration\Rector\UseSortDirectionRector;
 use Jield\Migration\Rector\UpgradePaginatorRector;
 use Rector\Config\RectorConfig;
 
@@ -27,6 +28,7 @@ return static function (RectorConfig $config): void {
     require_once __DIR__ . '/rector/RemoveFlushArgumentsRector.php';
     require_once __DIR__ . '/rector/RemoveQueryBuilderDistinctStringArgumentRector.php';
     require_once __DIR__ . '/rector/RemoveSelectAndAddGroupByArgumentNamesRector.php';
+    require_once __DIR__ . '/rector/UseSortDirectionRector.php';
     require_once __DIR__ . '/rector/ReadJsonFormMessagesRector.php';
     require_once __DIR__ . '/rector/ReadValidatedFormValueRector.php';
 
@@ -41,6 +43,7 @@ return static function (RectorConfig $config): void {
     $config->rule(RemoveFlushArgumentsRector::class);
     $config->rule(RemoveQueryBuilderDistinctStringArgumentRector::class);
     $config->rule(RemoveSelectAndAddGroupByArgumentNamesRector::class);
+    $config->rule(UseSortDirectionRector::class);
     $config->rule(\Jield\Migration\Rector\ReadJsonFormMessagesRector::class);
     $config->rule(\Jield\Migration\Rector\ReadValidatedFormValueRector::class);
 

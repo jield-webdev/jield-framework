@@ -138,6 +138,11 @@ Enable `Jield\Log\Module` to use Monolog 3 through `Psr\Log\LoggerInterface`.
 See the [logging guide](docs/logging.md) for destinations, configuration, and
 migrating from `laminas/laminas-log`.
 
+## Solr search
+
+Use the [Solr search guide](src/search/README.md) to build text searches and
+filters with Solarium or migrate an application from the legacy expression API.
+
 ## PHPStan extensions
 
 With PHPStan 2 installed as a development dependency, add the framework's

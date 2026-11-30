@@ -23,22 +23,31 @@ final class RemoveSelectAndAddGroupByArgumentNamesRector extends AbstractRector
 {
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Use positional arguments for Doctrine ORM QueryBuilder select() and addGroupBy()', [
-            new CodeSample(
-                <<<'PHP'
+        return new RuleDefinition(
+            'Use positional arguments for Doctrine ORM QueryBuilder select(), addSelect(), where() and addGroupBy()',
+            [
+                new CodeSample(
+                    <<<'PHP'
 function buildQuery(\Doctrine\ORM\QueryBuilder $qb): void
 {
-    $qb->select(select: 'client')->addGroupBy(groupBy: 'client.id');
+    $qb->select(select: 'client')
+        ->addSelect(select: 'client.name')
+        ->where(predicates: 'client.active = true')
+        ->addGroupBy(groupBy: 'client.id');
 }
 PHP,
-                <<<'PHP'
+                    <<<'PHP'
 function buildQuery(\Doctrine\ORM\QueryBuilder $qb): void
 {
-    $qb->select('client')->addGroupBy('client.id');
+    $qb->select('client')
+        ->addSelect('client.name')
+        ->where('client.active = true')
+        ->addGroupBy('client.id');
 }
 PHP,
-            ),
-        ]);
+                ),
+            ],
+        );
     }
 
     /** @return array<class-string<Node>> */
@@ -50,7 +59,10 @@ PHP,
     /** @param MethodCall|NullsafeMethodCall $node */
     public function refactor(Node $node): ?Node
     {
-        if (!$node->name instanceof Identifier || !$this->isNames($node->name, ['select', 'addGroupBy'])) {
+        if (
+            !$node->name instanceof Identifier
+            || !$this->isNames($node->name, ['select', 'addSelect', 'where', 'addGroupBy'])
+        ) {
             return null;
         }
 
