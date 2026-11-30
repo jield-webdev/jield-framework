@@ -8,6 +8,7 @@ use Jield\Migration\Rector\RenameNamedArgumentsRector;
 use Jield\Migration\Rector\RenameTcpdfNamedArgumentsRector;
 use Jield\Migration\Rector\ReplaceEntityManagerPropertyFetchRector;
 use Jield\Migration\Rector\UpgradePaginatorRector;
+use Jield\Migration\Rector\RemoveFlushArgumentsRector;
 use Rector\Config\RectorConfig;
 
 return static function (RectorConfig $config): void {
@@ -17,6 +18,7 @@ return static function (RectorConfig $config): void {
     require_once __DIR__ . '/rector/ReplaceEntityManagerPropertyFetchRector.php';
     require_once __DIR__ . '/rector/InjectInputFilterFactoryRector.php';
     require_once __DIR__ . '/rector/MigrateInputFilterFactoryConfigRector.php';
+    require_once __DIR__ . '/rector/RemoveFlushArgumentsRector.php';
 
     $config->ruleWithConfiguration(RenameNamedArgumentsRector::class, require __DIR__ . '/rector/named-arguments.php');
     $config->rule(RenameTcpdfNamedArgumentsRector::class);
@@ -24,5 +26,8 @@ return static function (RectorConfig $config): void {
     $config->rule(ReplaceEntityManagerPropertyFetchRector::class);
     $config->rule(InjectInputFilterFactoryRector::class);
     $config->rule(MigrateInputFilterFactoryConfigRector::class);
+    $config->rule(RemoveFlushArgumentsRector::class);
+
+
 
 };
