@@ -44,9 +44,11 @@ composer validate --no-check-lock
 composer update --dry-run --no-plugins --no-scripts
 ```
 
-Once the dry run resolves, run `composer update`, clear generated application
-caches, and test the website and CLI command list (for example,
-`vendor/bin/laminas list --raw`). See the [migration tool guide](tools/jield-migration/README.md).
+Once the dry run resolves, run `composer update` and use the [Rector migration
+set](tools/jield-migration/README.md#migrate-php-api-calls-with-rector) to preview
+and apply named-argument and paginator changes. Then clear generated application
+caches and test the website and CLI command list (for example,
+`vendor/bin/laminas list --raw`).
 
 ## Install in another project
 

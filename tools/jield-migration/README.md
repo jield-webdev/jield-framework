@@ -67,12 +67,11 @@ Composer lock files and the migration's own directory are excluded. Only the
 target root's Composer manifest is migrated; run the tool separately for each
 package. JSON objects, Composer indentation and line endings are preserved.
 
-The script does not run Composer, rewrite the lock, clear caches or execute
-application commands. It does not attempt API, service configuration, mail,
-logging or business logic migrations. Review the report and diff before
-continuing. Libraries using this alpha also need these stability settings and
-the Stdlib alias in their final consuming application; Composer does not inherit
-root settings from dependencies.
+Review the report and diff before updating Composer. The Rector set below
+handles PHP API calls. Review project-specific service configuration, mail,
+logging and business logic separately. Libraries using this alpha also need
+these stability settings and the Stdlib alias in their final consuming
+application because Composer reads those settings from the root project.
 
 ## Basic follow-up checks
 
@@ -83,9 +82,10 @@ composer validate --no-check-lock --no-plugins
 composer update --dry-run --with-all-dependencies --no-scripts --no-plugins
 ```
 
-Once dependencies resolve, run `composer update`, clear generated application
-caches, and check the website and the **command list**, which exercises
-container creation. Use the application's CLI entry point.
+Once dependencies resolve, run `composer update` and apply the Rector pass
+below. Clear generated application caches and check the website and the
+**command list**, which exercises container creation. Use the application's CLI
+entry point.
 
 ```sh
 vendor/bin/laminas list --raw
@@ -97,6 +97,67 @@ application CLI. Dynamic autoload expressions, configuration keys and service
 IDs that are not class names require review. Existing test helpers may still
 bring in the old Laminas packages. For Composer on PHP 8.6, see the [PHP 8.6
 workflow](../../README.md#run-composer-in-docker).
+
+## Migrate PHP API calls with Rector
+
+Run this pass from the application's root after the namespace migration and
+Composer update. Install Rector as a development dependency if needed. Point
+`jield_rector` to the set in your framework checkout, or use the copy under
+`vendor/jield/framework` once your installed release includes it.
+
+```sh
+composer require --dev 'rector/rector:^2.9.2'
+jield_rector=/path/to/jield-framework/tools/jield-migration/rector.php
+vendor/bin/rector process module --config "$jield_rector" --dry-run
+vendor/bin/rector process module --config "$jield_rector"
+```
+
+Replace `module` with your application source paths. You can pass multiple
+paths, for example `module config test`. Review the diff before applying.
+
+- Twig and PHP renderer `render()` calls use `templateNameOrModel:` and
+  `variables:`. Template names, variable values and argument order are preserved.
+- Older Doctrine ORM `contains()`, `persist()`, `remove()`, `detach()` and
+  `refresh()` calls use `object:` in place of `entity:`.
+- On a Laminas paginator object, standalone calls to
+  `setDefaultItemCountPerPage()` become `setItemCountPerPage()`. Calls to
+  `getDefaultItemCountPerPage()` become `getItemCountPerPage()`. A direct
+  `ceil()` argument to `setPageRange()` gets an `int` cast.
+
+Rector needs to infer the receiver type from a declaration, PHPDoc or the
+surrounding code. For named arguments, add any application-specific receiver
+types to the map. Review calls on a class name such as
+`Paginator::setDefaultItemCountPerPage()` manually since the old default was
+shared by multiple instances. Check that the page number passed to
+`setCurrentPageNumber()` is an integer, including when the request uses `all`.
+
+### Add an argument rename
+
+For a shared conversion, add the receiver class, method and `old => new`
+argument name to [`rector/named-arguments.php`](rector/named-arguments.php).
+For a project-specific conversion, create `rector-jield.php` in the application
+and use it with `--config`. Use your framework checkout path in `withSets()`
+if you loaded the base set from there.
+
+```php
+<?php
+
+use App\Report\Renderer;
+use Jield\Migration\Rector\RenameNamedArgumentsRector;
+use Rector\Config\RectorConfig;
+
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/vendor/jield/framework/tools/jield-migration/rector.php'])
+    ->withConfiguredRule(RenameNamedArgumentsRector::class, [
+        [
+            'types' => [Renderer::class],
+            'methods' => ['render' => ['context' => 'variables']],
+        ],
+    ]);
+```
+
+For changes to the structure of a call, add a Rector rule and register it in
+the set, following [`UpgradePaginatorRector`](rector/UpgradePaginatorRector.php).
 
 ## Validation on the ITEA application
 
