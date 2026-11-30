@@ -21,6 +21,7 @@ use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 use Rector\CodingStyle\Node\NameImporter;
 use Rector\Naming\Naming\UseImportsResolver;
+use Rector\PostRector\Guard\AddUseStatementGuard;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -31,6 +32,7 @@ final class NarrowInputBeforeSetRequiredRector extends AbstractRector
     public function __construct(
         private readonly NameImporter $nameImporter,
         private readonly UseImportsResolver $useImportsResolver,
+        private readonly AddUseStatementGuard $addUseStatementGuard,
     ) {
     }
 
@@ -113,7 +115,11 @@ final class NarrowInputBeforeSetRequiredRector extends AbstractRector
     private function importedName(string $class): Name
     {
         $name = new FullyQualified($class);
+        $file = $this->getFile();
+        if (!$this->addUseStatementGuard->shouldTraverse($file->getNewStmts(), $file)) {
+            return $name;
+        }
 
-        return $this->nameImporter->importName($name, $this->getFile(), $this->useImportsResolver->resolve()) ?? $name;
+        return $this->nameImporter->importName($name, $file, $this->useImportsResolver->resolve()) ?? $name;
     }
 }

@@ -119,6 +119,9 @@ paths, for example `module config test`. Review the diff before applying.
   `variables:`. Template names, variable values and argument order are preserved.
 - Older Doctrine ORM `contains()`, `persist()`, `remove()`, `detach()` and
   `refresh()` calls use `object:` in place of `entity:`.
+- Calls to `setRequired()` on a Laminas input are checked against
+  `MutableInputInterface`. For chained lookups, intermediate nodes are checked
+  against `InputFilterInterface`.
 - On a Laminas paginator object, standalone calls to
   `setDefaultItemCountPerPage()` become `setItemCountPerPage()`. Calls to
   `getDefaultItemCountPerPage()` become `getItemCountPerPage()`. A direct
