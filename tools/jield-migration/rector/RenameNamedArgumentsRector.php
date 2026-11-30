@@ -39,7 +39,7 @@ final class RenameNamedArgumentsRector extends AbstractRector implements Configu
             foreach ($methods as $method => $renames) {
                 $method = strtolower($method);
                 foreach ($types as $type) {
-                    $type = strtolower($type);
+                    $type                                  = strtolower($type);
                     $this->renamesByMethod[$method][$type] = array_replace(
                         $this->renamesByMethod[$method][$type] ?? [],
                         $renames,
@@ -67,9 +67,9 @@ final class RenameNamedArgumentsRector extends AbstractRector implements Configu
             return null;
         }
 
-        $receiver = $node instanceof StaticCall ? $node->class : $node->var;
+        $receiver     = $node instanceof StaticCall ? $node->class : $node->var;
         $receiverType = TypeCombinator::removeNull($this->getType($receiver));
-        $classNames = $receiverType->getObjectClassNames();
+        $classNames   = $receiverType->getObjectClassNames();
         if (count($classNames) !== 1 || !$receiverType->isObject()->yes()) {
             return null;
         }
@@ -80,7 +80,7 @@ final class RenameNamedArgumentsRector extends AbstractRector implements Configu
         }
 
         $usedNames = [];
-        $changes = [];
+        $changes   = [];
         foreach ($node->getRawArgs() as $arg) {
             if (!$arg instanceof Arg || $arg->unpack) {
                 return null;

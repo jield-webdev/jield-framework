@@ -122,7 +122,8 @@
       "Jield\\ErrorHandler\\": "src/error-handler",
       "Jield\\Cors\\": "src/cors",
       "Jield\\Test\\": "src/test",
-      "Jield\\Stdlib\\": "src/stdlib"
+      "Jield\\Stdlib\\": "src/stdlib",
+      "Jield\\PHPStan\\": "src/phpstan"
     }
   },
   "autoload-dev": {

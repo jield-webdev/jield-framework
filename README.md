@@ -138,6 +138,19 @@ Enable `Jield\Log\Module` to use Monolog 3 through `Psr\Log\LoggerInterface`.
 See the [logging guide](docs/logging.md) for destinations, configuration, and
 migrating from `laminas/laminas-log`.
 
+## PHPStan extensions
+
+With PHPStan 2 installed as a development dependency, add the framework's
+extension file to your project's `phpstan.neon` or `phpstan.neon.dist`.
+
+```neon
+includes:
+    - vendor/jield/framework/extension.neon
+```
+
+PHPStan can then infer the custom repository returned by Doctrine's
+`getRepository()` for entities that set `repositoryClass` on their `#[Entity]` attribute.
+
 ## Development and releases
 
 ```sh
