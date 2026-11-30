@@ -19,8 +19,9 @@ use PHPStan\Type\TypeCombinator;
 
 final class RepositoryReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
-    public function __construct(private readonly ReflectionProvider $reflectionProvider)
-    {
+    public function __construct(
+        private readonly ReflectionProvider $reflectionProvider,
+    ) {
     }
 
     public function getClass(): string
@@ -35,10 +36,9 @@ final class RepositoryReturnTypeExtension implements DynamicMethodReturnTypeExte
 
     public function getTypeFromMethodCall(
         MethodReflection $methodReflection,
-        MethodCall       $methodCall,
-        Scope            $scope
-    ): ?Type
-    {
+        MethodCall $methodCall,
+        Scope $scope,
+    ): ?Type {
         $argument = $methodCall->getArgs()[0] ?? null;
         if ($argument === null || $argument->unpack) {
             return null;
@@ -66,9 +66,10 @@ final class RepositoryReturnTypeExtension implements DynamicMethodReturnTypeExte
             }
 
             // Keep the entity type for inherited methods such as find() and findBy().
+            $entityType = new ObjectType($entity->getName());
             return TypeCombinator::intersect(
                 $repository,
-                new GenericObjectType(EntityRepository::class, [new ObjectType($entity->getName())])
+                new GenericObjectType(EntityRepository::class, [$entityType]),
             );
         }
 
@@ -77,7 +78,11 @@ final class RepositoryReturnTypeExtension implements DynamicMethodReturnTypeExte
 
     private function getConstantString(?Type $type): ?string
     {
-        $strings = $type?->getConstantStrings() ?? [];
+        if ($type === null) {
+            return null;
+        }
+
+        $strings = $type->getConstantStrings();
         if (count($strings) !== 1 || !$type->equals($strings[0])) {
             return null;
         }

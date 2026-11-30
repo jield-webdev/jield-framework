@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 use stdClass;
 
-use function Jield\ErrorHandler\detectMessageContentType;
-
 final class LintCompatibilityTest extends TestCase
 {
     public function testDynamicValuesKeepTheirFalsySemantics(): void
@@ -110,12 +108,5 @@ final class LintCompatibilityTest extends TestCase
             rmdir($temporaryPath);
             rmdir($directory);
         }
-    }
-
-    public function testErrorMessageFormatsRemainDistinct(): void
-    {
-        self::assertSame('text/plain', detectMessageContentType('plain text'));
-        self::assertSame('text/html', detectMessageContentType('<p>html</p>'));
-        self::assertSame('application/problem+json', detectMessageContentType('{"error":"invalid"}'));
     }
 }

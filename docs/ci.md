@@ -33,21 +33,28 @@ continue to the tests. See the [release policy](releases.md).
 
 ## Run locally
 
-Install PHP with the extensions required by Composer and
+Install PHP with the extensions required by Composer, Composer 2, and
 [Mago 1.59.0](https://mago.carthage.software/1.59.0/en/guide/installation/).
 Keep the Mago version in the workflow and `mago.toml` in sync when upgrading.
 
 ```sh
-composer install
-composer check
-composer test:consumer
+bin/ci --install  # First run or after composer.lock changes
+bin/ci            # Reuse vendor for subsequent runs
+bin/ci --full     # Also run the consumer install, audit, and workflow lint
 ```
 
-`composer release:check` runs the same local quality gate as `composer check`.
-The consumer-install check remains separate because it resolves dependencies in
-a temporary application and tests the committed distribution archive. Local
-Composer check groups stop at their first failure; GitHub runs the tools as
-separate steps to report all findings.
+The runner uses the current PHP on `PATH` and enables Composer's `php+` override
+on PHP 8.6, as CI does. It reports failures together and checks that your staged
+and unstaged changes are intact after the run. Font generation reuses previously
+built fonts and may download sources on the first run.
+
+The full run installs locked dependencies and requires actionlint 1.7.12 and
+ShellCheck on `PATH`. The audit and consumer install may need network access.
+The consumer check installs the `HEAD` archive in a temporary application, so
+commit changes you want to test in the distribution. Run with each PHP version
+on `PATH` to exercise the compatibility matrix locally.
+
+`composer release:check` and `composer check` still run the Composer quality gate.
 
 PHP syntax checks omit analysis stubs, which intentionally redeclare built-in
 symbols. Mago and PHPStan load their configured analysis stubs instead. Mago

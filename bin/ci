@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+
+set -o pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: bin/ci [--install | --full]
+
+Run the CI checks with the PHP and Composer on PATH and reuse installed dependencies.
+
+  --install  Install dependencies from composer.lock before running the checks.
+  --full     Also install locked dependencies, test the HEAD distribution archive,
+             audit dependencies, and lint GitHub Actions workflows.
+  -h, --help Show this help.
+EOF
+}
+
+install=false
+full=false
+while (($#)); do
+    case "$1" in
+        --install) install=true ;;
+        --full) install=true; full=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; printf '\nUnknown option: %s\n' "$1" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." || exit 1
+
+if ! command -v composer >/dev/null; then
+    printf 'Install Composer 2 and add it to PATH.\n' >&2
+    exit 1
+fi
+if ! $install && [[ ! -f vendor/autoload.php ]]; then
+    printf 'Composer dependencies are missing. Run bin/ci --install.\n' >&2
+    exit 1
+fi
+
+php_version=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;') || exit 1
+if [[ $php_version == 8.6 ]]; then
+    export COMPOSER_IGNORE_PLATFORM_REQ=php+
+fi
+
+tracked_changes() {
+    {
+        git --no-optional-locks diff --no-ext-diff --no-textconv --no-color --binary --cached &&
+            printf '\0' &&
+            git --no-optional-locks diff --no-ext-diff --no-textconv --no-color --binary
+    } | git hash-object --stdin
+}
+
+before=$(tracked_changes) || exit 1
+
+check_tracked_files() {
+    local after
+    after=$(tracked_changes) || return 1
+    if [[ $before != "$after" ]]; then
+        printf 'Tracked changes differ from the start of the run. Review git diff and git diff --cached.\n' >&2
+        return 1
+    fi
+}
+
+check_platform() {
+    local status=0
+    composer check-platform-reqs || status=$?
+    if ((status != 0)) && [[ ${COMPOSER_IGNORE_PLATFORM_REQ:-} == php+ ]]; then
+        printf 'Continuing with the experimental PHP platform override.\n' >&2
+        return 0
+    fi
+    return "$status"
+}
+
+lint_workflows() {
+    if ! command -v actionlint >/dev/null || ! command -v shellcheck >/dev/null; then
+        printf 'Install actionlint and ShellCheck to lint GitHub Actions workflows.\n' >&2
+        return 1
+    fi
+    actionlint -color
+}
+
+failures=()
+run_check() {
+    local title=$1 status
+    shift
+    printf '\n==> %s\n' "$title"
+    "$@"
+    status=$?
+    if ((status != 0)); then
+        failures+=("$title (exit $status)")
+    fi
+    return "$status"
+}
+
+printf 'Local CI using PHP %s\n' "$php_version"
+dependencies_ready=true
+if $install; then
+    run_check 'Install locked dependencies' composer install --prefer-dist --no-interaction --no-progress --no-scripts ||
+        dependencies_ready=false
+fi
+
+if $dependencies_ready; then
+    run_check 'Verify PHP and extension requirements' check_platform
+    fonts_ready=true
+    run_check 'Build PDF fonts' composer pdf-fonts || fonts_ready=false
+    run_check 'Check PHP syntax' composer php-lint
+    if $fonts_ready; then
+        run_check 'Run PHPUnit' composer test
+        if $full; then
+            run_check 'Test the distribution in a consuming application' composer test:consumer
+        fi
+    else
+        printf '\nSkipping tests that require PDF fonts.\n' >&2
+    fi
+
+    run_check 'Validate Composer metadata and lock file' composer package:validate
+    run_check 'Run PHPStan' composer phpstan -- --no-progress
+    run_check 'Check source coding standards' composer cs
+    run_check 'Check test coding standards' composer cs-test
+    if $full; then
+        run_check 'Audit locked dependencies' composer security:check
+    fi
+    run_check 'Check Mago formatting' composer mago:format
+    run_check 'Run Mago lint' composer mago:lint
+    run_check 'Run Mago analysis' composer mago:analyze
+fi
+
+if $full; then
+    run_check 'Lint GitHub Actions workflows' lint_workflows
+fi
+run_check 'Verify checks leave tracked files unchanged' check_tracked_files
+
+if ((${#failures[@]})); then
+    printf '\nFailed checks\n' >&2
+    printf '  - %s\n' "${failures[@]}" >&2
+    exit 1
+fi
+printf '\nLocal CI passed.\n'

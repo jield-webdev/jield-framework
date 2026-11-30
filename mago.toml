@@ -7,7 +7,7 @@ php-version = "8.4.0"
 [source]
 workspace = "."
 paths = ["src"]
-includes = ["vendor", "resources/pdf/tcpdf_autoconfig.php"]
+includes = ["vendor", "resources/pdf/tcpdf_autoconfig.php", "analysis/mago-stubs/PhpStan.php"]
 patches = ["analysis/mago"]
 excludes = []
 

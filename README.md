@@ -153,6 +153,9 @@ PHPStan can then infer the custom repository returned by Doctrine's
 
 ## Development and releases
 
+Run `bin/ci` for local CI checks. See the [CI guide](docs/ci.md#run-locally) for
+setup and the full run.
+
 ```sh
 composer install
 composer release:check

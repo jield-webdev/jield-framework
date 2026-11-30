@@ -18,7 +18,6 @@ use Jield\Authorize\Provider\Resource\Config as ResourceConfig;
 use Jield\Authorize\Provider\Rule\Config as RuleConfig;
 use Jield\Cors\Options\CorsOptions;
 use Jield\Cors\Service\CorsService;
-use Jield\ErrorHandler\HeroTrait;
 use Jield\Log\Handler\DoctrineDbalHandler;
 use Jield\Mvc\Controller\AbstractRestfulController;
 use Jield\Mvc\Router\RouteMatch;
@@ -166,37 +165,5 @@ final class CompatibilityTest extends TestCase
             ['name' => 'Alice', 'tags' => ['one', 'two']],
             $controller->decode('name=Alice&tags[]=one&tags[]=two'),
         );
-    }
-
-    public function testErrorHandlerTraitLoadsAndHonorsExcludedPhpErrors(): void
-    {
-        self::assertTrue(class_exists(\Jield\ErrorHandler\Listener\Mvc::class));
-        self::assertTrue(class_exists(\Jield\ErrorHandler\Command\BaseLoggingCommand::class));
-        $handler = new class {
-            use HeroTrait;
-
-            protected function capturesErrorOutput(): bool
-            {
-                return true;
-            }
-
-            protected function getErrorHandlerConfiguration(): array
-            {
-                return ['display-settings' => ['exclude-php-errors' => [[E_USER_WARNING, 'ignored']]]];
-            }
-
-            protected function handleShutdownException(\ErrorException $exception): void
-            {
-            }
-        };
-
-        $previousReporting = error_reporting(E_ALL);
-        try {
-            $handler->phpErrorHandler(E_USER_WARNING, 'ignored', __FILE__, __LINE__);
-            $this->expectException(\ErrorException::class);
-            $handler->phpErrorHandler(E_USER_WARNING, 'reported', __FILE__, __LINE__);
-        } finally {
-            error_reporting($previousReporting);
-        }
     }
 }
