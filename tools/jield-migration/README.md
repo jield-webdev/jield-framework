@@ -107,7 +107,7 @@ Composer update. Install Rector as a development dependency if needed. Point
 
 ```sh
 composer require --dev 'rector/rector:^2.9.2'
-jield_rector=/path/to/jield-framework/tools/jield-migration/rector.php
+jield_rector=vendor/jield/framework/tools/jield-migration/rector.php
 vendor/bin/rector process module --config "$jield_rector" --dry-run
 vendor/bin/rector process module --config "$jield_rector"
 ```

@@ -106,6 +106,7 @@
       "Jield\\Authorize\\": "src/authorize",
       "Jield\\ApiTools\\": "src/api-tools",
       "Jield\\Bootstrap5\\": "src/bootstrap5",
+      "Jield\\Cache\\": "src/cache",
       "Jield\\Form\\": "src/form",
       "Jield\\Log\\": "src/log",
       "Jield\\ModuleManager\\": "src/module-manager",
