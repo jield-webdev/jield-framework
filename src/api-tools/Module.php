@@ -43,7 +43,6 @@ use Laminas\Authentication\AuthenticationServiceInterface;
 use Laminas\ConfigAggregator\ConfigAggregator;
 use Laminas\EventManager\EventInterface;
 use Laminas\EventManager\EventManager;
-use Laminas\EventManager\SharedEventManagerInterface;
 use Laminas\Http\Request as HttpRequest;
 use Laminas\ServiceManager\ServiceManager;
 use Laminas\Stdlib\DispatchableInterface;
@@ -182,10 +181,7 @@ final class Module implements ConfigProviderInterface, BootstrapListenerInterfac
         }
 
         Service::get($serviceManager, \Jield\ApiTools\Rest\Listener\OptionsListener::class)->attach($eventManager);
-        Service::get($serviceManager, RestParametersListener::class)->attachShared(Assert::isInstanceOf(
-            $sharedEventManager,
-            SharedEventManagerInterface::class,
-        ));
+        Service::get($serviceManager, RestParametersListener::class)->attachShared($sharedEventManager);
 
         // Attach OptionsListener
         $optionsListener = Service::get($serviceManager, OptionsListener::class);

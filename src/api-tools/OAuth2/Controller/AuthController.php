@@ -96,7 +96,7 @@ final class AuthController extends AbstractActionController
         } catch (ProblemExceptionInterface $problemException) {
             $status = $problemException->getCode();
             $status = $status ? $status : 401;
-            $status = $status >= 400 && Assert::numeric($status) < 600 ? $status : 401;
+            $status = $status >= 400 && $status < 600 ? $status : 401;
 
             return new ApiProblemResponse(apiProblem: new ApiProblem(status: $status, detail: $problemException));
         }
@@ -206,12 +206,12 @@ final class AuthController extends AbstractActionController
         $serverType = $this->params('oauth');
         Assert::nullOrStringNotEmpty(value: $serverType);
 
-        $this->getOAuth2Server(type: $serverType);
+        $server = $this->getOAuth2Server(type: $serverType);
         $request = $this->getOAuth2Request();
         $response = new OAuth2Response();
 
         // validate the authorize request
-        $isValid = Assert::notNull($this->server)->validateAuthorizeRequest(request: $request, response: $response);
+        $isValid = $server->validateAuthorizeRequest(request: $request, response: $response);
 
         if (!$isValid) {
             return $this->getErrorResponse(response: $response);
@@ -230,7 +230,7 @@ final class AuthController extends AbstractActionController
         $isAuthorized = $authorized === 'yes';
         $userIdProvider = $this->userIdProvider;
 
-        Assert::notNull($this->server)->handleAuthorizeRequest(
+        $server->handleAuthorizeRequest(
             request: $request,
             response: $response,
             is_authorized: $isAuthorized,
@@ -355,7 +355,7 @@ final class AuthController extends AbstractActionController
         $bodyParams = $this->bodyParams();
 
         return new OAuth2Request(
-            query: Assert::isArray(Value::call($laminasRequest->getQuery(), 'toArray')),
+            query: Assert::isArray($laminasRequest->getQuery()->toArray()),
             request: $bodyParams,
             attributes: [], // attributes
             cookies: [], // cookies

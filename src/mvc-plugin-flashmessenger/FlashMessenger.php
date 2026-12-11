@@ -87,7 +87,7 @@ class FlashMessenger extends AbstractPlugin implements IteratorAggregate, Counta
             $container[$namespace] = new SplQueue();
         }
 
-        Value::call($container[$namespace], 'push', [$message]);
+        $container[$namespace]->push($message);
 
         $this->messageAdded = true;
 

@@ -459,10 +459,11 @@ abstract class AbstractRestfulController extends AbstractController
             return $this->create($this->jsonDecode(Assert::string($request->getContent())));
         }
 
-        return $this->create(Value::call(
-            Assert::isInstanceOf($request, \Laminas\Http\Request::class)->getPost(),
-            'toArray',
-        ));
+        return $this->create(
+            Assert::isInstanceOf($request, \Laminas\Http\Request::class)
+                ->getPost()
+                ->toArray(),
+        );
     }
 
     /**
@@ -553,11 +554,7 @@ abstract class AbstractRestfulController extends AbstractController
         }
 
         /** @mago-var mixed $id */
-        $id = Value::call(
-            Assert::isInstanceOf($request, \Laminas\Http\Request::class)->getQuery(),
-            'get',
-            [$identifier, false],
-        );
+        $id = Assert::isInstanceOf($request, \Laminas\Http\Request::class)->getQuery()->get($identifier, false);
         if ($id !== false) {
             return $id;
         }

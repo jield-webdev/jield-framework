@@ -37,13 +37,9 @@ class ConsoleService
          */
         foreach (Assert::isIterable($services ?? []) as $key => $service) {
             $service = Assert::isArray($service);
-            if (!$this->container->has(Assert::string(Value::accessible($service)['service']))) {
-                throw new InvalidArgumentException(message: sprintf(
-                    'Service %s not found',
-                    Value::scalar(Value::path($service, [
-                        'service',
-                    ])),
-                ));
+            $serviceName = Assert::string($service['service']);
+            if (!$this->container->has($serviceName)) {
+                throw new InvalidArgumentException(message: sprintf('Service %s not found', $serviceName));
             }
 
             Assert::isInstanceOf(value: Value::instantiate($service['entity']), class: HasSearchInterface::class);
@@ -67,7 +63,7 @@ class ConsoleService
             foreach ($this->services as $service) {
                 $service = Assert::isArray($service);
                 /** @var AbstractSearchService $serviceInstance */
-                $serviceInstance = $this->container->get(Assert::string(Value::accessible($service)['service']));
+                $serviceInstance = $this->container->get(Assert::string($service['service']));
                 /** @var HasSearchInterface $entity */
                 $entity = Value::instantiate($service['entity']);
 
@@ -130,13 +126,13 @@ class ConsoleService
                 $output->writeln(messages: '');
                 $output->writeln(messages: sprintf(
                     '<comment>Skipping sync for %s</comment>',
-                    Value::scalar(Value::accessible($service)['service']),
+                    Value::scalar($service['service']),
                 ));
                 continue;
             }
 
             /** @var AbstractSearchService $serviceInstance */
-            $serviceInstance = $this->container->get(Assert::string(Value::accessible($service)['service']));
+            $serviceInstance = $this->container->get(Assert::string($service['service']));
             /** @var HasSearchInterface $entity */
             $entity = Value::instantiate($service['entity']);
             /** @mago-var mixed $criteria */
@@ -157,7 +153,7 @@ class ConsoleService
         foreach ($this->services as $service) {
             $service = Assert::isArray($service);
             /** @var AbstractSearchService $serviceInstance */
-            $serviceInstance = $this->container->get(Assert::string(Value::accessible($service)['service']));
+            $serviceInstance = $this->container->get(Assert::string($service['service']));
             /** @var HasSearchInterface $entity */
             $entity = Value::instantiate($service['entity']);
 

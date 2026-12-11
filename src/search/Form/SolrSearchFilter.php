@@ -130,7 +130,7 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
 
         $facetField = $this->searchService->getFacet(fieldName: $fieldName);
 
-        return Value::call($facetSet, 'getFacet', [$facetField->getField()]);
+        return $facetSet->getFacet($facetField->getField());
     }
 
     private function createYesNoFormElement(): Checkbox
@@ -268,7 +268,7 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
                 continue;
             }
 
-            $facetField = $this->searchService->getFacet(fieldName: Assert::string($facetName));
+            $facetField = $this->searchService->getFacet(fieldName: $facetName);
 
             /** @mago-var mixed $values */
             $values = $facetData['values'] ?? [];

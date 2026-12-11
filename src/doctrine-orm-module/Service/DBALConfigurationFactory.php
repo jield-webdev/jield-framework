@@ -80,7 +80,7 @@ class DBALConfigurationFactory implements FactoryInterface
 
         $config->setMiddlewares(middlewares: $middlewares);
 
-        $types = Assert::isArray($options->getTypes());
+        $types = $options->getTypes();
         if ($types === []) {
             return;
         }

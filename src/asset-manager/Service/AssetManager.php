@@ -95,31 +95,20 @@ class AssetManager implements AssetFilterManagerAwareInterface, AssetCacheManage
      */
     public function setAssetOnResponse(Response $response): Response
     {
-        if (!$this->asset instanceof \Jield\AssetManager\Asset\AssetInterface) {
+        $asset = $this->asset;
+        if (!$asset instanceof \Jield\AssetManager\Asset\AssetInterface) {
             throw new Exception\RuntimeException(
                 message: 'Unable to set asset on response. Request has not been resolved to an asset.',
             );
         }
 
-        if (!($this->asset->getMimeType() ?? null)) {
+        if (!($asset->getMimeType() ?? null)) {
             throw new Exception\RuntimeException(message: 'Expected property "mimetype" on asset.');
         }
 
-        $this->getAssetFilterManager()->setFilters(
-            path: $this->path,
-            asset: \Webmozart\Assert\Assert::isInstanceOf(
-                $this->asset,
-                \Jield\AssetManager\Asset\AssetInterface::class,
-            ),
-        );
+        $this->getAssetFilterManager()->setFilters(path: $this->path, asset: $asset);
 
-        $this->asset = $this->getAssetCacheManager()->setCache(
-            path: $this->path,
-            asset: \Webmozart\Assert\Assert::isInstanceOf(
-                $this->asset,
-                \Jield\AssetManager\Asset\AssetInterface::class,
-            ),
-        );
+        $this->asset = $this->getAssetCacheManager()->setCache(path: $this->path, asset: $asset);
         $mimeType = $this->asset->getMimetype();
         $assetContents = $this->asset->dump();
         // @codeCoverageIgnoreStart

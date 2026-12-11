@@ -53,10 +53,7 @@ final class OAuth2ServerFactory
         $options = self::marshalOptions(config: Assert::isArray($oauth2Config));
 
         $oauth2Server = new OAuth2Server(
-            storage: self::createStorage(
-                config: array_merge(Assert::isArray($oauth2Config), $config),
-                container: $container,
-            ),
+            storage: self::createStorage(config: array_merge($oauth2Config, $config), container: $container),
             config: $options,
         );
 

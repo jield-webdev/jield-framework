@@ -26,7 +26,7 @@ final class UniqueObjectFactory extends AbstractValidatorFactory
             'object_manager' => $this->getObjectManager(container: $container, options: $options),
             'use_context' => $useContext,
             'object_repository' => $this->getRepository(container: $container, options: $options),
-            'fields' => $this->getFields(options: Assert::isArray($options)),
+            'fields' => $this->getFields(options: $options),
         ]));
     }
 }

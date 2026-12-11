@@ -23,7 +23,7 @@ final class ObjectExistsFactory extends AbstractValidatorFactory
 
         return new ObjectExists(options: $this->merge(previousOptions: Assert::isArray($options), newOptions: [
             'object_repository' => $repository,
-            'fields' => $this->getFields(options: Assert::isArray($options)),
+            'fields' => $this->getFields(options: $options),
         ]));
     }
 }

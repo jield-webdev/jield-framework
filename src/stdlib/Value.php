@@ -579,7 +579,7 @@ final class Value
         if (!class_exists($class)) {
             throw new TypeError(sprintf('Configured class "%s" does not exist.', $class));
         }
-        $reflection = new ReflectionClass(self::classString($class));
+        $reflection = new ReflectionClass($class);
 
         return self::object(
             $reflection->getConstructor() === null

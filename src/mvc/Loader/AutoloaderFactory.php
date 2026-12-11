@@ -79,16 +79,13 @@ abstract class AutoloaderFactory
             $class = Assert::string($class);
             if ((static::$loaders[$class] ?? null) === null) {
                 $autoloader = static::getModuleAutoloader();
-                if (!class_exists(Assert::string($class)) && !$autoloader->autoload(Assert::string($class))) {
-                    throw new InvalidArgumentException(sprintf(
-                        'Autoloader class "%s" not loaded',
-                        Value::scalar($class),
-                    ));
+                if (!class_exists($class) && !$autoloader->autoload($class)) {
+                    throw new InvalidArgumentException(sprintf('Autoloader class "%s" not loaded', $class));
                 }
-                if (!is_subclass_of(object_or_class: Assert::string($class), class: SplAutoloader::class)) {
+                if (!is_subclass_of(object_or_class: $class, class: SplAutoloader::class)) {
                     throw new InvalidArgumentException(sprintf(
                         'Autoloader class %s must implement Jield\\ModuleManager\\Loader\\SplAutoloader',
-                        Value::scalar($class),
+                        $class,
                     ));
                 }
                 // These alternatives are mutually exclusive; the following code consumes the selected state.

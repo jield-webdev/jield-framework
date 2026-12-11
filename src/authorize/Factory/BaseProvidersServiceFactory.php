@@ -36,7 +36,7 @@ abstract class BaseProvidersServiceFactory implements FactoryInterface
          */
         foreach (Assert::isIterable($config[static::PROVIDER_SETTING]) as $providerName => $providerConfig) {
             $providers[] = $container->has(Assert::string($providerName))
-                ? $container->get(Assert::string($providerName))
+                ? $container->get($providerName)
                 : Value::instantiate($providerName, [$providerConfig, $container]);
         }
 

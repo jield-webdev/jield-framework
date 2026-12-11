@@ -129,7 +129,7 @@ class ServiceListener implements ServiceListenerInterface
         /** @mago-var mixed $sm */
         foreach ($this->serviceManagers as $key => $sm) {
             $sm = Assert::isArray($sm);
-            $moduleClassInterface = Assert::string(Value::accessible($sm)['module_class_interface']);
+            $moduleClassInterface = Assert::string($sm['module_class_interface']);
             if (
                 !$module instanceof $moduleClassInterface
                 && !method_exists(object_or_class: $module, method: Assert::string($sm['module_class_method']))
@@ -195,7 +195,7 @@ class ServiceListener implements ServiceListenerInterface
             $sm = Assert::isArray($sm);
             $smConfig = $this->mergeServiceConfiguration(
                 key: Assert::string($key),
-                metadata: Assert::isArray($sm),
+                metadata: $sm,
                 config: Assert::isArray($config),
             );
 

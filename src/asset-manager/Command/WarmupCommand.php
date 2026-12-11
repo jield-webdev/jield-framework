@@ -86,16 +86,13 @@ final class WarmupCommand extends Command
 
             /** @mago-var mixed $path */
             foreach ($collection as $path) {
-                $asset = $this->assetManager->getResolver()->resolve(fileName: Assert::string($path));
-
-                $this->assetManager->getAssetFilterManager()->setFilters(
-                    path: Assert::string($path),
-                    asset: Assert::isInstanceOf($asset, AssetInterface::class),
+                $asset = Assert::isInstanceOf(
+                    $this->assetManager->getResolver()->resolve(fileName: Assert::string($path)),
+                    AssetInterface::class,
                 );
-                $this->assetManager
-                    ->getAssetCacheManager()
-                    ->setCache(path: Assert::string($path), asset: Assert::isInstanceOf($asset, AssetInterface::class))
-                    ->dump();
+
+                $this->assetManager->getAssetFilterManager()->setFilters(path: $path, asset: $asset);
+                $this->assetManager->getAssetCacheManager()->setCache(path: $path, asset: $asset)->dump();
             }
         }
 

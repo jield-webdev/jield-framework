@@ -57,6 +57,6 @@ class DoctrineORMAdapter extends AbstractDoctrinePaginator implements AdapterInt
 
         Value::setPath($this->cache, [$offset, $itemCountPerPage], $results);
 
-        return \Webmozart\Assert\Assert::isArray(Value::accessible($this->cache[$offset])[$itemCountPerPage]);
+        return $results;
     }
 }

@@ -308,7 +308,7 @@ class ModuleAutoloader implements SplAutoloader
         // Phase 2: Check for nested module directory within archive
         // Checks for /path/to/MyModule.tar/MyModule/Module.php
         // (shell-integrated zip/tar utilities wrap directories like this)
-        $pharBaseName = $this->pharFileToModuleName(pharPath: Assert::string($fileRealPath));
+        $pharBaseName = $this->pharFileToModuleName(pharPath: $fileRealPath);
         $moduleClassFile = 'phar://' . $fileRealPath . '/' . $pharBaseName . '/Module.php';
         $moduleFile = new SplFileInfo(filename: $moduleClassFile);
         if ($moduleFile->isReadable() && $moduleFile->isFile()) {
@@ -379,7 +379,7 @@ class ModuleAutoloader implements SplAutoloader
                     strict: true,
                 )
             ) {
-                $this->namespacedPaths[substr(string: Assert::string($moduleName), offset: 0, length: -2)] =
+                $this->namespacedPaths[substr(string: $moduleName, offset: 0, length: -2)] =
                     static::normalizePath(path: $path);
             } else {
                 $this->explicitPaths[$moduleName] = static::normalizePath(path: $path);

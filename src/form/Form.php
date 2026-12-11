@@ -795,7 +795,7 @@ class Form extends Fieldset implements FormInterface
                     if (!is_array($spec)) {
                         continue;
                     }
-                    $spec['name'] = \Jield\Stdlib\Value::key($spec['name'] ?? $name);
+                    $spec['name'] ??= $name;
                     $input = $inputFactory->createInput(inputSpecification: $spec);
                     $inputFilter->add(input: $input, name: $name);
                 }
@@ -926,7 +926,7 @@ class Form extends Fieldset implements FormInterface
         }
         if ($onlyBase && $this->baseFieldset !== null) {
             $name = (string) $this->baseFieldset->getName();
-            if (array_key_exists(key: $name, array: Assert::isArray($data))) {
+            if (array_key_exists(key: $name, array: $data)) {
                 $this->baseFieldset->populateValues(data: Assert::isIterable($data[$name]));
             }
             return;

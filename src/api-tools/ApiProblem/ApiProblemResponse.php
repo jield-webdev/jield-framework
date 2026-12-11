@@ -28,8 +28,9 @@ class ApiProblemResponse extends Response
     ) {
         $this->setCustomStatusCode(code: $this->apiProblem->getStatus());
 
-        if ($this->apiProblem->getTitle() !== null) {
-            $this->setReasonPhrase(reasonPhrase: \Webmozart\Assert\Assert::string($this->apiProblem->getTitle()));
+        $title = $this->apiProblem->getTitle();
+        if ($title !== null) {
+            $this->setReasonPhrase(reasonPhrase: $title);
         }
 
         $this->jsonFlags = JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR;

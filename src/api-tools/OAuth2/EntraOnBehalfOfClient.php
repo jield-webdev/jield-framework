@@ -24,7 +24,7 @@ final readonly class EntraOnBehalfOfClient
         if (
             !$middleTier->serviceIsMicrosoft()
             || $middleTier->getClientSecret() === ''
-            || !$middleTier->getAccessTokenUrl()
+            || !($tokenUrl = $middleTier->getAccessTokenUrl())
             || preg_match(
                 pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D',
                 subject: $middleTier->getTenantId() ?? '',
@@ -39,27 +39,20 @@ final readonly class EntraOnBehalfOfClient
         }
 
         try {
-            $response = $this->http->request(
-                method: 'POST',
-                uri: \Jield\Stdlib\Value::instanceOrString(
-                    $middleTier->getAccessTokenUrl(),
-                    \Psr\Http\Message\UriInterface::class,
-                ),
-                options: [
-                    'form_params' => [
-                        'client_id' => $middleTier->getClientId(),
-                        'client_secret' => $middleTier->getClientSecret(),
-                        'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-                        'assertion' => $assertion,
-                        'requested_token_use' => 'on_behalf_of',
-                        'scope' => $scope,
-                    ],
-                    'timeout' => 10,
-                    'connect_timeout' => 3,
-                    'allow_redirects' => false,
-                    'http_errors' => false,
+            $response = $this->http->request(method: 'POST', uri: $tokenUrl, options: [
+                'form_params' => [
+                    'client_id' => $middleTier->getClientId(),
+                    'client_secret' => $middleTier->getClientSecret(),
+                    'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+                    'assertion' => $assertion,
+                    'requested_token_use' => 'on_behalf_of',
+                    'scope' => $scope,
                 ],
-            );
+                'timeout' => 10,
+                'connect_timeout' => 3,
+                'allow_redirects' => false,
+                'http_errors' => false,
+            ]);
             /** @mago-var mixed $result */
             $result = json_decode(
                 json: (string) $response->getBody(),

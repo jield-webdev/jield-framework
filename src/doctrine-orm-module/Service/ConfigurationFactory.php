@@ -204,17 +204,17 @@ final class ConfigurationFactory extends DoctrineConfigurationFactory
 
         $secondLevelCache = $options->getSecondLevelCache();
 
-        if (Value::call($secondLevelCache, 'isEnabled')) {
+        if ($secondLevelCache->isEnabled()) {
             $regionsConfig = new RegionsConfiguration(
-                defaultLifetime: Assert::integer(Value::call($secondLevelCache, 'getDefaultLifetime')),
-                defaultLockLifetime: Assert::integer(Value::call($secondLevelCache, 'getDefaultLockLifetime')),
+                defaultLifetime: $secondLevelCache->getDefaultLifetime(),
+                defaultLockLifetime: $secondLevelCache->getDefaultLockLifetime(),
             );
 
             /**
              * @mago-var mixed $regionName
              * @mago-var mixed $regionConfig
              */
-            foreach (Assert::isIterable(Value::call($secondLevelCache, 'getRegions')) as $regionName => $regionConfig) {
+            foreach ($secondLevelCache->getRegions() as $regionName => $regionConfig) {
                 if (($regionConfig['lifetime'] ?? null) !== null) {
                     $regionsConfig->setLifetime(
                         name: Assert::string($regionName),
@@ -237,10 +237,9 @@ final class ConfigurationFactory extends DoctrineConfigurationFactory
                 $config->getResultCache(),
                 CacheItemPoolInterface::class,
             ));
-            $cacheFactory->setFileLockRegionDirectory(fileLockRegionDirectory: Assert::string(Value::call(
-                $secondLevelCache,
-                'getFileLockRegionDirectory',
-            )));
+            $cacheFactory->setFileLockRegionDirectory(
+                fileLockRegionDirectory: $secondLevelCache->getFileLockRegionDirectory(),
+            );
 
             $cacheConfiguration = new CacheConfiguration();
             $cacheConfiguration->setCacheFactory(factory: $cacheFactory);

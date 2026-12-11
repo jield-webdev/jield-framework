@@ -56,7 +56,7 @@ final class InputFilterValidator
                     \Jield\Stdlib\Value::scalar($name),
                 ));
             }
-            $input = $filter->get(\Jield\Stdlib\Value::key($name));
+            $input = $filter->get($name);
             /** @mago-var mixed $value */
             $value = $data[$name] ?? null;
             if ($input instanceof InputFilterInterface) {

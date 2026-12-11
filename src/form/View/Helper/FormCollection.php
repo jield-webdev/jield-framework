@@ -227,10 +227,7 @@ class FormCollection extends AbstractHelper
         }
 
         if ($this->view !== null) {
-            $this->elementHelper = Value::nullableInstance(
-                $this->getView()->plugin($this->getDefaultElementHelper(), HelperInterface::class),
-                \Laminas\View\Helper\HelperInterface::class,
-            );
+            $this->elementHelper = $this->getView()->plugin($this->getDefaultElementHelper(), HelperInterface::class);
         }
 
         if (!$this->elementHelper instanceof HelperInterface) {

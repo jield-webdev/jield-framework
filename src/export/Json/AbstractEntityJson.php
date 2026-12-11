@@ -35,9 +35,7 @@ abstract class AbstractEntityJson
     /** @param array<string, mixed> $criteria Field names and values to match. */
     protected function findCount(array $criteria): int
     {
-        return $this->entityManager
-            ->getRepository(Value::classString($this->entity))
-            ->count(criteria: Value::stringKeyedArray($criteria));
+        return $this->entityManager->getRepository(Value::classString($this->entity))->count(criteria: $criteria);
     }
 
     /**
@@ -48,7 +46,7 @@ abstract class AbstractEntityJson
     protected function findSliced(int $offset, array $criteria = []): array
     {
         return $this->entityManager->getRepository(Value::classString($this->entity))->findBy(
-            criteria: Value::stringKeyedArray($criteria),
+            criteria: $criteria,
             orderBy: [],
             limit: $this->chunkSize,
             offset: $offset,

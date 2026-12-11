@@ -237,15 +237,13 @@ abstract class AbstractControllerTestCase extends TestCase
     {
         $request = $this->getRequest();
         /** @mago-var mixed $query */
-        $query = Value::call(
-            WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)->getQuery(),
-            'toArray',
-        );
+        $query = WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)
+            ->getQuery()
+            ->toArray();
         /** @mago-var mixed $post */
-        $post = Value::call(
-            WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)->getPost(),
-            'toArray',
-        );
+        $post = WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)
+            ->getPost()
+            ->toArray();
         $uri = Uri::new($url);
         $queryString = $uri->getQuery();
 
@@ -321,10 +319,10 @@ abstract class AbstractControllerTestCase extends TestCase
 
         if ($isXmlHttpRequest) {
             $headers = WebmozartAssert::isInstanceOf($this->getRequest(), AbstractMessage::class)->getHeaders();
-            Value::call($headers, 'addHeaderLine', ['X_REQUESTED_WITH', 'XMLHttpRequest']);
+            $headers->addHeaderLine('X_REQUESTED_WITH', 'XMLHttpRequest');
         }
 
-        $this->url($url, \Webmozart\Assert\Assert::nullOrString($method), $params);
+        $this->url($url, $method, $params);
         $this->getApplication()->run();
     }
 

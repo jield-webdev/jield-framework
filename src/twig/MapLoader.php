@@ -47,11 +47,7 @@ class MapLoader implements Loader\LoaderInterface
                 \Jield\Stdlib\Value::scalar($this->map[$name]),
             ));
         }
-        return new Source(
-            Assert::string(file_get_contents(Assert::string($this->map[$name]))),
-            $name,
-            Assert::string($this->map[$name]),
-        );
+        return new Source(Assert::string(file_get_contents($this->map[$name])), $name, $this->map[$name]);
     }
 
     public function getCacheKey(string $name): string

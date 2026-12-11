@@ -80,58 +80,70 @@ class Proxy implements ObjectManagerAwareInterface
 
     public function setOptions(iterable $options): void
     {
-        if ($options instanceof Traversable) {
-            $options = ArrayUtils::iteratorToArray(iterator: $options);
-        }
+        // Each supplied option goes through its typed setter.
+        /**
+         * @var array{
+         *     object_manager?: ObjectManager|null,
+         *     target_class?: string|null,
+         *     property?: string|null,
+         *     label_generator?: callable|null,
+         *     find_method?: array|null,
+         *     is_method?: bool|null,
+         *     display_empty_item?: bool|null,
+         *     empty_item_label?: string|null,
+         *     option_attributes?: array|null,
+         *     optgroup_identifier?: string|null,
+         *     optgroup_default?: string|null,
+         *     ...
+         * } $options
+         */
+        $options = $options instanceof Traversable ? ArrayUtils::iteratorToArray(iterator: $options) : $options;
 
         if (($options['object_manager'] ?? null) !== null) {
-            $this->setObjectManager(objectManager: Assert::isInstanceOf(
-                $options['object_manager'],
-                \Doctrine\Persistence\ObjectManager::class,
-            ));
+            $this->setObjectManager(objectManager: $options['object_manager']);
         }
 
         if (($options['target_class'] ?? null) !== null) {
-            $this->setTargetClass(targetClass: Assert::string($options['target_class']));
+            $this->setTargetClass(targetClass: $options['target_class']);
         }
 
         if (($options['property'] ?? null) !== null) {
-            $this->setProperty(property: Assert::string($options['property']));
+            $this->setProperty(property: $options['property']);
         }
 
         if (($options['label_generator'] ?? null) !== null) {
-            $this->setLabelGenerator(callable: Assert::isCallable($options['label_generator']));
+            $this->setLabelGenerator(callable: $options['label_generator']);
         }
 
         if (($options['find_method'] ?? null) !== null) {
-            $this->setFindMethod(findMethod: Assert::isArray($options['find_method']));
+            $this->setFindMethod(findMethod: $options['find_method']);
         }
 
         if (($options['is_method'] ?? null) !== null) {
-            $this->setIsMethod(method: Assert::boolean($options['is_method']));
+            $this->setIsMethod(method: $options['is_method']);
         }
 
         if (($options['display_empty_item'] ?? null) !== null) {
-            $this->setDisplayEmptyItem(displayEmptyItem: Assert::boolean($options['display_empty_item']));
+            $this->setDisplayEmptyItem(displayEmptyItem: $options['display_empty_item']);
         }
 
         if (($options['empty_item_label'] ?? null) !== null) {
-            $this->setEmptyItemLabel(emptyItemLabel: Assert::string($options['empty_item_label']));
+            $this->setEmptyItemLabel(emptyItemLabel: $options['empty_item_label']);
         }
 
         if (($options['option_attributes'] ?? null) !== null) {
-            $this->setOptionAttributes(optionAttributes: Assert::isArray($options['option_attributes']));
+            $this->setOptionAttributes(optionAttributes: $options['option_attributes']);
         }
 
         if (($options['optgroup_identifier'] ?? null) !== null) {
-            $this->setOptgroupIdentifier(optgroupIdentifier: Assert::string($options['optgroup_identifier']));
+            $this->setOptgroupIdentifier(optgroupIdentifier: $options['optgroup_identifier']);
         }
 
         if (($options['optgroup_default'] ?? null) === null) {
             return;
         }
 
-        $this->setOptgroupDefault(optgroupDefault: Assert::string($options['optgroup_default']));
+        $this->setOptgroupDefault(optgroupDefault: $options['optgroup_default']);
     }
 
     /**
@@ -327,11 +339,12 @@ class Proxy implements ObjectManagerAwareInterface
 
     protected function generateLabel(mixed $targetEntity): ?string
     {
-        if ($this->getLabelGenerator() === null) {
+        $labelGenerator = $this->getLabelGenerator();
+        if ($labelGenerator === null) {
             return null;
         }
 
-        return Value::nullableString(call_user_func(Assert::isCallable($this->getLabelGenerator()), $targetEntity));
+        return Value::nullableString($labelGenerator($targetEntity));
     }
 
     /**
@@ -414,7 +427,7 @@ class Proxy implements ObjectManagerAwareInterface
                 ));
             }
 
-            $r = new ReflectionMethod(objectOrMethod: $repository, method: Assert::nullOrString($findMethodName));
+            $r = new ReflectionMethod(objectOrMethod: $repository, method: $findMethodName);
             $args = [];
 
             foreach ($r->getParameters() as $param) {
@@ -548,14 +561,15 @@ class Proxy implements ObjectManagerAwareInterface
             }
 
             // If no optgroup_identifier has been configured, apply default handling and continue
-            if ($this->getOptgroupIdentifier() === null) {
+            $optgroupIdentifier = $this->getOptgroupIdentifier();
+            if ($optgroupIdentifier === null) {
                 $options[] = ['label' => $label, 'value' => $value, 'attributes' => $optionAttributes];
 
                 continue;
             }
 
             // optgroup_identifier found, handle grouping
-            $optgroupGetter = 'get' . $this->inflector->classify(word: Assert::string($this->getOptgroupIdentifier()));
+            $optgroupGetter = 'get' . $this->inflector->classify(word: $optgroupIdentifier);
 
             if (!is_callable(value: [$object, $optgroupGetter])) {
                 throw new RuntimeException(message: sprintf(

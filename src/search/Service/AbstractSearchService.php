@@ -346,7 +346,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
             $update->addDeleteById(id: $entity->getResourceId());
             $output->writeln(messages: sprintf(
                 '<comment>Id %d of %s has been deleted</comment>',
-                Value::scalar($remainderId),
+                $remainderId,
                 $entity::class,
             ));
         }
@@ -793,10 +793,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
             $output->writeln(messages: '<comment>Test successful</comment>');
 
             if ($requireDelete) {
-                $this->deleteDocument(entity: Assert::isInstanceOf(
-                    $entity,
-                    \Jield\Search\Entity\HasSearchInterface::class,
-                ));
+                $this->deleteDocument(entity: $entity);
                 $output->writeln(messages: '<comment>Test document deleted</comment>');
             }
         } catch (HttpException $e) {

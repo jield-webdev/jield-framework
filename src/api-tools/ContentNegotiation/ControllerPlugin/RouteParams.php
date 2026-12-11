@@ -35,10 +35,10 @@ class RouteParams extends AbstractPlugin
         }
 
         $event = $controller->getEvent();
-        if (!$event instanceof MvcEvent || $event->getRouteMatch() === null) {
+        if (!$event instanceof MvcEvent || ($routeMatch = $event->getRouteMatch()) === null) {
             return [];
         }
 
-        return \Webmozart\Assert\Assert::notNull($event->getRouteMatch())->getParams();
+        return $routeMatch->getParams();
     }
 }

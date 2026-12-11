@@ -121,7 +121,7 @@ class AliasPathStackResolver implements ResolverInterface, MimeResolverAwareInte
                 string: $fileName,
                 replace: '',
                 offset: 0,
-                length: strlen(string: Assert::string($alias)),
+                length: strlen(string: $alias),
             );
 
             $file = new SplFileInfo(filename: Value::stringify($path) . $correctedFilename);

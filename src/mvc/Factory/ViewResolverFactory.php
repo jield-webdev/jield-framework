@@ -11,7 +11,6 @@ use Laminas\View\HelperPluginManager;
 use Laminas\View\Resolver as ViewResolver;
 use Laminas\View\Resolver\PrefixPathStackResolver;
 use Psr\Container\ContainerInterface;
-use Webmozart\Assert\Assert;
 
 class ViewResolverFactory implements FactoryInterface
 {
@@ -48,24 +47,9 @@ class ViewResolverFactory implements FactoryInterface
             ->attach($mapResolver)
             ->attach($pathResolver)
             ->attach($prefixPathStackResolver)
-            ->attach(
-                new ViewResolver\RelativeFallbackResolver($mapResolver, Assert::isInstanceOf(
-                    $viewModelHelper,
-                    \Laminas\View\Helper\ViewModel::class,
-                )),
-            )
-            ->attach(
-                new ViewResolver\RelativeFallbackResolver($pathResolver, Assert::isInstanceOf(
-                    $viewModelHelper,
-                    \Laminas\View\Helper\ViewModel::class,
-                )),
-            )
-            ->attach(
-                new ViewResolver\RelativeFallbackResolver($prefixPathStackResolver, Assert::isInstanceOf(
-                    $viewModelHelper,
-                    \Laminas\View\Helper\ViewModel::class,
-                )),
-            );
+            ->attach(new ViewResolver\RelativeFallbackResolver($mapResolver, $viewModelHelper))
+            ->attach(new ViewResolver\RelativeFallbackResolver($pathResolver, $viewModelHelper))
+            ->attach(new ViewResolver\RelativeFallbackResolver($prefixPathStackResolver, $viewModelHelper));
 
         return $resolver;
     }

@@ -27,7 +27,7 @@ abstract class AbstractEntityColumns implements ColumnsHelperInterface
     {
         return $this->entityManager
             ->getRepository(\Jield\Stdlib\Value::classString($this->entity))
-            ->count(criteria: \Jield\Stdlib\Value::stringKeyedArray($criteria));
+            ->count(criteria: $criteria);
     }
 
     /**
@@ -38,7 +38,7 @@ abstract class AbstractEntityColumns implements ColumnsHelperInterface
     protected function findSliced(int $offset, array $criteria = []): array
     {
         return $this->entityManager->getRepository(\Jield\Stdlib\Value::classString($this->entity))->findBy(
-            criteria: \Jield\Stdlib\Value::stringKeyedArray($criteria),
+            criteria: $criteria,
             orderBy: [],
             limit: $this->chunkSize,
             offset: $offset,

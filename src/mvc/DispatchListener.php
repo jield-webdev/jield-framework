@@ -79,7 +79,7 @@ class DispatchListener extends AbstractListenerAggregate
             /** @mago-var mixed $return */
             $return = $this->marshalControllerNotFoundEvent(
                 type: Application::ERROR_CONTROLLER_NOT_FOUND,
-                controllerName: Assert::string($controllerName),
+                controllerName: $controllerName,
                 event: $e,
                 application: Assert::isInstanceOf($application, \Jield\Mvc\Application::class),
             );
@@ -88,12 +88,12 @@ class DispatchListener extends AbstractListenerAggregate
 
         try {
             /** @mago-var mixed $controller */
-            $controller = $controllerManager->get(Assert::string($controllerName));
+            $controller = $controllerManager->get($controllerName);
         } catch (InvalidServiceException $exception) {
             /** @mago-var mixed $return */
             $return = $this->marshalControllerNotFoundEvent(
                 type: Application::ERROR_CONTROLLER_INVALID,
-                controllerName: Assert::string($controllerName),
+                controllerName: $controllerName,
                 event: $e,
                 application: Assert::isInstanceOf($application, \Jield\Mvc\Application::class),
                 exception: $exception,
@@ -102,7 +102,7 @@ class DispatchListener extends AbstractListenerAggregate
         } catch (Throwable $exception) {
             /** @mago-var mixed $return */
             $return = $this->marshalBadControllerEvent(
-                controllerName: Assert::string($controllerName),
+                controllerName: $controllerName,
                 event: $e,
                 application: Assert::isInstanceOf($application, \Jield\Mvc\Application::class),
                 exception: $exception,
@@ -132,7 +132,7 @@ class DispatchListener extends AbstractListenerAggregate
         if ($caughtException !== null) {
             $e->setName(MvcEvent::EVENT_DISPATCH_ERROR);
             $e->setError(Application::ERROR_EXCEPTION);
-            $e->setController(Assert::string($controllerName));
+            $e->setController($controllerName);
             $e->setControllerClass(Assert::string($controller::class));
             $e->setParam(name: 'exception', value: $caughtException);
 

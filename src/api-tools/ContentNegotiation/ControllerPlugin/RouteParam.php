@@ -36,10 +36,10 @@ class RouteParam extends AbstractPlugin
         }
 
         $event = $controller->getEvent();
-        if (!$event instanceof MvcEvent || $event->getRouteMatch() === null) {
+        if (!$event instanceof MvcEvent || ($routeMatch = $event->getRouteMatch()) === null) {
             return $default;
         }
 
-        return Assert::notNull($event->getRouteMatch())->getParam(name: Assert::string($param), default: $default);
+        return $routeMatch->getParam(name: Assert::string($param), default: $default);
     }
 }

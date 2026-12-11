@@ -23,9 +23,8 @@ class Module implements ConfigProviderInterface, BootstrapListenerInterface
     #[Override]
     public function getConfig(): array
     {
-        /** @var array<array-key, mixed> $config */
-        $config = include __DIR__ . '/../../config/asset-manager/module.config.php';
-        return \Webmozart\Assert\Assert::isArray($config);
+        /** @var array<array-key, mixed> */
+        return include __DIR__ . '/../../config/asset-manager/module.config.php';
     }
 
     /**

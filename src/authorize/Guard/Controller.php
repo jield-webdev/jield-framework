@@ -80,14 +80,11 @@ final class Controller extends AbstractGuard
             PHP_SAPI === 'cli'
             || $service->isAllowed(resource: $this->getResourceName(controller: Assert::string($controller)))
             || $service->isAllowed(resource: $this->getResourceName(
-                controller: Assert::string($controller),
+                controller: $controller,
                 action: Assert::nullOrString($action),
             ))
             || $method
-            && $service->isAllowed(resource: $this->getResourceName(
-                controller: Assert::string($controller),
-                action: $method,
-            ));
+            && $service->isAllowed(resource: $this->getResourceName(controller: $controller, action: $method));
 
         if ($authorized) {
             return $request;

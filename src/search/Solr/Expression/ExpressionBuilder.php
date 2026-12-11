@@ -536,13 +536,13 @@ class ExpressionBuilder
     public function localParams(string $type, mixed $params = [], mixed $shortForm = true): ?ExpressionInterface
     {
         $additional = null;
+        $useShortForm = is_bool($shortForm) ? $shortForm : true;
 
         // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(1)
         if (!is_bool(value: $shortForm)) {
             /** @mago-var mixed $additional */
             $additional = $shortForm;
-            $shortForm = true;
         } elseif (!is_array(value: $params)) {
             /** @mago-var mixed $additional */
             $additional = $params;
@@ -553,22 +553,12 @@ class ExpressionBuilder
             throw new InvalidArgumentException('Local parameter options must be an array.');
         }
 
+        $expression = new LocalParamsExpression(type: $type, params: $params, shortForm: $useShortForm);
         if ($additional !== null) {
-            return $this->comp(expr: [
-                new LocalParamsExpression(
-                    type: $type,
-                    params: $params,
-                    shortForm: \Webmozart\Assert\Assert::boolean($shortForm),
-                ),
-                $additional,
-            ], type: null);
+            return $this->comp(expr: [$expression, $additional], type: null);
         }
 
-        return new LocalParamsExpression(
-            type: $type,
-            params: $params,
-            shortForm: \Webmozart\Assert\Assert::boolean($shortForm),
-        );
+        return $expression;
     }
 
     /**

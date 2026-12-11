@@ -113,9 +113,8 @@ class ConsoleService
         $createColumnsClass = $this->getEntityColumnsClass(entityColumnsName: $entityColumnsName);
         $entities[$entityColumnsName] = $createColumnsClass;
 
-        /** @mago-var mixed $dependency */
         foreach ($createColumnsClass->getDependencies() as $dependency) {
-            $this->collectDocumentationEntities(entityColumnsName: Assert::string($dependency), entities: $entities);
+            $this->collectDocumentationEntities(entityColumnsName: $dependency, entities: $entities);
         }
     }
 
@@ -277,13 +276,8 @@ class ConsoleService
         ));
 
         //Check if the entity has dependencies
-        /** @mago-var mixed $dependency */
         foreach ($createColumnsOrJsonClass->getDependencies() as $dependency) {
-            $this->handleEntity(
-                storageLocation: $storageLocation,
-                columnOrJsonClass: Assert::string($dependency),
-                output: $output,
-            );
+            $this->handleEntity(storageLocation: $storageLocation, columnOrJsonClass: $dependency, output: $output);
         }
     }
 

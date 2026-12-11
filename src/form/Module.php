@@ -9,7 +9,6 @@ use Jield\ModuleManager\Feature\InitProviderInterface;
 use Jield\ModuleManager\Listener\ServiceListener;
 use Jield\ModuleManager\ModuleManagerInterface;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 
 final class Module implements InitProviderInterface
 {
@@ -35,7 +34,7 @@ final class Module implements InitProviderInterface
     {
         $event = $manager->getEvent();
         /** @mago-var mixed $container */
-        $container = Value::call($event, 'getParam', ['name' => 'ServiceManager']);
+        $container = $event->getParam(name: 'ServiceManager');
 
         $serviceListener = Service::get(
             \Webmozart\Assert\Assert::isInstanceOf($container, \Psr\Container\ContainerInterface::class),

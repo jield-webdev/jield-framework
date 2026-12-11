@@ -136,8 +136,8 @@ class OAuth2Adapter extends AbstractAdapter
         MvcAuthEvent $mvcAuthEvent,
     ): Identity\IdentityInterface|Response {
         $oauth2request = new OAuth2Request(
-            query: Assert::isArray(Value::call($request->getQuery(), 'toArray')),
-            request: Assert::isArray(Value::call($request->getPost(), 'toArray')),
+            query: Assert::isArray($request->getQuery()->toArray()),
+            request: Assert::isArray($request->getPost()->toArray()),
             attributes: [],
             cookies: ($cookie = $request->getCookie()) instanceof Cookie ? $cookie->getArrayCopy() : [],
             files: Assert::isArray($request->getFiles()->toArray()),

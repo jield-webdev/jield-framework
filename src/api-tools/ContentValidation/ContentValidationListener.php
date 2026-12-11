@@ -34,7 +34,6 @@ use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function array_merge;
-use function count;
 use function implode;
 use function in_array;
 use function is_array;
@@ -201,7 +200,7 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
         );
 
         $inputFilterService = $this->getInputFilterService(
-            controllerService: Assert::string($controllerService),
+            controllerService: $controllerService,
             method: $method,
             isCollection: $isCollection,
         );
@@ -217,14 +216,12 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
             )));
         }
 
+        /** @var ParametersInterface<array-key, mixed> $files */
         $files = $request->getFiles();
-        if (
-            !$isCollection
-            && 0 < count(value: Assert::isArray(Assert::isInstanceOf($files, ParametersInterface::class)->toArray()))
-        ) {
+        if (!$isCollection && ($fileData = $files->toArray()) !== []) {
             // File uploads are not validated for collections; impossible to
             // match file fields to discrete sets
-            $data = ArrayUtils::merge(a: $data, b: Assert::isArray($files->toArray()), preserveNumericKeys: true);
+            $data = ArrayUtils::merge(a: $data, b: $fileData, preserveNumericKeys: true);
         }
 
         $inputFilter = $this->getInputFilter(inputFilterService: $inputFilterService);
@@ -303,7 +300,7 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
         //   that was the default experience starting in 1.0.
         // - If the flag is present AND is boolean true, that is also
         //   an indicator that the raw data should be present.
-        $useRawData = $this->useRawData(controllerService: Assert::string($controllerService));
+        $useRawData = $this->useRawData(controllerService: $controllerService);
         if (!$useRawData) {
             $data = $validationResult->value();
         }
@@ -313,7 +310,7 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
         // - If `remove_empty_data` flag is present AND is boolean true, then remove
         //   empty data from current data array
         // - Does not remove empty data if keys matched received data
-        $removeEmptyData = $this->shouldRemoveEmptyData(controllerService: Assert::string($controllerService));
+        $removeEmptyData = $this->shouldRemoveEmptyData(controllerService: $controllerService);
         if ($removeEmptyData) {
             $data = $this->removeEmptyData(data: $data, compareTo: $receivedData);
         }
@@ -328,7 +325,7 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
 
         $unknown = $inputFilter->getUnknown();
 
-        if ($this->allowsOnlyFieldsInFilter(controllerService: Assert::string($controllerService))) {
+        if ($this->allowsOnlyFieldsInFilter(controllerService: $controllerService)) {
             // These alternatives are mutually exclusive; the following code consumes the selected state.
             // @mago-expect lint:no-else-clause(1)
             if ($inputFilter instanceof CollectionInputFilter) {

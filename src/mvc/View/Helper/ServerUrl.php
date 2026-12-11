@@ -188,7 +188,7 @@ class ServerUrl extends AbstractHelper
 
         $host = $_SERVER['HTTP_X_FORWARDED_HOST'];
         if (str_contains(Assert::string($host), ',')) {
-            $hosts = explode(',', Assert::string($host));
+            $hosts = explode(',', $host);
             $host = trim(array_pop($hosts));
         }
         if (!$host) {

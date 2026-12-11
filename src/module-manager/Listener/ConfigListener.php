@@ -177,10 +177,7 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
         /** @mago-var mixed $path */
         foreach ($this->paths as $path) {
             $path = Assert::isArray($path);
-            $this->addConfigByPath(
-                path: Assert::string(Value::accessible($path)['path']),
-                type: Assert::string($path['type']),
-            );
+            $this->addConfigByPath(path: Assert::string($path['path']), type: Assert::string($path['type']));
         }
 
         // Merge all of the collected configs
@@ -336,7 +333,7 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
                 // use ConfigFactory::fromFiles() since it does merging internally.
                 /** @mago-var mixed $file */
                 foreach (Glob::glob(pattern: $path, flags: Glob::GLOB_BRACE, forceFallback: true) as $file) {
-                    $this->addConfig(key: Assert::string($file), config: $this->loadConfigFile(Assert::string($file)));
+                    $this->addConfig(key: Assert::string($file), config: $this->loadConfigFile($file));
                 }
                 break;
         }

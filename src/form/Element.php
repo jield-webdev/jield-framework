@@ -87,20 +87,26 @@ class Element implements ElementAttributeRemovalInterface, ElementInterface, Ini
      */
     public function setOptions(iterable $options): static
     {
-        if ($options instanceof Traversable) {
-            $options = ArrayUtils::iteratorToArray(iterator: $options);
-        }
+        /**
+         * @var array{
+         *     label?: string|null,
+         *     label_attributes?: array|null,
+         *     label_options?: iterable|null,
+         *     ...
+         * } $options
+         */
+        $options = $options instanceof Traversable ? ArrayUtils::iteratorToArray(iterator: $options) : $options;
 
         if (($options['label'] ?? null) !== null) {
-            $this->setLabel(label: \Webmozart\Assert\Assert::nullOrString($options['label']));
+            $this->setLabel(label: $options['label']);
         }
 
         if (($options['label_attributes'] ?? null) !== null) {
-            $this->setLabelAttributes(labelAttributes: \Webmozart\Assert\Assert::isArray($options['label_attributes']));
+            $this->setLabelAttributes(labelAttributes: $options['label_attributes']);
         }
 
         if (($options['label_options'] ?? null) !== null) {
-            $this->setLabelOptions(arrayOrTraversable: \Webmozart\Assert\Assert::isIterable($options['label_options']));
+            $this->setLabelOptions(arrayOrTraversable: $options['label_options']);
         }
 
         $this->options = $options;

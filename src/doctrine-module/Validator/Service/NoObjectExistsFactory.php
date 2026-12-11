@@ -23,7 +23,7 @@ final class NoObjectExistsFactory extends AbstractValidatorFactory
 
         return new NoObjectExists(options: $this->merge(previousOptions: Assert::isArray($options), newOptions: [
             'object_repository' => $repository,
-            'fields' => $this->getFields(options: Assert::isArray($options)),
+            'fields' => $this->getFields(options: $options),
         ]));
     }
 }

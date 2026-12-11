@@ -78,8 +78,6 @@ class DefaultAuthenticationListenerFactory implements FactoryInterface
             return false;
         }
 
-        $httpAdapter = Assert::isInstanceOf($httpAdapter, Http::class);
-
         // We must abort if no resolver was provided
         if (!$httpAdapter->getBasicResolver() && !$httpAdapter->getDigestResolver()) {
             return false;

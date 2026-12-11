@@ -48,7 +48,7 @@ abstract class AbstractListenerScopeGuard
 
         $required = $listener === null ? [] : $listener::getScopesForMethod($request->getMethod());
         $scopes = Scope::split(Assert::nullOrString($data['scope'] ?? null));
-        if ($required === [] || array_intersect($scopes, $required) === []) {
+        if ($listener === null || $required === [] || array_intersect($scopes, $required) === []) {
             return $this->deny(
                 $event,
                 403,
@@ -57,10 +57,9 @@ abstract class AbstractListenerScopeGuard
                 $required,
             );
         }
-        $listener = Assert::notNull($listener);
         if (
             $this->isApplicationIdentity($data)
-            && array_intersect($scopes, $required, Assert::isArray($listener::getApplicationScopes())) === []
+            && array_intersect($scopes, $required, $listener::getApplicationScopes()) === []
         ) {
             return $this->deny(
                 $event,

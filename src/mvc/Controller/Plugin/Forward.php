@@ -137,10 +137,7 @@ class Forward extends AbstractPlugin
         $return = Value::call($controller, 'dispatch', [$event->getRequest(), $event->getResponse()]);
 
         // If we detached any listeners, reattach them now:
-        $this->reattachProblemListeners(
-            Assert::isInstanceOf($sharedEvents, \Laminas\EventManager\SharedEventManagerInterface::class),
-            $listeners,
-        );
+        $this->reattachProblemListeners($sharedEvents, $listeners);
 
         $this->numNestedForwards--;
 
@@ -173,7 +170,7 @@ class Forward extends AbstractPlugin
         foreach ($formattedProblems as $id => $eventArray) {
             $results[$id] = [];
             foreach ($eventArray as $eventName => $classArray) {
-                $results[$id][Value::key($eventName)] = [];
+                $results[$id][$eventName] = [];
                 $events = $this->getSharedListenersById($id, Assert::string($eventName), $sharedEvents);
                 /** @mago-var mixed $currentPriorityEvents */
                 foreach ($events as $priority => $currentPriorityEvents) {

@@ -44,6 +44,7 @@ class DBALConfiguration extends AbstractOptions
         $this->types = $types;
     }
 
+    /** @return mixed[] */
     public function getTypes(): mixed
     {
         return $this->types;

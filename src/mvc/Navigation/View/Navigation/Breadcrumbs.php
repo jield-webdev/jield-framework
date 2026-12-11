@@ -22,8 +22,6 @@ use function strlen;
 /**
  * Helper for printing breadcrumbs.
  */
-// Preserve the existing public API and the state and operations that implement it.
-// @mago-expect lint:cyclomatic-complexity(1)
 class Breadcrumbs extends AbstractHelper
 {
     /**
@@ -136,25 +134,15 @@ class Breadcrumbs extends AbstractHelper
             $html = '<span' . $this->htmlAttribs($attribs) . '>' . Value::stringify($label) . '</span>';
         }
 
-        // walk back to root
-        /** @mago-var mixed $parent */
-        for (
-            $parent = Value::call(Assert::object($active), 'getParent');
-            $parent;
-            $parent = Value::call(Assert::object($active), 'getParent')
-        ) {
-            if ($parent instanceof AbstractPage) {
-                // prepend crumb to html
-                $html = $this->htmlify($parent) . $this->getSeparator() . $html;
-            }
+        $parent = $active->getParent();
+        while ($parent instanceof AbstractPage) {
+            $html = $this->htmlify($parent) . $this->getSeparator() . $html;
 
             if ($parent === $container) {
-                // at the root of the given container
                 break;
             }
 
-            /** @mago-var mixed $active */
-            $active = $parent;
+            $parent = $parent->getParent();
         }
 
         return strlen($html) ? $this->getIndent() . $html : '';

@@ -118,7 +118,7 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
     public function bootstrap(array $listeners = []): static
     {
         $serviceManager = $this->serviceManager;
-        $events = $this->events;
+        $events = $this->getEventManager();
 
         // Setup default listeners
         $listeners = array_unique(array: array_merge($this->defaultListeners, $listeners));
@@ -134,12 +134,12 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
         $event->setName(name: MvcEvent::EVENT_BOOTSTRAP);
         $event->setTarget(target: $this);
         $event->setApplication(application: $this);
-        $event->setRequest(request: Assert::isInstanceOf($this->request, \Laminas\Stdlib\RequestInterface::class));
-        $event->setResponse(response: Assert::isInstanceOf($this->response, \Laminas\Stdlib\ResponseInterface::class));
+        $event->setRequest(request: $this->getRequest());
+        $event->setResponse(response: $this->getResponse());
         $event->setRouter(router: Service::get($serviceManager, RouteStackInterface::class, 'Router'));
 
         // Trigger bootstrap events
-        Assert::notNull($events)->triggerEvent(event: $event);
+        $events->triggerEvent(event: $event);
 
         return $this;
     }
@@ -157,7 +157,8 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
      */
     public function getRequest(): RequestInterface
     {
-        return Assert::isInstanceOf($this->request, \Laminas\Stdlib\RequestInterface::class);
+        /** @var RequestInterface */
+        return $this->request;
     }
 
     /**
@@ -165,7 +166,8 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
      */
     public function getResponse(): ResponseInterface
     {
-        return Assert::isInstanceOf($this->response, \Laminas\Stdlib\ResponseInterface::class);
+        /** @var ResponseInterface */
+        return $this->response;
     }
 
     /**
@@ -195,7 +197,8 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
      */
     public function getEventManager(): EventManagerInterface
     {
-        return Assert::isInstanceOf($this->events, \Laminas\EventManager\EventManagerInterface::class);
+        /** @var EventManagerInterface */
+        return $this->events;
     }
 
     /**
@@ -273,7 +276,7 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
     // @mago-expect lint:halstead(1)
     public function run(): static
     {
-        $events = $this->events;
+        $events = $this->getEventManager();
         $event = $this->event;
 
         // Define callback used to determine whether or not to short-circuit
@@ -290,7 +293,7 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
         // Trigger route event
         $event->setName(name: MvcEvent::EVENT_ROUTE);
         $event->stopPropagation(flag: false); // Clear before triggering
-        $result = Assert::notNull($events)->triggerEventUntil(callback: $shortCircuit, event: $event);
+        $result = $events->triggerEventUntil(callback: $shortCircuit, event: $event);
         if ($result->stopped()) {
             /** @mago-var mixed $response */
             $response = $result->last();
@@ -299,7 +302,7 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
                 $event->setTarget(target: $this);
                 $event->setResponse(response: $response);
                 $event->stopPropagation(flag: false); // Clear before triggering
-                Assert::notNull($events)->triggerEvent(event: $event);
+                $events->triggerEvent(event: $event);
                 $this->response = $response;
                 return $this;
             }
@@ -312,7 +315,7 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
         // Trigger dispatch event
         $event->setName(name: MvcEvent::EVENT_DISPATCH);
         $event->stopPropagation(flag: false); // Clear before triggering
-        $result = Assert::notNull($events)->triggerEventUntil(callback: $shortCircuit, event: $event);
+        $result = $events->triggerEventUntil(callback: $shortCircuit, event: $event);
 
         // Complete response
         /** @mago-var mixed $response */
@@ -322,13 +325,12 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
             $event->setTarget(target: $this);
             $event->setResponse(response: $response);
             $event->stopPropagation(flag: false); // Clear before triggering
-            Assert::notNull($events)->triggerEvent(event: $event);
+            $events->triggerEvent(event: $event);
             $this->response = $response;
             return $this;
         }
 
-        $response = $this->response;
-        $event->setResponse(response: Assert::isInstanceOf($response, \Laminas\Stdlib\ResponseInterface::class));
+        $event->setResponse(response: $this->getResponse());
         return $this->completeRequest(event: $event);
     }
 
@@ -340,16 +342,16 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
      */
     protected function completeRequest(MvcEvent $event): static
     {
-        $events = $this->events;
+        $events = $this->getEventManager();
         $event->setTarget(target: $this);
 
         $event->setName(name: MvcEvent::EVENT_RENDER);
         $event->stopPropagation(flag: false); // Clear before triggering
-        Assert::notNull($events)->triggerEvent(event: $event);
+        $events->triggerEvent(event: $event);
 
         $event->setName(name: MvcEvent::EVENT_FINISH);
         $event->stopPropagation(flag: false); // Clear before triggering
-        Assert::notNull($events)->triggerEvent(event: $event);
+        $events->triggerEvent(event: $event);
 
         return $this;
     }

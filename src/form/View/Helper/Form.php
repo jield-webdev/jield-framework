@@ -70,10 +70,10 @@ class Form extends AbstractHelper
         $renderer = $this->getView();
         foreach ($form as $element) {
             if ($element instanceof FieldsetInterface) {
-                $formContent .= Value::stringify(Value::call($renderer, 'formCollection', [$element]));
+                $formContent .= Value::stringify($renderer->formCollection($element));
                 continue;
             }
-            $formContent .= Value::stringify(Value::call($renderer, 'formRow', [$element]));
+            $formContent .= Value::stringify($renderer->formRow($element));
         }
 
         return $this->openTag(form: $form) . $formContent . $this->closeTag();

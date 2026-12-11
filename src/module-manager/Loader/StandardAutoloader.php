@@ -328,7 +328,7 @@ class StandardAutoloader implements SplAutoloader
             }
 
             // Trim off leader (namespace or prefix)
-            $trimmedClass = substr($class, strlen(Assert::string($leader)));
+            $trimmedClass = substr($class, strlen($leader));
 
             // create filename
             $filename = $this->transformClassNameToFilename($trimmedClass, Assert::string($path));

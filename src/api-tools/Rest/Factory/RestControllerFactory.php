@@ -49,7 +49,7 @@ class RestControllerFactory implements AbstractFactoryInterface
     #[Override]
     public function canCreate(ContainerInterface $container, string $requestedName): bool
     {
-        if (array_key_exists(key: Assert::scalar($requestedName), array: $this->lookupCache)) {
+        if (array_key_exists(key: $requestedName, array: $this->lookupCache)) {
             return Assert::boolean($this->lookupCache[$requestedName]);
         }
 
@@ -80,14 +80,14 @@ class RestControllerFactory implements AbstractFactoryInterface
 
         if (
             !$container->has(Assert::string($config[$requestedName]['listener']))
-            && !class_exists(class: Assert::string($config[$requestedName]['listener']))
+            && !class_exists(class: $config[$requestedName]['listener'])
         ) {
             // Service referenced by listener key is required
             $this->lookupCache[$requestedName] = false;
             throw new ServiceNotFoundException(message: sprintf(
                 '%s requires that a valid "listener" service be specified for controller %s; no service found',
                 __METHOD__,
-                Value::scalar($requestedName),
+                $requestedName,
             ));
         }
 
@@ -110,8 +110,8 @@ class RestControllerFactory implements AbstractFactoryInterface
         $config = Assert::isArray(Value::path($config, ['api-tools-rest', $requestedName]));
 
         /** @var AbstractResourceListener $listener */
-        $listener = $container->has(Assert::string(Value::accessible($config)['listener']))
-            ? $container->get(Assert::string($config['listener']))
+        $listener = $container->has(Assert::string($config['listener']))
+            ? $container->get($config['listener'])
             : Value::instantiate($config['listener']);
 
         $resourceIdentifiers = [$listener::class];
@@ -154,7 +154,7 @@ class RestControllerFactory implements AbstractFactoryInterface
             'EventManager',
         ));
         $controller->setResource(resource: $resource);
-        $this->setControllerOptions(config: Assert::isArray($config), controller: $controller);
+        $this->setControllerOptions(config: $config, controller: $controller);
 
         if (($config['entity_class'] ?? null) !== null) {
             $listener->setEntityClass(className: Assert::string($config['entity_class']));

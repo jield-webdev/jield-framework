@@ -150,7 +150,7 @@ class SearchUpdateService
         /** @mago-var mixed $core */
         foreach ($this->cores as $core) {
             $core = Assert::isArray($core);
-            if (Value::accessible($core)['entity'] !== $entity) {
+            if ($core['entity'] !== $entity) {
                 continue;
             }
 

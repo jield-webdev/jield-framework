@@ -416,7 +416,7 @@ class ModuleAutoloader implements SplAutoloader
             // These alternatives are mutually exclusive; the following code consumes the selected state.
             // @mago-expect lint:no-else-clause(1)
             if (in_array(substr(Assert::string($moduleName), -2), ['\\*', '\\%'], strict: true)) {
-                $this->namespacedPaths[substr(Assert::string($moduleName), 0, -2)] = static::normalizePath($path);
+                $this->namespacedPaths[substr($moduleName, 0, -2)] = static::normalizePath($path);
             } else {
                 $this->explicitPaths[$moduleName] = static::normalizePath($path);
             }

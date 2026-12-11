@@ -7,7 +7,6 @@ namespace Jield\ApiTools\OAuth2\Controller;
 use Jield\ApiTools\OAuth2\EntraException;
 use Jield\ApiTools\OAuth2\TokenExchangeInterface;
 use Jield\Mvc\Controller\AbstractActionController;
-use Jield\Stdlib\Value;
 use JsonException;
 use Laminas\Http\Header\ContentType;
 use Laminas\Http\Headers;
@@ -55,11 +54,11 @@ final class TokenExchangeController extends AbstractActionController
                 if (!is_array($data) || array_is_list($data)) {
                     throw new EntraException(error: 'invalid_request', description: 'Expected a JSON object');
                 }
-                return $this->json(status: 200, data: $this->exchange->exchange(Assert::isArray($data)));
+                return $this->json(status: 200, data: $this->exchange->exchange($data));
             }
             if ($type instanceof ContentType && $type->match('application/x-www-form-urlencoded')) {
                 /** @mago-var mixed $data */
-                $data = Value::call($request->getPost(), 'toArray');
+                $data = $request->getPost()->toArray();
                 return $this->json(status: 200, data: $this->exchange->exchange(Assert::isArray($data)));
             }
             throw new EntraException(

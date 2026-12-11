@@ -89,15 +89,15 @@ abstract class AutoloaderFactory
             $class = Assert::string($class);
             if ((static::$loaders[$class] ?? null) === null) {
                 $autoloader = static::getStandardAutoloader();
-                if (!class_exists(Assert::string($class)) && !$autoloader->autoload(Assert::string($class))) {
+                if (!class_exists($class) && !$autoloader->autoload($class)) {
                     require_once 'Exception/InvalidArgumentException.php';
                     throw new Exception\InvalidArgumentException(sprintf('Autoloader class "%s" not loaded', $class));
                 }
-                if (!is_subclass_of(Assert::string($class), SplAutoloader::class)) {
+                if (!is_subclass_of($class, SplAutoloader::class)) {
                     require_once 'Exception/InvalidArgumentException.php';
                     throw new Exception\InvalidArgumentException(sprintf(
                         'Autoloader class %s must implement Laminas\\Loader\\SplAutoloader',
-                        Value::scalar($class),
+                        $class,
                     ));
                 }
                 // These alternatives are mutually exclusive; the following code consumes the selected state.

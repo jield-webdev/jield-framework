@@ -83,7 +83,9 @@ class ContentTypeListener
         $parameterData->setRouteParams(routeParams: $routeParams);
 
         // query parameters:
-        $parameterData->setQueryParams(queryParams: Assert::isArray(Value::call($request->getQuery(), 'toArray')));
+        /** @var \Laminas\Stdlib\ParametersInterface<array-key, mixed> $query */
+        $query = $request->getQuery();
+        $parameterData->setQueryParams(queryParams: $query->toArray());
 
         // body parameters:
         $bodyParams = [];
@@ -98,7 +100,7 @@ class ContentTypeListener
                 }
 
                 /** @mago-var mixed $bodyParams */
-                $bodyParams = Value::call($request->getPost(), 'toArray');
+                $bodyParams = $request->getPost()->toArray();
                 break;
             case $request::METHOD_PATCH:
             case $request::METHOD_PUT:
@@ -117,7 +119,7 @@ class ContentTypeListener
                         break;
                     }
 
-                    if (Value::call($request->getFiles(), 'count')) {
+                    if ($request->getFiles()->count()) {
                         $this->attachFileCleanupListener(event: $e, uploadTmpDir: $parser->getUploadTempDir());
                     }
 
@@ -167,26 +169,23 @@ class ContentTypeListener
         /** @mago-var mixed $fileInfo */
         foreach ($request->getFiles() as $fileInfo) {
             $fileInfo = Assert::isArray($fileInfo);
-            if (dirname(path: (string) Value::accessible($fileInfo)['tmp_name']) !== $this->uploadTmpDir) {
+            if (dirname(path: (string) $fileInfo['tmp_name']) !== $this->uploadTmpDir) {
                 // File was moved
                 continue;
             }
 
             if (
-                !preg_match(
-                    pattern: '/^laminasc/',
-                    subject: basename(path: (string) Value::accessible($fileInfo)['tmp_name']),
-                )
+                !preg_match(pattern: '/^laminasc/', subject: basename(path: (string) $fileInfo['tmp_name']))
             ) {
                 // File was moved
                 continue;
             }
 
-            if (!file_exists(filename: Assert::string(Value::accessible($fileInfo)['tmp_name']))) {
+            if (!file_exists(filename: Assert::string($fileInfo['tmp_name']))) {
                 continue;
             }
 
-            unlink(filename: Assert::string($fileInfo['tmp_name']));
+            unlink(filename: $fileInfo['tmp_name']);
         }
     }
 

@@ -46,25 +46,16 @@ class ObjectMultiCheckbox extends MultiCheckbox
     {
         if ($value instanceof Traversable) {
             $value = ArrayUtils::iteratorToArray(iterator: $value);
-            return parent::setValue(value: array_map(
-                callback: [$this->getProxy(), 'getValue'],
-                array: Assert::isArray($value),
-            ));
+            return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
         }
         if ($value === null) {
             return parent::setValue(value: []);
         }
         if (!is_array(value: $value)) {
             $value = Value::toArray($value);
-            return parent::setValue(value: array_map(
-                callback: [$this->getProxy(), 'getValue'],
-                array: Assert::isArray($value),
-            ));
+            return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
         }
-        return parent::setValue(value: array_map(
-            callback: [$this->getProxy(), 'getValue'],
-            array: Assert::isArray($value),
-        ));
+        return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
     }
 
     /**

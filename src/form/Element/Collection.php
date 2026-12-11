@@ -107,40 +107,46 @@ class Collection extends Fieldset implements CollectionInterface
     {
         parent::setOptions(options: $options);
 
-        if (($this->options['target_element'] ?? null) !== null) {
-            /** @mago-var mixed $target */
-            $target = $this->options['target_element'];
-            $this->setTargetElement(
-                elementOrFieldset: is_iterable($target)
-                    ? $target
-                    : Assert::isInstanceOf($target, ElementInterface::class),
-            );
+        /**
+         * @var array{
+         *     target_element?: iterable|ElementInterface|null,
+         *     count?: int|null,
+         *     allow_add?: bool|null,
+         *     allow_remove?: bool|null,
+         *     should_create_template?: bool|null,
+         *     template_placeholder?: string|null,
+         *     create_new_objects?: bool|null,
+         *     ...
+         * } $collectionOptions
+         */
+        $collectionOptions = $this->options;
+
+        if (($collectionOptions['target_element'] ?? null) !== null) {
+            $this->setTargetElement(elementOrFieldset: $collectionOptions['target_element']);
         }
 
-        if (($this->options['count'] ?? null) !== null) {
-            $this->setCount(count: Assert::integer($this->options['count']));
+        if (($collectionOptions['count'] ?? null) !== null) {
+            $this->setCount(count: $collectionOptions['count']);
         }
 
-        if (($this->options['allow_add'] ?? null) !== null) {
-            $this->setAllowAdd(allowAdd: Assert::boolean($this->options['allow_add']));
+        if (($collectionOptions['allow_add'] ?? null) !== null) {
+            $this->setAllowAdd(allowAdd: $collectionOptions['allow_add']);
         }
 
-        if (($this->options['allow_remove'] ?? null) !== null) {
-            $this->setAllowRemove(allowRemove: Assert::boolean($this->options['allow_remove']));
+        if (($collectionOptions['allow_remove'] ?? null) !== null) {
+            $this->setAllowRemove(allowRemove: $collectionOptions['allow_remove']);
         }
 
-        if (($this->options['should_create_template'] ?? null) !== null) {
-            $this->setShouldCreateTemplate(shouldCreateTemplate: Assert::boolean(
-                $this->options['should_create_template'],
-            ));
+        if (($collectionOptions['should_create_template'] ?? null) !== null) {
+            $this->setShouldCreateTemplate(shouldCreateTemplate: $collectionOptions['should_create_template']);
         }
 
-        if (($this->options['template_placeholder'] ?? null) !== null) {
-            $this->setTemplatePlaceholder(templatePlaceholder: Assert::string($this->options['template_placeholder']));
+        if (($collectionOptions['template_placeholder'] ?? null) !== null) {
+            $this->setTemplatePlaceholder(templatePlaceholder: $collectionOptions['template_placeholder']);
         }
 
-        if (($this->options['create_new_objects'] ?? null) !== null) {
-            $this->setCreateNewObjects(createNewObjects: Assert::boolean($this->options['create_new_objects']));
+        if (($collectionOptions['create_new_objects'] ?? null) !== null) {
+            $this->setCreateNewObjects(createNewObjects: $collectionOptions['create_new_objects']);
         }
 
         return $this;

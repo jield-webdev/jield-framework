@@ -52,7 +52,7 @@ class RulesWithAssertion extends Route
                 ));
             }
             /** @mago-var mixed $assert */
-            $assert = $this->container->get(Assert::string($assertionClass));
+            $assert = $this->container->get($assertionClass);
             if ($assert instanceof AbstractAssertion) {
                 $assert->setRouteMatch(routeMatch: Assert::isInstanceOf($event->getRouteMatch(), RouteMatch::class));
                 $assert->setRequest(request: $event->getRequest());

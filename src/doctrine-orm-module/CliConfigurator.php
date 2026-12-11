@@ -37,7 +37,7 @@ class CliConfigurator
                 $this->container->get(\Webmozart\Assert\Assert::string($managerName)),
                 \Doctrine\ORM\EntityManagerInterface::class,
             ),
-            \Webmozart\Assert\Assert::string($managerName),
+            $managerName,
         );
         ConsoleRunner::addCommands($cli, $provider);
         if (!$cli->has('dbal:reserved-words')) {

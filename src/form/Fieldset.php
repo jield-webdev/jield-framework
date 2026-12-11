@@ -73,10 +73,10 @@ class Fieldset extends Element implements FieldsetInterface
      * @param string|null $name Optional name for the element
      * @param array $options Optional options for the element
      */
-    public function __construct(string|null $name = null, array $options = [])
+    public function __construct(?string $name = null, array $options = [])
     {
         /** @var PriorityList<string, ElementInterface> $list */
-        $list           = new PriorityList();
+        $list = new PriorityList();
         $this->iterator = $list;
         $this->iterator->isLIFO(flag: false);
         parent::__construct(name: $name, options: $options);
@@ -129,10 +129,10 @@ class Fieldset extends Element implements FieldsetInterface
     {
         if (
             is_array(value: $elementOrFieldset)
-            || ($elementOrFieldset instanceof Traversable
-                && !$elementOrFieldset instanceof ElementInterface)
+            || $elementOrFieldset instanceof Traversable
+            && !$elementOrFieldset instanceof ElementInterface
         ) {
-            $factory           = $this->getFormFactory();
+            $factory = $this->getFormFactory();
             $elementOrFieldset = $factory->create(spec: $elementOrFieldset);
         }
 
@@ -152,7 +152,7 @@ class Fieldset extends Element implements FieldsetInterface
         }
         $order = 0;
         if (($flags['priority'] ?? null) !== null && is_numeric(value: $flags['priority'])) {
-            $order = (int)$flags['priority'];
+            $order = (int) $flags['priority'];
         }
 
         $this->iterator->insert(name: $name, value: $elementOrFieldset, priority: $order);
@@ -237,12 +237,12 @@ class Fieldset extends Element implements FieldsetInterface
          * @mago-var mixed $messageSet
          */
         foreach ($messages as $key => $messageSet) {
-            if (!$this->has(elementOrFieldset: (string)$key)) {
+            if (!$this->has(elementOrFieldset: (string) $key)) {
                 $this->messages[\Jield\Stdlib\Value::key($key)] = $messageSet;
                 continue;
             }
 
-            $element = $this->get(elementOrFieldset: (string)$key);
+            $element = $this->get(elementOrFieldset: (string) $key);
             $element->setMessages(messages: Assert::isIterable($messageSet));
         }
 
@@ -293,7 +293,7 @@ class Fieldset extends Element implements FieldsetInterface
         $name = $this->getName();
 
         foreach ($this->iterator as $elementOrFieldset) {
-            $elementOrFieldset->setName(name: (string)$name . '[' . (string)$elementOrFieldset->getName() . ']');
+            $elementOrFieldset->setName(name: (string) $name . '[' . (string) $elementOrFieldset->getName() . ']');
 
             // Recursively prepare elements
             if ($elementOrFieldset instanceof ElementPrepareAwareInterface) {
@@ -314,7 +314,7 @@ class Fieldset extends Element implements FieldsetInterface
         }
 
         foreach ($this->iterator as $name => $elementOrFieldset) {
-            $valueExists = array_key_exists(key: $name, array: Assert::isArray($data));
+            $valueExists = array_key_exists(key: $name, array: $data);
 
             if ($elementOrFieldset instanceof FieldsetInterface) {
                 if ($valueExists && is_iterable(value: $data[$name])) {
@@ -412,16 +412,16 @@ class Fieldset extends Element implements FieldsetInterface
      */
     public function allowObjectBinding($object): bool
     {
-        $validBindingClass         = false;
+        $validBindingClass = false;
         $allowedObjectBindingClass = $this->allowedObjectBindingClass();
         if (is_object(value: $object) && $allowedObjectBindingClass !== null) {
             $objectClass = ltrim(string: $allowedObjectBindingClass, characters: '\\');
-            $reflection  = new ReflectionClass(objectOrClass: $object);
-            $validBindingClass
-                         = $reflection->getName() === $objectClass || $reflection->isSubclassOf(class: $allowedObjectBindingClass);
+            $reflection = new ReflectionClass(objectOrClass: $object);
+            $validBindingClass =
+                $reflection->getName() === $objectClass || $reflection->isSubclassOf(class: $allowedObjectBindingClass);
         }
 
-        return $validBindingClass || (is_object($this->object) && $object instanceof $this->object);
+        return $validBindingClass || is_object($this->object) && $object instanceof $this->object;
     }
 
     /**
@@ -491,8 +491,8 @@ class Fieldset extends Element implements FieldsetInterface
      */
     public function bindValues(array $values = [], ?array $validationGroup = null): mixed
     {
-        $objectData     = $this->extract();
-        $hydrator       = $this->getHydrator();
+        $objectData = $this->extract();
+        $hydrator = $this->getHydrator();
         $hydratableData = [];
 
         foreach ($this->iterator as $name => $element) {
@@ -576,7 +576,7 @@ class Fieldset extends Element implements FieldsetInterface
 
         // Recursively extract and populate values for nested fieldsets
         foreach ($this->fieldsets as $fieldset) {
-            $name = (string)$fieldset->getName();
+            $name = (string) $fieldset->getName();
 
             if (($values[$name] ?? null) !== null) {
                 /** @mago-var mixed $object */
@@ -604,21 +604,18 @@ class Fieldset extends Element implements FieldsetInterface
     {
         $items = $this->iterator->toArray(flag: PriorityList::EXTR_BOTH);
 
-        $this->elements  = [];
+        $this->elements = [];
         $this->fieldsets = [];
-        $this->iterator  = new PriorityList();
+        $this->iterator = new PriorityList();
         $this->iterator->isLIFO(flag: false);
 
         /** @mago-var mixed $item */
         foreach ($items as $name => $item) {
-            $item              = Assert::isArray($item);
-            $elementOrFieldset = clone Assert::isInstanceOf(
-                \Jield\Stdlib\Value::accessible($item)['data'],
-                ElementInterface::class,
-            );
+            $item = Assert::isArray($item);
+            $elementOrFieldset = clone Assert::isInstanceOf($item['data'], ElementInterface::class);
 
             $this->iterator->insert(
-                name: (string)$name,
+                name: (string) $name,
                 value: $elementOrFieldset,
                 priority: Assert::integer($item['priority']),
             );

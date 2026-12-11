@@ -63,13 +63,13 @@ class FormElement extends Helper\FormElement
 
     protected string $type = self::TYPE_HORIZONTAL;
 
-    private ?Helper\FormLabel $formLabel = null;
+    private readonly Helper\FormLabel $formLabel;
 
-    private ?EscapeHtml $escapeHtml = null;
+    private readonly EscapeHtml $escapeHtml;
 
-    private ?FormDescription $formDescription = null;
+    private readonly FormDescription $formDescription;
 
-    private ?Helper\FormElementErrors $formElementErrors = null;
+    private readonly Helper\FormElementErrors $formElementErrors;
 
     /**
      * @throws \Psr\Container\ContainerExceptionInterface
@@ -195,9 +195,16 @@ class FormElement extends Helper\FormElement
             return $renderedType;
         }
 
-        $element->setValue(value: Assert::notNull($this->translator)->translate(
-            message: Assert::string($element->getValue()),
-        ));
+        /** @mago-var mixed $value */
+        $value = $element->getValue();
+        if ($value !== null) {
+            $translator = $this->translator;
+            if (is_string($value) && $translator !== null) {
+                $value = $translator->translate(message: $value);
+            }
+
+            $element->setValue($value);
+        }
 
         return parent::render(element: $element);
     }
@@ -270,7 +277,7 @@ class FormElement extends Helper\FormElement
     {
         $label = $element->getAttribute(key: 'label') ?? $element->getLabel();
 
-        if ($label !== null && null !== ($translator = Assert::notNull($this->formLabel)->getTranslator())) {
+        if ($label !== null && null !== ($translator = $this->formLabel->getTranslator())) {
             $label = $translator->translate(message: Assert::string($label));
         }
 
@@ -279,7 +286,7 @@ class FormElement extends Helper\FormElement
 
     protected function parseDescription(ElementInterface $element): string
     {
-        return Assert::notNull($this->formDescription)->__invoke(element: $element);
+        return $this->formDescription->__invoke(element: $element);
     }
 
     /**
@@ -297,13 +304,11 @@ class FormElement extends Helper\FormElement
      */
     protected function parseFormElementError(ElementInterface $element): string
     {
-        Assert::notNull($this->formElementErrors)->setMessageOpenFormat(
-            messageOpenFormat: '<div class="invalid-feedback"><span%s>',
-        );
-        Assert::notNull($this->formElementErrors)->setMessageSeparatorString(messageSeparatorString: '<br>');
-        Assert::notNull($this->formElementErrors)->setMessageCloseString(messageCloseString: '</span></div>');
+        $this->formElementErrors->setMessageOpenFormat(messageOpenFormat: '<div class="invalid-feedback"><span%s>');
+        $this->formElementErrors->setMessageSeparatorString(messageSeparatorString: '<br>');
+        $this->formElementErrors->setMessageCloseString(messageCloseString: '</span></div>');
 
-        return Assert::notNull($this->formElementErrors)->__invoke(element: $element);
+        return $this->formElementErrors->__invoke(element: $element);
     }
 
     private function getRadioElement(string $label, string $element, ?string $error, string $description): string
@@ -401,46 +406,35 @@ class FormElement extends Helper\FormElement
             $openTagAttributes['class'] = ($openTagAttributes['class'] ?? '') . ' required';
         }
 
-        $openTag = Assert::notNull($this->formLabel)->openTag(attributesOrElement: $openTagAttributes);
+        $openTag = $this->formLabel->openTag(attributesOrElement: $openTagAttributes);
 
         if (!$element instanceof LabelAwareInterface || !$element->getLabelOption(key: 'disable_html_escape')) {
             /** @mago-var mixed $label */
-            $label = Assert::notNull($this->escapeHtml)->__invoke(value: $label);
+            $label = $this->escapeHtml->__invoke(value: $label);
         }
 
-        return $openTag . Value::stringify($label) . Assert::notNull($this->formLabel)->closeTag();
+        return $openTag . Value::stringify($label) . $this->formLabel->closeTag();
     }
 
-    private function getDefaultElement($label, $element, $error, $description): string
+    private function getDefaultElement(string $label, string $element, ?string $error, string $description): string
     {
         return match ($this->type) {
-            self::TYPE_INLINE, self::TYPE_DEFAULT => sprintf(
-                '%s%s%s%s',
-                Value::scalar($label),
-                Value::scalar($element),
-                Value::scalar($error),
-                Value::scalar($description),
-            ),
-            self::TYPE_ELEMENT_ONLY => sprintf(
-                '%s%s%s',
-                Value::scalar($element),
-                Value::scalar($error),
-                Value::scalar($description),
-            ),
+            self::TYPE_INLINE, self::TYPE_DEFAULT => sprintf('%s%s%s%s', $label, $element, $error, $description),
+            self::TYPE_ELEMENT_ONLY => sprintf('%s%s%s', $element, $error, $description),
             self::TYPE_FLOATING_LABEL => sprintf(
                 '<div class="form-floating mb-3">%s%s%s%s</div>',
-                Value::scalar($element),
-                Value::scalar($label),
-                Value::scalar($error),
-                Value::scalar($description),
+                $element,
+                $label,
+                $error,
+                $description,
             ),
             default => sprintf(
                 '<div class="row mb-3">%s<div class="col-sm-%d">%s%s%s</div></div>',
-                Value::scalar($label),
+                $label,
                 $this->elementCols,
-                Value::scalar($element),
-                Value::scalar($error),
-                Value::scalar($description),
+                $element,
+                $error,
+                $description,
             ),
         };
     }

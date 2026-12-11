@@ -32,7 +32,7 @@ class AssetViewHelperFactory implements FactoryInterface
             config: Assert::isArray($config),
         );
 
-        return new Asset(assetManagerResolver: $assetManagerResolver, cache: $cache, config: Assert::isArray($config));
+        return new Asset(assetManagerResolver: $assetManagerResolver, cache: $cache, config: $config);
     }
 
     /**

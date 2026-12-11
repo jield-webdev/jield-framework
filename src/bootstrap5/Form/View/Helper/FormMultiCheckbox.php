@@ -18,7 +18,6 @@ use function implode;
 use function in_array;
 use function is_scalar;
 use function md5;
-use function method_exists;
 
 /**
  * Class FormMultiCheckbox
@@ -39,7 +38,8 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
     {
         $name = static::getName(element: $element);
 
-        $options = Assert::isInstanceOf($element, \Jield\Form\Element\MultiCheckbox::class)->getValueOptions();
+        $element = Assert::isInstanceOf($element, MultiCheckbox::class);
+        $options = $element->getValueOptions();
 
         $attributes = $element->getAttributes();
         $attributes['name'] = $name;
@@ -54,17 +54,10 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
         );
 
         // Render hidden element
-        $useHiddenElement = method_exists(object_or_class: $element, method: 'useHiddenElement')
-        && $element->useHiddenElement()
-            ? $element->useHiddenElement()
-            : $this->useHiddenElement;
+        $useHiddenElement = $element->useHiddenElement() || $this->useHiddenElement;
 
         if ($useHiddenElement) {
-            $rendered =
-                $this->renderHiddenElement(element: Assert::isInstanceOf(
-                    $element,
-                    \Jield\Form\Element\MultiCheckbox::class,
-                )) . $rendered;
+            $rendered = $this->renderHiddenElement(element: $element) . $rendered;
         }
 
         return $rendered;

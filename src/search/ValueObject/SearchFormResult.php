@@ -32,17 +32,28 @@ final class SearchFormResult
     ) {
     }
 
+    /**
+     * @param array{
+     *     order?: string|null,
+     *     direction?: string|null,
+     *     query?: string|null,
+     *     filter?: array|null,
+     *     facet?: array|null,
+     *     dateInterval?: string|null,
+     *     ...
+     * } $params
+     */
     public static function fromArray(array $params): SearchFormResult
     {
-        $query = null === ($params['query'] ?? null) ? null : trim(string: Assert::string($params['query']));
+        $query = $params['query'] ?? null;
 
         return new self(
-            order: Assert::string($params['order'] ?? 'default'),
-            direction: Assert::string($params['direction'] ?? Order::Ascending->value),
-            query: $query,
-            filter: Assert::isArray($params['filter'] ?? []),
-            facet: Assert::isArray($params['facet'] ?? []),
-            dateInterval: DateInterval::fromValue(value: Assert::string($params['dateInterval'] ?? '')),
+            order: $params['order'] ?? 'default',
+            direction: $params['direction'] ?? Order::Ascending->value,
+            query: $query === null ? null : trim($query),
+            filter: $params['filter'] ?? [],
+            facet: $params['facet'] ?? [],
+            dateInterval: DateInterval::fromValue(value: $params['dateInterval'] ?? ''),
         );
     }
 

@@ -120,9 +120,6 @@ class Asset extends AbstractHelper
             return \Webmozart\Assert\Assert::string($filePath);
         }
 
-        return $this->elaborateFilePath(
-            filename: $filename,
-            queryString: \Webmozart\Assert\Assert::string($queryString),
-        );
+        return $this->elaborateFilePath(filename: $filename, queryString: $queryString);
     }
 }
