@@ -10,13 +10,12 @@ use Jield\Authorize\Guard\Controller;
 use Jield\Authorize\Guard\Route;
 use Jield\Mvc\Application;
 use Jield\Mvc\MvcEvent;
+use Jield\Mvc\Router\RouteParameters;
 use Jield\Mvc\View\Model\ViewModel;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\AuthenticationService;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\EventManager\ListenerAggregateInterface;
 use Laminas\Http\Request;
-use Laminas\Router\Http\TreeRouteStack;
 use Laminas\Session\Container;
 use Laminas\Stdlib\ResponseInterface as Response;
 use Webmozart\Assert\Assert;
@@ -75,7 +74,6 @@ class UnauthorizedStrategy implements ListenerAggregateInterface
 
     /**
      * @throws \Laminas\Router\Exception\RuntimeException
-     * @throws \ReflectionException
      */
     public function onDispatchError(MvcEvent $event): \Laminas\Http\PhpEnvironment\Response
     {
@@ -104,20 +102,13 @@ class UnauthorizedStrategy implements ListenerAggregateInterface
                  * When the user is not logged in, redirect to the login-page and assemble the referrer
                  */
                 if (!$this->authenticationService->hasIdentity()) {
-                    $url = $event
-                        ->getRouter()
-                        ->assemble(params: [], options: ['name' => $this->config['login_route']])
-                        ->toString();
-
-                    /** @var TreeRouteStack $router */
                     $router = $event->getRouter();
+                    $url = $router->assemble(params: [], options: ['name' => $this->config['login_route']])->toString();
 
-                    $redirect = $router->assemble(
-                        params: Value::routeParams($event->getRouteMatch()?->getParams()),
-                        options: [
-                            'name' => $event->getParam(name: 'route'),
-                        ],
-                    )->toString();
+                    $routeMatch = Assert::notNull($event->getRouteMatch());
+                    $redirect = $router->assemble(params: RouteParameters::filter($routeMatch->getParams()), options: [
+                        'name' => $event->getParam(name: 'route'),
+                    ])->toString();
 
                     //Store the referrer in a session
                     if ($redirect) {
@@ -125,10 +116,7 @@ class UnauthorizedStrategy implements ListenerAggregateInterface
                         $query = Assert::isInstanceOf($event->getRequest(), Request::class)->getUri()->getQuery();
                         $session = new Container('session');
                         $session['redirect'] =
-                            $redirect
-                            . (
-                                $query === null || $query === '' || $query === '0' ? '' : '?' . Value::stringify($query)
-                            );
+                            $redirect . ($query === null || $query === '' || $query === '0' ? '' : '?' . $query);
                     }
 
                     $response->getHeaders()->addHeaderLine(headerFieldNameOrLine: 'Location', fieldValue: $url);
@@ -138,10 +126,12 @@ class UnauthorizedStrategy implements ListenerAggregateInterface
                 }
                 break;
             case Application::ERROR_EXCEPTION:
-                if (!$event->getParam(name: 'exception') instanceof UnAuthorizedException) {
+                /** @mago-var mixed $exception */
+                $exception = $event->getParam(name: 'exception');
+                if (!$exception instanceof UnAuthorizedException) {
                     return $response;
                 }
-                $viewVariables['reason'] = Value::call($event->getParam(name: 'exception'), 'getMessage');
+                $viewVariables['reason'] = $exception->getMessage();
                 $viewVariables['error'] = 'error-unauthorized';
                 break;
             default:

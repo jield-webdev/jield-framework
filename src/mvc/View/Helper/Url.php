@@ -6,6 +6,7 @@ namespace Jield\Mvc\View\Helper;
 
 use Jield\Mvc\ModuleRouteListener;
 use Jield\Mvc\Router\RouteMatch;
+use Jield\Mvc\Router\RouteParameters;
 use Laminas\Router\RouteStackInterface;
 use Laminas\View\Exception;
 use Traversable;
@@ -92,6 +93,8 @@ class Url extends AbstractHelper
             $params = iterator_to_array($params);
         }
 
+        RouteParameters::assertValid($params);
+
         if ($reuseMatchedParams && $this->routeMatch !== null) {
             $routeMatchParams = $this->routeMatch->getParams();
 
@@ -104,7 +107,7 @@ class Url extends AbstractHelper
                 unset($routeMatchParams[ModuleRouteListener::MODULE_NAMESPACE]);
             }
 
-            $params = array_merge($routeMatchParams, $params);
+            $params = array_merge(RouteParameters::filter($routeMatchParams), $params);
         }
 
         if ($options instanceof Traversable) {
@@ -113,7 +116,7 @@ class Url extends AbstractHelper
         $options = Assert::isArray($options);
         $options['name'] = $name;
 
-        return $this->router->assemble(\Jield\Stdlib\Value::routeParams($params), $options)->toString();
+        return $this->router->assemble($params, $options)->toString();
     }
 
     /**

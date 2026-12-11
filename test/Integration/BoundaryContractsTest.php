@@ -9,6 +9,7 @@ use Jield\Authorize\Config;
 use Jield\Cors\Options\CorsOptions;
 use Jield\Mvc\Controller\AbstractActionController;
 use Jield\Mvc\MvcEvent;
+use Jield\Mvc\Navigation\MvcPage;
 use Jield\Mvc\Navigation\View\Navigation\Menu;
 use Jield\Mvc\Router\RouteMatch;
 use Jield\Mvc\View\Model\ViewModel;
@@ -16,6 +17,9 @@ use Jield\Mvc\View\Renderer\PhpRenderer;
 use Jield\Stdlib\Service;
 use Jield\Stdlib\Value;
 use Laminas\Http\Response;
+use Laminas\Router\Http\Segment;
+use Laminas\Router\Http\TreeRouteStack;
+use Laminas\Router\RoutePluginManager;
 use Laminas\ServiceManager\ServiceManager;
 use Laminas\View\Helper\HelperInterface;
 use Laminas\View\Helper\HtmlAttributes;
@@ -102,5 +106,33 @@ final class BoundaryContractsTest extends TestCase
         $navigation->setView($renderer);
 
         self::assertSame(' data-count="1"', $navigation->renderAttributes(['id' => 'entry', 'title' => null]));
+    }
+
+    public function testMvcPageKeepsApplicationMetadataAlongsideRouteParameters(): void
+    {
+        $params = [
+            'id' => 42,
+            'entities' => ['id' => stdClass::class],
+            'routeParam' => ['id' => 'affiliationId'],
+        ];
+        $router = new TreeRouteStack(new RoutePluginManager(new ServiceManager()), [
+            'result' => new Segment('result', '/affiliation/:affiliationId/survey/result/:id'),
+        ]);
+        $match = new RouteMatch([
+            'id' => '42',
+            'affiliationId' => '7',
+            'context' => ['source' => 'survey'],
+        ])->setMatchedRouteName('result');
+        $page = new MvcPage([
+            'route' => 'result',
+            'router' => $router,
+            'routeMatch' => $match,
+            'useRouteMatch' => true,
+            'params' => $params,
+        ]);
+
+        self::assertSame('/affiliation/7/survey/result/42', $page->getHref());
+        self::assertSame($params, $page->getParams());
+        self::assertTrue($page->isActive());
     }
 }

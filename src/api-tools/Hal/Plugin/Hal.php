@@ -45,7 +45,7 @@ use function intval;
 use function is_array;
 use function is_object;
 use function method_exists;
-use function spl_object_hash;
+use function spl_object_id;
 use function sprintf;
 use function trigger_error;
 
@@ -92,7 +92,7 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
     protected ?LinkCollectionExtractorInterface $linkCollectionExtractor = null;
 
     /**
-     * Entities spl hash stack for circular reference detection
+     * Stack keyed by entity object IDs for circular reference detection
      */
     protected array $entityHashStack = [];
 
@@ -556,9 +556,9 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
             }
 
             if ($maxDepth === null) {
-                $entityHash = spl_object_hash(object: $entity);
+                $entityId = spl_object_id(object: $entity);
 
-                if (($this->entityHashStack[$entityHash] ?? null) !== null) {
+                if (($this->entityHashStack[$entityId] ?? null) !== null) {
                     // we need to clear the stack, as the exception may be caught and the plugin may be invoked again
                     $this->entityHashStack = [];
                     throw new Exception\CircularReferenceException(message: sprintf(
@@ -568,7 +568,7 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
                     ));
                 }
 
-                $this->entityHashStack[$entityHash] = $entity::class;
+                $this->entityHashStack[$entityId] = $entity::class;
             }
         }
 
@@ -636,8 +636,8 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
             'entity' => $halEntity,
         ]);
 
-        if (($entityHash ?? null) !== null) {
-            unset($this->entityHashStack[$entityHash]);
+        if (($entityId ?? null) !== null) {
+            unset($this->entityHashStack[$entityId]);
         }
 
         return $payload->getArrayCopy();
@@ -985,7 +985,7 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
     }
 
     /**
-     * Reset entity hash stack
+     * Reset the stack of entity object IDs
      *
      * Call this method if you are rendering multiple responses within the same
      * request cycle that may encounter the same entity instances.

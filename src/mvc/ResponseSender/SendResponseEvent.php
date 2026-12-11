@@ -8,7 +8,7 @@ use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\Stdlib\ResponseInterface;
 
-use function spl_object_hash;
+use function spl_object_id;
 
 /**
  * @extends \Laminas\EventManager\Event<object|string|null, array<string, mixed>>
@@ -50,17 +50,17 @@ class SendResponseEvent extends Event
         $response = $this->getResponse();
         /** @mago-var mixed $contentSent */
         $contentSent = $this->getParam('contentSent', []);
-        $responseObjectHash = spl_object_hash($response);
-        Value::setPath($contentSent, [$responseObjectHash], true);
+        $responseId = spl_object_id($response);
+        Value::setPath($contentSent, [$responseId], true);
         $this->setParam('contentSent', $contentSent);
-        $this->contentSent[$responseObjectHash] = true;
+        $this->contentSent[$responseId] = true;
         return $this;
     }
 
     public function contentSent(): bool
     {
         $response = $this->getResponse();
-        if (($this->contentSent[spl_object_hash($response)] ?? null) !== null) {
+        if (($this->contentSent[spl_object_id($response)] ?? null) !== null) {
             return true;
         }
         return false;
@@ -74,17 +74,17 @@ class SendResponseEvent extends Event
         $response = $this->getResponse();
         /** @mago-var mixed $headersSent */
         $headersSent = $this->getParam('headersSent', []);
-        $responseObjectHash = spl_object_hash($response);
-        Value::setPath($headersSent, [$responseObjectHash], true);
+        $responseId = spl_object_id($response);
+        Value::setPath($headersSent, [$responseId], true);
         $this->setParam('headersSent', $headersSent);
-        $this->headersSent[$responseObjectHash] = true;
+        $this->headersSent[$responseId] = true;
         return $this;
     }
 
     public function headersSent(): bool
     {
         $response = $this->getResponse();
-        if (($this->headersSent[spl_object_hash($response)] ?? null) !== null) {
+        if (($this->headersSent[spl_object_id($response)] ?? null) !== null) {
             return true;
         }
         return false;

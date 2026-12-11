@@ -74,6 +74,34 @@ final class RuntimeCompatibilityTest extends TestCase
         }
     }
 
+    public function testNamedServiceManagerCanUseTheDirectManagerObjectIdAsItsName(): void
+    {
+        $services = new ServiceManager();
+        $directManager = new ServiceManager();
+        $namedManager = new ServiceManager();
+        $name = (string) spl_object_id($directManager);
+        $services->setService($name, $namedManager);
+
+        $listener = new ServiceListener($services);
+        $listener->addServiceManager($directManager, 'direct', '', 'getDirectConfig');
+        $listener->addServiceManager($name, 'named', '', 'getNamedConfig');
+
+        $directEntry = new Text('direct');
+        $namedEntry = new Text('named');
+        $config = new ConfigListener();
+        $config->setMergedConfig([
+            'direct' => ['services' => ['entry' => $directEntry]],
+            'named' => ['services' => ['entry' => $namedEntry]],
+        ]);
+        $event = new ModuleEvent();
+        $event->setConfigListener($config);
+
+        $listener->onLoadModulesPost($event);
+
+        self::assertSame($directEntry, $directManager->get('entry'));
+        self::assertSame($namedEntry, $namedManager->get('entry'));
+    }
+
     public function testFailedPluginConfigurationRestoresOverrideProtection(): void
     {
         $services = new ServiceManager();

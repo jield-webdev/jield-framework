@@ -19,7 +19,7 @@ use function is_array;
 use function is_object;
 use function is_string;
 use function method_exists;
-use function spl_object_hash;
+use function spl_object_id;
 use function sprintf;
 
 /** @psalm-import-type ServiceManagerConfiguration from \Laminas\ServiceManager\ServiceManager */
@@ -64,7 +64,7 @@ class ServiceListener implements ServiceListenerInterface
         string $moduleInterface,
         string $method,
     ): static {
-        $smKey = is_string($serviceManager) ? $serviceManager : spl_object_hash($serviceManager);
+        $smKey = is_string($serviceManager) ? 'name:' . $serviceManager : 'object:' . spl_object_id($serviceManager);
 
         $this->serviceManagers[$smKey] = [
             'service_manager' => $serviceManager,

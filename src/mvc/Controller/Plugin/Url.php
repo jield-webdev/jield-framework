@@ -10,6 +10,7 @@ use Jield\Mvc\Exception\RuntimeException;
 use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\ModuleRouteListener;
 use Jield\Mvc\MvcEvent;
+use Jield\Mvc\Router\RouteParameters;
 use Jield\Stdlib\Value;
 use Laminas\Router\RouteStackInterface;
 use Traversable;
@@ -90,6 +91,8 @@ class Url extends AbstractPlugin
             }
         }
 
+        RouteParameters::assertValid($params);
+
         if ($reuseMatchedParams && Value::truthy($matches)) {
             $routeMatchParams = Assert::isArray(Value::call($matches, 'getParams'));
 
@@ -102,11 +105,11 @@ class Url extends AbstractPlugin
                 unset($routeMatchParams[ModuleRouteListener::MODULE_NAMESPACE]);
             }
 
-            $params = array_merge(Assert::isArray($routeMatchParams), $params);
+            $params = array_merge(RouteParameters::filter($routeMatchParams), $params);
         }
 
         $options = Assert::isArray($options);
         $options['name'] = $route;
-        return $router->assemble(Value::routeParams($params), $options)->toString();
+        return $router->assemble($params, $options)->toString();
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jield\Mvc\Navigation;
 
 use Jield\Mvc\Router\RouteMatch;
+use Jield\Mvc\Router\RouteParameters;
 use Laminas\Navigation\Exception;
 use Laminas\Navigation\Page\AbstractPage;
 use Laminas\Permissions\Acl\Resource\ResourceInterface;
@@ -35,8 +36,8 @@ use function strlen;
 // @mago-expect lint:too-many-properties(1)
 class MvcPage extends AbstractPage
 {
-    public const MODULE_NAMESPACE = '__NAMESPACE__';
-    public const ORIGINAL_CONTROLLER = '__CONTROLLER__';
+    public const string MODULE_NAMESPACE = '__NAMESPACE__';
+    public const string ORIGINAL_CONTROLLER = '__CONTROLLER__';
 
     /**
      * Action name to use when assembling URL
@@ -60,7 +61,7 @@ class MvcPage extends AbstractPage
     protected $query;
 
     /**
-     * Params to use when assembling URL
+     * Route parameters and application metadata for this page
      *
      * @see getHref()
      *
@@ -136,7 +137,7 @@ class MvcPage extends AbstractPage
      * This method will compare the page properties against the route matches
      * composed in the object.
      *
-     * @param  bool $recursive  [optional] whether page should be considered
+     * @param bool $recursive [optional] whether page should be considered
      *                          active if any child pages are active. Default is
      *                          false.
      * @return bool             whether page should be considered active or not
@@ -144,17 +145,17 @@ class MvcPage extends AbstractPage
     public function isActive($recursive = false)
     {
         if (!$this->active) {
-            $reqParams = [];
+            $reqParams  = [];
+            $pageParams = RouteParameters::filter($this->params);
             $routeMatch = $this->routeMatch;
             if ($routeMatch instanceof RouteMatch) {
-                $reqParams = $routeMatch->getParams();
+                $reqParams = RouteParameters::filter($routeMatch->getParams());
 
                 if (($reqParams[self::ORIGINAL_CONTROLLER] ?? null) !== null) {
                     /** @psalm-suppress MixedAssignment */
                     $reqParams['controller'] = $reqParams[self::ORIGINAL_CONTROLLER];
                 }
 
-                $pageParams = $this->params;
                 if (null !== $this->controller) {
                     $pageParams['controller'] = $this->controller;
                 }
@@ -173,8 +174,6 @@ class MvcPage extends AbstractPage
                     return parent::isActive($recursive);
                 }
             }
-
-            $pageParams = $this->params;
 
             /**
              * @todo In Laminas1, this was configurable and pulled from the front controller
@@ -201,12 +200,12 @@ class MvcPage extends AbstractPage
      * This method uses {@link RouteStackInterface} to assemble
      * the href based on the page's properties.
      *
+     * @return null|string  page href
+     * @throws Exception\DomainException If no router is set.
      * @see RouteStackInterface
      *
-     * @return string  page href
-     * @throws Exception\DomainException If no router is set.
      */
-    public function getHref()
+    public function getHref(): ?string
     {
         if ($this->hrefCache !== null) {
             return $this->hrefCache;
@@ -217,7 +216,7 @@ class MvcPage extends AbstractPage
 
         if (!$router instanceof RouteStackInterface) {
             throw new Exception\DomainException(__METHOD__
-            . ' cannot execute as no Laminas\Router\RouteStackInterface instance is composed');
+                . ' cannot execute as no Laminas\Router\RouteStackInterface instance is composed');
         }
 
         $routeMatch = $this->getRouteMatch();
@@ -251,9 +250,9 @@ class MvcPage extends AbstractPage
 
         $name = match (true) {
             $this->getRoute() !== null || static::getDefaultRoute() !== null
-                => $this->getRoute() ?? static::getDefaultRoute(),
+                                 => $this->getRoute() ?? static::getDefaultRoute(),
             $routeMatch !== null => $routeMatch->getMatchedRouteName(),
-            default => throw new Exception\DomainException('No route name could be found'),
+            default              => throw new Exception\DomainException('No route name could be found'),
         };
 
         $options = ['name' => $name];
@@ -268,19 +267,17 @@ class MvcPage extends AbstractPage
             $options['query'] = $query;
         }
 
-        $url = $router->assemble(\Jield\Stdlib\Value::routeParams($params), $options)->toString();
-
-        return $this->hrefCache = $url;
+        return $this->hrefCache = $router->assemble(RouteParameters::filter($params), $options)->toString();
     }
 
     /**
      * Sets action name to use when assembling URL
      *
-     * @see getHref()
-     *
-     * @param  mixed $action             action name
+     * @param mixed $action action name
      * @return MvcPage   fluent interface, returns self
      * @throws Exception\InvalidArgumentException  If invalid $action is given.
+     * @see getHref()
+     *
      */
     public function setAction($action)
     {
@@ -289,7 +286,7 @@ class MvcPage extends AbstractPage
             throw new Exception\InvalidArgumentException('Invalid argument: $action must be a string or null');
         }
 
-        $this->action = $action;
+        $this->action    = $action;
         $this->hrefCache = null;
         return $this;
     }
@@ -297,9 +294,9 @@ class MvcPage extends AbstractPage
     /**
      * Returns action name to use when assembling URL
      *
+     * @return string|null  action name
      * @see getHref()
      *
-     * @return string|null  action name
      */
     public function getAction()
     {
@@ -309,11 +306,11 @@ class MvcPage extends AbstractPage
     /**
      * Sets controller name to use when assembling URL
      *
-     * @see getHref()
-     *
-     * @param  mixed $controller    controller name
+     * @param mixed $controller controller name
      * @return $this   fluent interface, returns self
      * @throws Exception\InvalidArgumentException  If invalid controller name is given.
+     * @see getHref()
+     *
      */
     public function setController($controller)
     {
@@ -323,16 +320,16 @@ class MvcPage extends AbstractPage
         }
 
         $this->controller = $controller;
-        $this->hrefCache = null;
+        $this->hrefCache  = null;
         return $this;
     }
 
     /**
      * Returns controller name to use when assembling URL
      *
+     * @return string|null  controller name or null
      * @see getHref()
      *
-     * @return string|null  controller name or null
      */
     public function getController()
     {
@@ -342,14 +339,14 @@ class MvcPage extends AbstractPage
     /**
      * Sets URL query part to use when assembling URL
      *
+     * @param array<string, mixed>|string|null $query URL query part
+     * @return self   fluent interface, returns self
      * @see getHref()
      *
-     * @param  array<string, mixed>|string|null $query    URL query part
-     * @return self   fluent interface, returns self
      */
     public function setQuery($query)
     {
-        $this->query = $query;
+        $this->query     = $query;
         $this->hrefCache = null;
         return $this;
     }
@@ -357,9 +354,9 @@ class MvcPage extends AbstractPage
     /**
      * Returns URL query part to use when assembling URL
      *
+     * @return array|string|null  URL query part (as an array or string) or null
      * @see getHref()
      *
-     * @return array|string|null  URL query part (as an array or string) or null
      */
     public function getQuery()
     {
@@ -367,27 +364,27 @@ class MvcPage extends AbstractPage
     }
 
     /**
-     * Sets params to use when assembling URL
+     * Sets route parameters and application metadata for this page
      *
-     * @see getHref()
-     *
-     * @param  array<string, mixed>|null $params [optional] page params. Default is null
+     * @param array<string, mixed>|null $params [optional] page params. Default is null
      *                                          which sets no params.
      * @return MvcPage  fluent interface, returns self
+     * @see getHref()
+     *
      */
     public function setParams(?array $params = null)
     {
-        $this->params = $params ?? [];
+        $this->params    = $params ?? [];
         $this->hrefCache = null;
         return $this;
     }
 
     /**
-     * Returns params to use when assembling URL
-     *
-     * @see getHref()
+     * Returns route parameters and application metadata for this page
      *
      * @return array<string, mixed>  page params
+     * @see getHref()
+     *
      */
     public function getParams()
     {
@@ -397,12 +394,12 @@ class MvcPage extends AbstractPage
     /**
      * Sets route name to use when assembling URL
      *
+     * @param mixed $route Route name to use when assembling URL.
+     * @return $this Fluent interface, returns self.
+     * @throws Exception\InvalidArgumentException If invalid $route is given.
      * @see getHref()
      *
      * @psalm-suppress PossiblyUnusedMethod
-     * @param  mixed $route Route name to use when assembling URL.
-     * @return $this Fluent interface, returns self.
-     * @throws Exception\InvalidArgumentException If invalid $route is given.
      */
     public function setRoute($route)
     {
@@ -411,7 +408,7 @@ class MvcPage extends AbstractPage
             throw new Exception\InvalidArgumentException('Invalid argument: $route must be a non-empty string or null');
         }
 
-        $this->route = $route;
+        $this->route     = $route;
         $this->hrefCache = null;
         return $this;
     }
@@ -419,9 +416,9 @@ class MvcPage extends AbstractPage
     /**
      * Returns route name to use when assembling URL
      *
+     * @return string|null  route name
      * @see getHref()
      *
-     * @return string|null  route name
      */
     public function getRoute()
     {
@@ -441,7 +438,7 @@ class MvcPage extends AbstractPage
     /**
      * Set route match object from which parameters will be retrieved
      *
-     * @param  mixed $matches
+     * @param mixed $matches
      * @return $this fluent interface, returns self
      * @throws Exception\InvalidArgumentException If invalid route match is given.
      */
@@ -472,16 +469,16 @@ class MvcPage extends AbstractPage
     /**
      * Set whether the page should use route match params for assembling link uri
      *
-     * @see getHref()
-     *
      * @param bool $useRouteMatch [optional]
      * @return MvcPage
+     * @see getHref()
+     *
      */
     public function setUseRouteMatch($useRouteMatch = true)
     {
         /** @psalm-suppress RedundantCastGivenDocblockType */
         $this->useRouteMatch = $useRouteMatch;
-        $this->hrefCache = null;
+        $this->hrefCache     = null;
         return $this;
     }
 
@@ -498,11 +495,11 @@ class MvcPage extends AbstractPage
     /**
      * Sets router for assembling URLs
      *
-     * @see getHref()
-     *
-     * @param  mixed $router Router
+     * @param mixed $router Router
      * @return MvcPage Fluent interface, returns self
      * @throws Exception\InvalidArgumentException
+     * @see getHref()
+     *
      */
     public function setRouter($router)
     {
@@ -522,10 +519,10 @@ class MvcPage extends AbstractPage
     /**
      * Sets the default router for assembling URLs.
      *
+     * @param RouteStackInterface|null $router Router
+     * @return void
      * @see getHref()
      *
-     * @param  RouteStackInterface|null $router Router
-     * @return void
      */
     public static function setDefaultRouter($router)
     {
@@ -568,8 +565,6 @@ class MvcPage extends AbstractPage
     /**
      * Returns an array representation of the page
      *
-     * @see ResourceInterface
-     *
      * @return array
      * @psalm-return array{
      *     label: string|null,
@@ -596,15 +591,17 @@ class MvcPage extends AbstractPage
      *     route_match: RouteMatch|null,
      *     ...<string, mixed>
      * }
+     * @see ResourceInterface
+     *
      */
     public function toArray()
     {
         return array_merge(parent::toArray(), [
-            'action' => $this->getAction(),
-            'controller' => $this->getController(),
-            'params' => $this->getParams(),
-            'route' => $this->getRoute(),
-            'router' => $this->getRouter(),
+            'action'      => $this->getAction(),
+            'controller'  => $this->getController(),
+            'params'      => $this->getParams(),
+            'route'       => $this->getRoute(),
+            'router'      => $this->getRouter(),
             'route_match' => $this->getRouteMatch(),
         ]);
     }

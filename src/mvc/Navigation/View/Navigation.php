@@ -16,7 +16,7 @@ use Webmozart\Assert\Assert;
 use function assert;
 use function call_user_func_array;
 use function method_exists;
-use function spl_object_hash;
+use function spl_object_id;
 use function sprintf;
 
 /**
@@ -177,11 +177,11 @@ class Navigation extends AbstractNavigationHelper
         $helper = $plugins->get($proxy);
         assert($helper instanceof NavigationHelper, 'Expected $helper instanceof NavigationHelper.');
         $container = $this->getContainer();
-        $hash = spl_object_hash($container) . spl_object_hash($helper);
-        if (($this->injected[$hash] ?? null) === null) {
+        $injectionKey = spl_object_id($container) . ':' . spl_object_id($helper);
+        if (($this->injected[$injectionKey] ?? null) === null) {
             $helper->setContainer();
             $this->inject($helper);
-            $this->injected[$hash] = true;
+            $this->injected[$injectionKey] = true;
             return $helper;
         }
         if ($this->getInjectContainer()) {
