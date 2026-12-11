@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "19eea018885932f0555c76d94d4978ec",
+    "content-hash": "c523b1443b4d6b33fea34261f353f0fb",
     "packages": [
         {
             "name": "beberlei/doctrineextensions",
@@ -2959,16 +2959,16 @@
         },
         {
             "name": "laminas/laminas-filter",
-            "version": "3.5.0",
+            "version": "3.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-filter.git",
-                "reference": "ff520fb3a87611da8ddccec5c2fd9ba83e94fa02"
+                "reference": "f273a4106793a4ab6fd6a274fd5c960b013a5c6d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-filter/zipball/ff520fb3a87611da8ddccec5c2fd9ba83e94fa02",
-                "reference": "ff520fb3a87611da8ddccec5c2fd9ba83e94fa02",
+                "url": "https://api.github.com/repos/laminas/laminas-filter/zipball/f273a4106793a4ab6fd6a274fd5c960b013a5c6d",
+                "reference": "f273a4106793a4ab6fd6a274fd5c960b013a5c6d",
                 "shasum": ""
             },
             "require": {
@@ -3036,8 +3036,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-10T09:43:58+00:00",
-            "published-time": "2026-11-10T09:44:32+00:00"
+            "time": "2026-12-05T22:31:21+00:00",
+            "published-time": "2026-12-11T14:45:48+00:00"
         },
         {
             "name": "laminas/laminas-http",

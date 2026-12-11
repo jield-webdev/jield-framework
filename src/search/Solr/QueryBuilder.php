@@ -84,7 +84,7 @@ final class QueryBuilder
                 continue;
             }
 
-            if (!is_string($key) || (!is_int($value) && !is_float($value))) {
+            if (!is_string($key) || !is_int($value) && !is_float($value)) {
                 throw new InvalidArgumentException('Search fields must be field names or field => boost pairs.');
             }
 

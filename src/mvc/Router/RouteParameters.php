@@ -48,6 +48,6 @@ final class RouteParameters
 
     private static function isRouteValue(mixed $value): bool
     {
-        return $value === null || (is_scalar($value) && !is_bool($value));
+        return $value === null || is_scalar($value) && !is_bool($value);
     }
 }

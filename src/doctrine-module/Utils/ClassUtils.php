@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DoctrineModule\Utils;
 
 use Doctrine\Persistence\Proxy;
+
 use function strrpos;
 use function substr;
 

@@ -30,7 +30,7 @@ class AclListener
     public static function accept(Event $event): bool
     {
         $accepted = true;
-        $params   = Assert::isArrayAccessible($event->getParams());
+        $params = Assert::isArrayAccessible($event->getParams());
         /** @var \Laminas\Permissions\Acl\AclInterface|null $acl */
         $acl = $params['acl'];
         /** @mago-var mixed $page */
@@ -44,7 +44,7 @@ class AclListener
 
         Assert::isInstanceOf($page, AbstractPage::class);
 
-        $resource  = $page->getResource();
+        $resource = $page->getResource();
         $privilege = $page->getPrivilege();
 
         if ($resource || $privilege) {

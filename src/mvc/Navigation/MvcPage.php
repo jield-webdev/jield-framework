@@ -145,7 +145,7 @@ class MvcPage extends AbstractPage
     public function isActive($recursive = false)
     {
         if (!$this->active) {
-            $reqParams  = [];
+            $reqParams = [];
             $pageParams = RouteParameters::filter($this->params);
             $routeMatch = $this->routeMatch;
             if ($routeMatch instanceof RouteMatch) {
@@ -216,7 +216,7 @@ class MvcPage extends AbstractPage
 
         if (!$router instanceof RouteStackInterface) {
             throw new Exception\DomainException(__METHOD__
-                . ' cannot execute as no Laminas\Router\RouteStackInterface instance is composed');
+            . ' cannot execute as no Laminas\Router\RouteStackInterface instance is composed');
         }
 
         $routeMatch = $this->getRouteMatch();
@@ -250,9 +250,9 @@ class MvcPage extends AbstractPage
 
         $name = match (true) {
             $this->getRoute() !== null || static::getDefaultRoute() !== null
-                                 => $this->getRoute() ?? static::getDefaultRoute(),
+                => $this->getRoute() ?? static::getDefaultRoute(),
             $routeMatch !== null => $routeMatch->getMatchedRouteName(),
-            default              => throw new Exception\DomainException('No route name could be found'),
+            default => throw new Exception\DomainException('No route name could be found'),
         };
 
         $options = ['name' => $name];
@@ -286,7 +286,7 @@ class MvcPage extends AbstractPage
             throw new Exception\InvalidArgumentException('Invalid argument: $action must be a string or null');
         }
 
-        $this->action    = $action;
+        $this->action = $action;
         $this->hrefCache = null;
         return $this;
     }
@@ -320,7 +320,7 @@ class MvcPage extends AbstractPage
         }
 
         $this->controller = $controller;
-        $this->hrefCache  = null;
+        $this->hrefCache = null;
         return $this;
     }
 
@@ -346,7 +346,7 @@ class MvcPage extends AbstractPage
      */
     public function setQuery($query)
     {
-        $this->query     = $query;
+        $this->query = $query;
         $this->hrefCache = null;
         return $this;
     }
@@ -374,7 +374,7 @@ class MvcPage extends AbstractPage
      */
     public function setParams(?array $params = null)
     {
-        $this->params    = $params ?? [];
+        $this->params = $params ?? [];
         $this->hrefCache = null;
         return $this;
     }
@@ -408,7 +408,7 @@ class MvcPage extends AbstractPage
             throw new Exception\InvalidArgumentException('Invalid argument: $route must be a non-empty string or null');
         }
 
-        $this->route     = $route;
+        $this->route = $route;
         $this->hrefCache = null;
         return $this;
     }
@@ -478,7 +478,7 @@ class MvcPage extends AbstractPage
     {
         /** @psalm-suppress RedundantCastGivenDocblockType */
         $this->useRouteMatch = $useRouteMatch;
-        $this->hrefCache     = null;
+        $this->hrefCache = null;
         return $this;
     }
 
@@ -597,11 +597,11 @@ class MvcPage extends AbstractPage
     public function toArray()
     {
         return array_merge(parent::toArray(), [
-            'action'      => $this->getAction(),
-            'controller'  => $this->getController(),
-            'params'      => $this->getParams(),
-            'route'       => $this->getRoute(),
-            'router'      => $this->getRouter(),
+            'action' => $this->getAction(),
+            'controller' => $this->getController(),
+            'params' => $this->getParams(),
+            'route' => $this->getRoute(),
+            'router' => $this->getRouter(),
             'route_match' => $this->getRouteMatch(),
         ]);
     }

@@ -12,8 +12,8 @@ readonly class UserAsRole implements RoleInterface, Stringable
 {
     public function __construct(
         private mixed $userAsRole,
-    )
-    {}
+    ) {
+    }
 
     public function hasLoggedInUser(): bool
     {
