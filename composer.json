@@ -125,9 +125,7 @@
       "Jield\\Export\\": "src/export",
       "Jield\\Recaptcha\\": "src/recaptcha",
       "Jield\\GoogleAnalytics\\": "src/google-analytics",
-      "Jield\\ErrorHandler\\": "src/error-handler",
       "Jield\\Cors\\": "src/cors",
-      "Jield\\Test\\": "src/test",
       "Jield\\Stdlib\\": "src/stdlib",
       "Jield\\PHPStan\\": "src/phpstan"
     }
