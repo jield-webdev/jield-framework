@@ -4,98 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "927584728137c3d644c4e653847f7544",
+    "content-hash": "19eea018885932f0555c76d94d4978ec",
     "packages": [
-        {
-            "name": "assetic/framework",
-            "version": "v3.2.3",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/assetic-php/assetic.git",
-                "reference": "e6bd7f2d004414f670c9bf29d3aa3adcc59cdacc"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/assetic-php/assetic/zipball/e6bd7f2d004414f670c9bf29d3aa3adcc59cdacc",
-                "reference": "e6bd7f2d004414f670c9bf29d3aa3adcc59cdacc",
-                "shasum": ""
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-json": "*",
-                "ext-simplexml": "*",
-                "php": "^7.3 || ^8.0",
-                "symfony/deprecation-contracts": "^2.2.0 || ^3.0",
-                "symfony/process": "^3.4 || ^4.0 || ^5.0 || ^6.0 || ^7.0"
-            },
-            "replace": {
-                "kriswallsmith/assetic": "1.4.0"
-            },
-            "require-dev": {
-                "meenie/javascript-packer": "^1.1",
-                "phpspec/prophecy-phpunit": "^2.0",
-                "phpunit/phpunit": "^9.5.8",
-                "psr/log": "^1.0",
-                "ptachoire/cssembed": "^1.0",
-                "scssphp/scssphp": "^1.0",
-                "symfony/phpunit-bridge": "^3.4 || ^4.0 || ^5.0 || ^6.0 || ^7.0",
-                "twig/twig": "^2.11 || ^3.0",
-                "wikimedia/less.php": "^3.0 || ^5.0",
-                "wikimedia/minify": "^2.2"
-            },
-            "suggest": {
-                "meenie/javascript-packer": "The Assetic\\Filter\\PackerFilter requires meenie/javascript-packer",
-                "ptachoire/cssembed": "The Assetic\\Filter\\PhpCssEmbedFilter requires ptachoire/cssembed",
-                "scssphp/scssphp": "The Assetic\\Filter\\ScssphpFilter requires scssphp/scssphp",
-                "twig/twig": "Assetic provides an integration with the Twig templating engine",
-                "wikimedia/less.php": "The Assetic\\Filter\\LessphpFilter requires wikimedia/less.php",
-                "wikimedia/minify": "The Assetic\\Filter\\JavaScriptMinifierFilter && Assetic\\Filter\\CSSMinFilter requires wikimedia/minify"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "src/functions.php",
-                    "src/aliasing.php"
-                ],
-                "psr-0": {
-                    "Assetic": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Kris Wallsmith",
-                    "email": "kris.wallsmith@gmail.com",
-                    "homepage": "http://kriswallsmith.net/"
-                },
-                {
-                    "name": "Jack Wilkinson",
-                    "email": "me@jackwilky.com",
-                    "homepage": "https://jackwilky.com/"
-                },
-                {
-                    "name": "Luke Towers",
-                    "email": "octobercms@luketowers.ca",
-                    "homepage": "https://luketowers.ca"
-                }
-            ],
-            "description": "Asset Management for PHP",
-            "homepage": "https://github.com/assetic-php/assetic",
-            "keywords": [
-                "assets",
-                "compression",
-                "minification"
-            ],
-            "support": {
-                "issues": "https://github.com/assetic-php/assetic/issues",
-                "source": "https://github.com/assetic-php/assetic/tree/v3.2.3"
-            },
-            "time": "2026-09-15T06:13:12+00:00",
-            "published-time": "2026-09-15T06:13:37+00:00"
-        },
         {
             "name": "beberlei/doctrineextensions",
             "version": "v1.5.0",
@@ -462,6 +372,84 @@
             ],
             "time": "2026-06-07T11:47:49+00:00",
             "published-time": "2026-06-11T12:12:37+00:00"
+        },
+        {
+            "name": "composer/semver",
+            "version": "3.6.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/composer/semver.git",
+                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^5.3.2 || ^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.11",
+                "symfony/phpunit-bridge": "^3 || ^7"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Composer\\Semver\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nils Adermann",
+                    "email": "naderman@naderman.de",
+                    "homepage": "http://www.naderman.de"
+                },
+                {
+                    "name": "Jordi Boggiano",
+                    "email": "j.boggiano@seld.be",
+                    "homepage": "http://seld.be"
+                },
+                {
+                    "name": "Rob Bast",
+                    "email": "rob.bast@gmail.com",
+                    "homepage": "http://robbast.nl"
+                }
+            ],
+            "description": "Version comparison library that offers utilities, version constraint parsing and validation.",
+            "keywords": [
+                "semantic",
+                "semver",
+                "validation",
+                "versioning"
+            ],
+            "support": {
+                "irc": "ircs://irc.libera.chat:6697/composer",
+                "issues": "https://github.com/composer/semver/issues",
+                "source": "https://github.com/composer/semver/tree/3.6.0"
+            },
+            "funding": [
+                {
+                    "url": "https://packagist.com",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/composer",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-10-29T09:13:34+00:00",
+            "published-time": "2026-10-29T09:14:11+00:00"
         },
         {
             "name": "doctrine/collections",
@@ -1731,16 +1719,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.6.5",
+            "version": "8.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "b891893897e2b9cf6af2354c5055311dc60150d8"
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b891893897e2b9cf6af2354c5055311dc60150d8",
-                "reference": "b891893897e2b9cf6af2354c5055311dc60150d8",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/a3ffebc7223679af42c81b7047ae660e854540cc",
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc",
                 "shasum": ""
             },
             "require": {
@@ -1838,7 +1826,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.6.5"
+                "source": "https://github.com/guzzle/guzzle/tree/8.7.0"
             },
             "funding": [
                 {
@@ -1854,8 +1842,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T17:49:50+00:00",
-            "published-time": "2026-12-09T17:59:46+00:00"
+            "time": "2026-12-10T17:25:11+00:00",
+            "published-time": "2026-12-10T17:26:21+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -2300,16 +2288,16 @@
         },
         {
             "name": "laminas/laminas-cache",
-            "version": "4.4.0",
+            "version": "4.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-cache.git",
-                "reference": "188d6be97e815ea080b4f3734758daccf44e195c"
+                "reference": "4079a46c8bd1e3da4fab37731ddd51751e5a8785"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-cache/zipball/188d6be97e815ea080b4f3734758daccf44e195c",
-                "reference": "188d6be97e815ea080b4f3734758daccf44e195c",
+                "url": "https://api.github.com/repos/laminas/laminas-cache/zipball/4079a46c8bd1e3da4fab37731ddd51751e5a8785",
+                "reference": "4079a46c8bd1e3da4fab37731ddd51751e5a8785",
                 "shasum": ""
             },
             "require": {
@@ -2391,8 +2379,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-18T13:57:27+00:00",
-            "published-time": "2026-11-18T13:58:47+00:00"
+            "time": "2026-12-10T14:04:52+00:00",
+            "published-time": "2026-12-10T14:15:22+00:00"
         },
         {
             "name": "laminas/laminas-cache-storage-adapter-filesystem",
@@ -5906,16 +5894,16 @@
         },
         {
             "name": "radebatz/type-info-extras",
-            "version": "1.1.1",
+            "version": "1.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/DerManoMann/type-info-extras.git",
-                "reference": "b836c0d9100e3908982abbe53c0750a1066c71f0"
+                "reference": "3d7a13334c95fe743bc37ba36840274a1e2b698b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/DerManoMann/type-info-extras/zipball/b836c0d9100e3908982abbe53c0750a1066c71f0",
-                "reference": "b836c0d9100e3908982abbe53c0750a1066c71f0",
+                "url": "https://api.github.com/repos/DerManoMann/type-info-extras/zipball/3d7a13334c95fe743bc37ba36840274a1e2b698b",
+                "reference": "3d7a13334c95fe743bc37ba36840274a1e2b698b",
                 "shasum": ""
             },
             "require": {
@@ -5963,10 +5951,10 @@
             ],
             "support": {
                 "issues": "https://github.com/DerManoMann/type-info-extras/issues",
-                "source": "https://github.com/DerManoMann/type-info-extras/tree/1.1.1"
+                "source": "https://github.com/DerManoMann/type-info-extras/tree/1.1.2"
             },
-            "time": "2026-12-06T23:21:31+00:00",
-            "published-time": "2026-12-06T23:22:23+00:00"
+            "time": "2026-12-11T02:28:58+00:00",
+            "published-time": "2026-12-11T02:29:08+00:00"
         },
         {
             "name": "samsonasik/array-lookup",
@@ -6558,6 +6546,115 @@
             },
             "time": "2026-11-23T07:25:52+00:00",
             "published-time": "2026-11-23T07:26:49+00:00"
+        },
+        {
+            "name": "symfony/asset-mapper",
+            "version": "v8.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/asset-mapper.git",
+                "reference": "d424790dd0d8a8a7a4d1751e4dbb0629e67e0ab1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/asset-mapper/zipball/d424790dd0d8a8a7a4d1751e4dbb0629e67e0ab1",
+                "reference": "d424790dd0d8a8a7a4d1751e4dbb0629e67e0ab1",
+                "shasum": ""
+            },
+            "require": {
+                "composer/semver": "^3.0",
+                "php": ">=8.4.1",
+                "psr/log": "^1|^2|^3",
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/filesystem": "^7.4|^8.0",
+                "symfony/http-client": "^7.4|^8.0"
+            },
+            "conflict": {
+                "symfony/config": "<8.2",
+                "symfony/console": "<8.2",
+                "symfony/dependency-injection": "<8.2",
+                "symfony/event-dispatcher": "<8.2",
+                "symfony/stimulus-bundle": "<3.5",
+                "symfony/ux-autocomplete": "<3.5",
+                "symfony/ux-chartjs": "<3.5",
+                "symfony/ux-cropperjs": "<3.5",
+                "symfony/ux-dropzone": "<3.5",
+                "symfony/ux-lazy-image": "<3.5",
+                "symfony/ux-live-component": "<3.5",
+                "symfony/ux-notify": "<3.5",
+                "symfony/ux-react": "<3.5",
+                "symfony/ux-svelte": "<3.5",
+                "symfony/ux-swup": "<3.5",
+                "symfony/ux-toggle-password": "<3.5",
+                "symfony/ux-translator": "<3.5",
+                "symfony/ux-turbo": "<3.5",
+                "symfony/ux-typed": "<3.5",
+                "symfony/ux-vue": "<3.5"
+            },
+            "require-dev": {
+                "symfony/asset": "^7.4|^8.0",
+                "symfony/browser-kit": "^7.4|^8.0",
+                "symfony/cache": "^7.4|^8.0",
+                "symfony/config": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/event-dispatcher-contracts": "^3.0",
+                "symfony/finder": "^7.4|^8.0",
+                "symfony/framework-bundle": "^8.2",
+                "symfony/http-foundation": "^7.4|^8.0",
+                "symfony/http-kernel": "^7.4|^8.0",
+                "symfony/process": "^7.4|^8.0",
+                "symfony/runtime": "^7.4|^8.0",
+                "symfony/web-link": "^7.4|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\AssetMapper\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Maps directories of assets & makes them available in a public directory with versioned filenames.",
+            "homepage": "https://symfony.com",
+            "support": {
+                "source": "https://github.com/symfony/asset-mapper/tree/v8.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-23T09:50:06+00:00",
+            "published-time": "2026-11-28T12:12:33+00:00"
         },
         {
             "name": "symfony/cache",
@@ -8701,72 +8798,6 @@
             ],
             "time": "2026-12-05T12:28:43+00:00",
             "published-time": "2026-12-05T15:40:21+00:00"
-        },
-        {
-            "name": "symfony/process",
-            "version": "v7.4.26",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/process.git",
-                "reference": "1896d3ad5212d058d68fde0b9b135ada6d327d33"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/process/zipball/1896d3ad5212d058d68fde0b9b135ada6d327d33",
-                "reference": "1896d3ad5212d058d68fde0b9b135ada6d327d33",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.2"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Process\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Executes commands in sub-processes",
-            "homepage": "https://symfony.com",
-            "support": {
-                "source": "https://github.com/symfony/process/tree/v7.4.26"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-08T08:52:26+00:00",
-            "published-time": "2026-12-10T12:09:45+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -11677,12 +11708,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Roave/SecurityAdvisories.git",
-                "reference": "8b8be0af14acfb33fd07a9acd41cb52938264731"
+                "reference": "93d12ddd8749083853a05be41a32c39eb4aee4bc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/8b8be0af14acfb33fd07a9acd41cb52938264731",
-                "reference": "8b8be0af14acfb33fd07a9acd41cb52938264731",
+                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/93d12ddd8749083853a05be41a32c39eb4aee4bc",
+                "reference": "93d12ddd8749083853a05be41a32c39eb4aee4bc",
                 "shasum": ""
             },
             "conflict": {
@@ -12185,7 +12216,7 @@
                 "lara-zeus/artemis": ">=1,<=1.0.6",
                 "lara-zeus/dynamic-dashboard": ">=3,<=3.0.1",
                 "laravel/fortify": "<1.11.1",
-                "laravel/framework": "<12.74|>=13,<13.44.1",
+                "laravel/framework": "<12.76|>=13,<13.46",
                 "laravel/laravel": ">=5.4,<5.4.22",
                 "laravel/passport": ">=13,<13.7.1",
                 "laravel/pulse": "<1.3.1",
@@ -12477,6 +12508,7 @@
                 "reportico-web/reportico": "<=8.1",
                 "rhukster/dom-sanitizer": "<1.0.10",
                 "rhyru9/waffle": "<0.2.1",
+                "riari/laravel-forum": ">=7.0.3,<7.0.4|>=8,<8.0.2",
                 "rissc/module-printformer": "<101.7.8",
                 "rmccue/requests": ">=1.6,<1.8",
                 "roadiz/documents": "<2.3.42|>=2.4,<2.5.44|>=2.6,<2.6.28|>=2.7,<2.7.9",
@@ -12573,7 +12605,9 @@
                 "spatie/schema-org": ">=3.23.1,<3.23.2|>=4,<4.0.2",
                 "spencer14420/sp-php-email-handler": "<1",
                 "spipu/html2pdf": "<5.2.8",
+                "spiral/framework": "<3.13.1|>=3.14,<3.17.1",
                 "spiral/roadrunner": "<2025.1",
+                "spiral/session": "<3.13.1|>=3.14,<3.17.1",
                 "spomky-labs/cbor-php": "<3.3.5|>=3.4,<3.4.3",
                 "spomky-labs/otphp": "<11.4.5|>=11.5,<11.5.2",
                 "spomky-labs/pki-framework": "<1.6.4",
@@ -12915,8 +12949,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T00:36:37+00:00",
-            "published-time": "2026-12-10T00:36:42+00:00"
+            "time": "2026-12-11T07:56:35+00:00",
+            "published-time": "2026-12-11T07:56:40+00:00"
         },
         {
             "name": "sebastian/cli-parser",

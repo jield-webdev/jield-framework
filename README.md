@@ -159,6 +159,12 @@ migrating from `laminas/laminas-log`.
 Use the [Solr search guide](src/search/README.md) to build text searches and
 filters with Solarium or migrate an application from the legacy expression API.
 
+## Frontend assets
+
+Enable `Jield\AssetMapper` to compile and serve versioned assets in a Jield
+application. The [AssetMapper guide](src/asset-mapper/README.md) covers setup,
+deployments, and migration from Assetic.
+
 ## PHPStan extensions
 
 With PHPStan 2 installed as a development dependency, add the framework's

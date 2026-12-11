@@ -52,7 +52,9 @@ $prefixes = [
     'Laminas\\Form' => 'Jield\\Form',
     'Laminas\\Log' => 'Jield\\Log',
     'Laminas\\Test' => 'Jield\\Test',
+    // Keep retired asset module references visible in migration warnings.
     'AssetManager' => 'Jield\\AssetManager',
+    'Jield\\AssetManager' => 'Jield\\AssetManager',
     'BjyAuthorize' => 'Jield\\Authorize',
     'LaminasBootstrap5' => 'Jield\\Bootstrap5',
     'ZfcTwig' => 'Jield\\Twig',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jield\Bootstrap5;
 
+use Jield\AssetMapper\View\Helper\Asset;
 use Jield\Bootstrap5\Event\InjectJavascriptAndCss;
 use Jield\Bootstrap5\Form\View\Helper as FormHelper;
 use Jield\Bootstrap5\Navigation\View\NavigationHelperFactory;
@@ -28,7 +29,11 @@ final class ConfigProvider
             ConfigAbstractFactory::class => $this->getConfigAbstractFactory(),
             'service_manager' => $this->getServiceManagerConfig(),
             'dependencies' => $this->getServiceManagerConfig(),
-            'asset_manager' => $this->getAssetManagerConfig(),
+            'asset_mapper' => [
+                'paths' => [
+                    dirname(__DIR__, 2) . '/resources/bootstrap5/public' => 'jield-bootstrap5',
+                ],
+            ],
         ];
     }
 
@@ -101,10 +106,12 @@ final class ConfigProvider
                 HeadScript::class,
                 HeadLink::class,
                 InlineScript::class,
+                Asset::class,
             ],
             InjectJavascriptAndCss::class => [
                 'Config',
                 PhpRenderer::class,
+                Asset::class,
             ],
         ];
     }
@@ -114,157 +121,6 @@ final class ConfigProvider
         return [
             'factories' => [
                 InjectJavascriptAndCss::class => ConfigAbstractFactory::class,
-            ],
-        ];
-    }
-
-    public function getAssetManagerConfig(): array
-    {
-        $publicPath = dirname(__DIR__, 2) . '/resources/bootstrap5/public';
-        $cachePath = 'public';
-
-        return [
-            'resolver_configs' => [
-                'collections' => [
-                    'assets/js/jield-bootstrap5/main.js' => [
-                        'main/form-submit.js',
-                        'simple-load-more/jquery.simpleLoadMore.min.js',
-                        'bootstrap-slider/bootstrap-slider.min.js',
-                    ],
-                    'assets/css/jield-bootstrap5/main.css' => [
-                        'bootstrap-slider/css/bootstrap-slider.min.css',
-                    ],
-                    'assets/js/jield-bootstrap5/filter-column.js' => [
-                        'filter-column/filter-column.js',
-                    ],
-                    'assets/css/jield-bootstrap5/filter-column.css' => [
-                        'filter-column/filter-column.css',
-                    ],
-                    'assets/js/jield-bootstrap5/daterangepicker.js' => [
-                        'date-range-picker/moment.min.js',
-                        'date-range-picker/daterangepicker.js',
-                        'main/form-datepicker.js',
-                    ],
-                    'assets/css/jield-bootstrap5/daterangepicker.css' => [
-                        'date-range-picker/daterangepicker.css',
-                    ],
-                    'assets/js/jield-bootstrap5/codemirror.js' => [
-                        'codemirror/codemirror.js',
-                        'main/form-codemirror.js',
-                        'codemirror/mode/xml/xml.js',
-                        'codemirror/mode/htmlmixed/htmlmixed.js',
-                        'codemirror/mode/css/css.js',
-                        'codemirror/mode/javascript/javascript.js',
-                        'codemirror/mode/sql/sql.js',
-                        'codemirror/mode/markdown/markdown.js',
-                        'codemirror/mode/twig/twig.js',
-                    ],
-                    'assets/css/jield-bootstrap5/codemirror.css' => [
-                        'codemirror/codemirror.css',
-                    ],
-                    'assets/js/jield-bootstrap5/bootstrap-select.js' => [
-                        'bootstrap-select-1.14-dev/dist/js/bootstrap-select.min.js',
-                        'main/form-bootstrap-select.js',
-                        'ajax-bootstrap-select/dist/js/ajax-bootstrap-select.min.js',
-                    ],
-                    'assets/css/jield-bootstrap5/bootstrap-select.css' => [
-                        'bootstrap-select-1.14-dev/dist/css/bootstrap-select.min.css',
-                        'ajax-bootstrap-select/dist/css/ajax-bootstrap-select.css',
-                    ],
-                    'assets/js/jield-bootstrap5/highlight.js' => [
-                        'highlight.js/highlight.min.js',
-                    ],
-                    'assets/css/jield-bootstrap5/highlight.css' => [
-                        'highlight.js/default.min.css',
-                        'highlight.js/github.css',
-                    ],
-                    'assets/js/jield-bootstrap5/sortable.js' => [
-                        'sortable-js/Sortable.min.js',
-                    ],
-                ],
-                'paths' => [
-                    $publicPath,
-                ],
-            ],
-            'caching' => [
-                'assets/js/jield-bootstrap5/main.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/css/jield-bootstrap5/main.css' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/js/jield-bootstrap5/filter-column.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/css/jield-bootstrap5/filter-column.css' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/js/jield-bootstrap5/daterangepicker.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/css/jield-bootstrap5/daterangepicker.css' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/js/jield-bootstrap5/codemirror.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/css/jield-bootstrap5/codemirror.css' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/js/jield-bootstrap5/bootstrap-select.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/css/jield-bootstrap5/bootstrap-select.css' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/js/jield-bootstrap5/highlight.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/css/jield-bootstrap5/highlight.css' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
-                'assets/js/jield-bootstrap5/sortable.js' => [
-                    'cache' => 'FilePath',
-                    'options' => [
-                        'dir' => $cachePath,
-                    ],
-                ],
             ],
         ];
     }

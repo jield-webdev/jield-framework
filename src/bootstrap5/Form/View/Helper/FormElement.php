@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jield\Bootstrap5\Form\View\Helper;
 
+use Jield\AssetMapper\View\Helper\Asset;
 use Jield\Form\ElementInterface;
 use Jield\Form\LabelAwareInterface;
 use Jield\Form\View\Helper;
@@ -137,13 +138,14 @@ class FormElement extends Helper\FormElement
             }
 
             if ($this->isSelectPicker && !$this->isRendered) {
-                $this->getView()->headLink()->appendStylesheet('assets/css/jield-bootstrap5/bootstrap-select.css');
-                $this
-                    ->getView()
-                    ->headScript()
-                    ->appendFile('assets/js/jield-bootstrap5/bootstrap-select.js', [
-                        'type' => 'text/javascript',
-                    ] + []);
+                $this->appendAssets([
+                    'bootstrap-select-1.14-dev/dist/js/bootstrap-select.min.js',
+                    'main/form-bootstrap-select.js',
+                    'ajax-bootstrap-select/dist/js/ajax-bootstrap-select.min.js',
+                ], [
+                    'bootstrap-select-1.14-dev/dist/css/bootstrap-select.min.css',
+                    'ajax-bootstrap-select/dist/css/ajax-bootstrap-select.css',
+                ]);
 
                 $this->isRendered = true;
             }
@@ -155,26 +157,28 @@ class FormElement extends Helper\FormElement
         }
 
         if ($element->getOption(option: 'is-date-range')) {
-            $this->getView()->headLink()->appendStylesheet('assets/css/jield-bootstrap5/daterangepicker.css');
-            $this
-                ->getView()
-                ->headScript()
-                ->appendFile('assets/js/jield-bootstrap5/daterangepicker.js', [
-                    'type' => 'text/javascript',
-                ] + []);
+            $this->appendAssets([
+                'date-range-picker/moment.min.js',
+                'date-range-picker/daterangepicker.js',
+                'main/form-datepicker.js',
+            ], ['date-range-picker/daterangepicker.css']);
 
             $element->setAttribute(key: 'class', value: 'daterangepicker-element form-control');
             $element->setAttribute(key: 'placeholder', value: 'Click to set a date interval');
         }
 
         if ($element->getOption(option: 'has-codemirror')) {
-            $this
-                ->getView()
-                ->headScript()
-                ->appendFile('assets/js/jield-bootstrap5/codemirror.js', [
-                    'type' => 'text/javascript',
-                ] + []);
-            $this->getView()->headLink()->appendStylesheet('assets/css/jield-bootstrap5/codemirror.css');
+            $this->appendAssets([
+                'codemirror/codemirror.js',
+                'main/form-codemirror.js',
+                'codemirror/mode/xml/xml.js',
+                'codemirror/mode/htmlmixed/htmlmixed.js',
+                'codemirror/mode/css/css.js',
+                'codemirror/mode/javascript/javascript.js',
+                'codemirror/mode/sql/sql.js',
+                'codemirror/mode/markdown/markdown.js',
+                'codemirror/mode/twig/twig.js',
+            ], ['codemirror/codemirror.css']);
 
             $element->setAttribute(key: 'class', value: 'codemirror-element form-control');
             $element->setAttribute(key: 'data-mode', value: Assert::nullOrScalar($element->getOption(option: 'mode')));
@@ -206,6 +210,24 @@ class FormElement extends Helper\FormElement
         }
 
         return parent::render(element: $element);
+    }
+
+    /**
+     * @param list<string> $scripts
+     * @param list<string> $stylesheets
+     */
+    protected function appendAssets(array $scripts, array $stylesheets): void
+    {
+        $view = $this->getView();
+        $asset = Service::get($view->getHelperPluginManager(), Asset::class);
+
+        foreach ($scripts as $script) {
+            $view->headScript()->appendFile($asset('jield-bootstrap5/' . $script), ['type' => 'text/javascript']);
+        }
+
+        foreach ($stylesheets as $stylesheet) {
+            $view->headLink()->appendStylesheet($asset('jield-bootstrap5/' . $stylesheet));
+        }
     }
 
     /**

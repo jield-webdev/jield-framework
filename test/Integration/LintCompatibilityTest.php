@@ -9,8 +9,6 @@ use Doctrine\Persistence\ObjectRepository;
 use DoctrineModule\Form\Element\Proxy;
 use Jield\ApiTools\Enum\RouteMethodEnum;
 use Jield\ApiTools\ValueObject\ListenerValueObject;
-use Jield\AssetManager\Cache\FilePathCache;
-use Jield\AssetManager\Exception\RuntimeException;
 use Jield\Mvc\Navigation\View\Navigation\Menu;
 use Laminas\Permissions\Acl\Role\GenericRole;
 use Laminas\View\Exception\InvalidArgumentException;
@@ -68,32 +66,5 @@ final class LintCompatibilityTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         new Menu()->setRole(new stdClass());
-    }
-
-    public function testCacheWriteFailuresRestoreThePreviousErrorHandler(): void
-    {
-        $directory = sys_get_temp_dir() . '/jield-cache-' . bin2hex(random_bytes(8));
-        $temporaryPath = $directory . '/AssetManagerFilePathCache_asset.txt';
-        mkdir($temporaryPath, 0700, true);
-        $handler = static fn(): bool => true;
-        set_error_handler($handler);
-
-        try {
-            $cache = new FilePathCache($directory, 'asset.txt');
-            try {
-                $cache->set('asset', 'contents');
-                self::fail('Writing a file over a directory must fail.');
-            } catch (RuntimeException $exception) {
-                self::assertStringContainsString('Unable to write file', $exception->getMessage());
-            }
-
-            $previous = set_error_handler(static fn(): bool => false);
-            restore_error_handler();
-            self::assertSame($handler, $previous);
-        } finally {
-            restore_error_handler();
-            rmdir($temporaryPath);
-            rmdir($directory);
-        }
     }
 }

@@ -39,6 +39,6 @@ final class Module implements ConfigProviderInterface, BootstrapListenerInterfac
 
     public function getModuleDependencies(): array
     {
-        return ['Jield\\Authorize'];
+        return ['Jield\\Authorize', 'Jield\\AssetMapper'];
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jield\Bootstrap5\Event;
 
+use Jield\AssetMapper\View\Helper\Asset;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\View\Renderer\PhpRenderer;
 use Laminas\EventManager\AbstractListenerAggregate;
@@ -14,6 +15,7 @@ class InjectJavascriptAndCss extends AbstractListenerAggregate
     public function __construct(
         private readonly array $config,
         private readonly PhpRenderer $renderer,
+        private readonly Asset $asset,
     ) {
     }
 
@@ -68,10 +70,20 @@ class InjectJavascriptAndCss extends AbstractListenerAggregate
             ]);
         }
 
-        $this->renderer->headScript()->appendFile('/assets/js/jield-bootstrap5/main.js', ['type' => 'text/javascript']
-        + [
-            'crossorigin' => 'anonymous',
-        ]);
-        $this->renderer->headLink()->appendStylesheet('/assets/css/jield-bootstrap5/main.css');
+        $scripts = [
+            'main/form-submit.js',
+            'simple-load-more/jquery.simpleLoadMore.min.js',
+            'bootstrap-slider/bootstrap-slider.min.js',
+        ];
+        foreach ($scripts as $script) {
+            $this->renderer->headScript()->appendFile(($this->asset)('jield-bootstrap5/' . $script), [
+                'type' => 'text/javascript',
+                'crossorigin' => 'anonymous',
+            ]);
+        }
+
+        $this->renderer
+            ->headLink()
+            ->appendStylesheet(($this->asset)('jield-bootstrap5/bootstrap-slider/css/bootstrap-slider.min.css'));
     }
 }

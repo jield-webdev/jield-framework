@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Jield\Bootstrap5\Form\View\Helper;
 
+use Jield\AssetMapper\View\Helper\Asset;
 use Jield\Form\Element\MultiCheckbox;
 use Jield\Form\ElementInterface;
 use Jield\Form\Fieldset;
 use Jield\Form\FieldsetInterface;
 use Jield\Form\Form;
 use Jield\Search\ValueObject\FacetField;
+use Jield\Stdlib\Service;
 use Webmozart\Assert\Assert;
 
 use function implode;
@@ -53,18 +55,17 @@ class FilterColumnElement extends FormElement
         return $this->getView()->plugin($containerName);
     }
 
-    /**
-     * @throws \ReflectionException
-     * @throws \Psr\Container\ContainerExceptionInterface
-     */
     private function appendScript(): void
     {
+        $asset = Service::get($this->getView()->getHelperPluginManager(), Asset::class);
         /** @var \Laminas\View\Helper\HeadScript $headScript */
         $headScript = $this->getContainer(self::HEADSCRIPT);
-        $headScript->appendFile('assets/js/jield-bootstrap5/filter-column.js', ['type' => 'text/javascript']);
+        $headScript->appendFile($asset('jield-bootstrap5/filter-column/filter-column.js'), [
+            'type' => 'text/javascript',
+        ]);
         /** @var \Laminas\View\Helper\HeadLink $headLink */
         $headLink = $this->getContainer(self::HEADLINK);
-        $headLink->appendStylesheet('assets/css/jield-bootstrap5/filter-column.css');
+        $headLink->appendStylesheet($asset('jield-bootstrap5/filter-column/filter-column.css'));
     }
 
     /**
