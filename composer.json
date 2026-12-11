@@ -1,6 +1,5 @@
 {
   "name": "jield/framework",
-  "version": "0.1.0-alpha.4",
   "description": "A modular PHP framework built on top of Laminas, Doctrine, and other powerful libraries, designed to provide a flexible and scalable foundation for web applications.",
   "type": "library",
   "keywords": [

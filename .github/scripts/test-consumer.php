@@ -24,8 +24,8 @@ try {
     $runtimeFiles = [
         'composer.json',
         'autoload.php',
-        'src/test/Util/ModuleLoader.php',
-        'config/asset-manager/module.config.php',
+        'src/asset-mapper/Module.php',
+        'src/asset-mapper/ConfigProvider.php',
         'resources/pdf/LICENSE.TXT',
         'bin/build-pdf-fonts.php',
         'bin/doctrine-module',

@@ -27,10 +27,10 @@ class AclListener
      * @return bool
      * @throws \ReflectionException
      */
-    public static function accept(Event $event)
+    public static function accept(Event $event): bool
     {
         $accepted = true;
-        $params = Assert::isArrayAccessible($event->getParams());
+        $params   = Assert::isArrayAccessible($event->getParams());
         /** @var \Laminas\Permissions\Acl\AclInterface|null $acl */
         $acl = $params['acl'];
         /** @mago-var mixed $page */
@@ -39,16 +39,18 @@ class AclListener
         $role = $params['role'];
 
         if (!$acl) {
-            return $accepted;
+            return true;
         }
 
-        $resource = Assert::isInstanceOf($page, AbstractPage::class)->getResource();
-        $privilege = Assert::isInstanceOf($page, AbstractPage::class)->getPrivilege();
+        Assert::isInstanceOf($page, AbstractPage::class);
+
+        $resource  = $page->getResource();
+        $privilege = $page->getPrivilege();
 
         if ($resource || $privilege) {
             // ACL implementations can handle pages that only define a privilege.
             // @mago-expect analysis:possibly-null-argument
-            $accepted = (bool) $acl->hasResource($resource) && (bool) $acl->isAllowed($role, $resource, $privilege);
+            $accepted = $acl->hasResource($resource) && $acl->isAllowed($role, $resource, $privilege);
         }
 
         return $accepted;

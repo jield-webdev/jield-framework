@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DoctrineModule\Utils;
 
 use Doctrine\Persistence\Proxy;
@@ -16,19 +18,13 @@ final readonly class ClassUtils
      * Gets the real class name of a class name that could be a proxy.
      *
      * @param string $className
-     * @psalm-param class-string<Proxy<T>>|class-string<T> $className
-     *
      * @return string
-     * @psalm-return class-string<T>
-     *
-     * @template T of object
      */
     public static function getRealClass(string $className): string
     {
         $pos = strrpos($className, '\\' . Proxy::MARKER . '\\');
 
         if ($pos === false) {
-            /** @psalm-var class-string<T> */
             return $className;
         }
 
