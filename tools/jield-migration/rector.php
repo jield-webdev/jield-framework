@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Jield\Migration\Rector\InjectInputFilterFactoryRector;
 use Jield\Migration\Rector\MigrateInputFilterFactoryConfigRector;
+use Jield\Migration\Rector\MigrateViewAssetHelpersRector;
 use Jield\Migration\Rector\NarrowInputBeforeSetRequiredRector;
 use Jield\Migration\Rector\RemoveFlushArgumentsRector;
 use Jield\Migration\Rector\RemoveQueryBuilderDistinctStringArgumentRector;
@@ -24,6 +25,7 @@ return static function (RectorConfig $config): void {
     require_once __DIR__ . '/rector/ReplaceEntityManagerPropertyFetchRector.php';
     require_once __DIR__ . '/rector/InjectInputFilterFactoryRector.php';
     require_once __DIR__ . '/rector/MigrateInputFilterFactoryConfigRector.php';
+    require_once __DIR__ . '/rector/MigrateViewAssetHelpersRector.php';
     require_once __DIR__ . '/rector/NarrowInputBeforeSetRequiredRector.php';
     require_once __DIR__ . '/rector/RemoveFlushArgumentsRector.php';
     require_once __DIR__ . '/rector/RemoveQueryBuilderDistinctStringArgumentRector.php';
@@ -39,6 +41,7 @@ return static function (RectorConfig $config): void {
     $config->rule(ReplaceEntityManagerPropertyFetchRector::class);
     $config->rule(InjectInputFilterFactoryRector::class);
     $config->rule(MigrateInputFilterFactoryConfigRector::class);
+    $config->rule(MigrateViewAssetHelpersRector::class);
     $config->rule(NarrowInputBeforeSetRequiredRector::class);
     $config->rule(RemoveFlushArgumentsRector::class);
     $config->rule(RemoveQueryBuilderDistinctStringArgumentRector::class);

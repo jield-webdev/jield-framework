@@ -162,6 +162,45 @@ return RectorConfig::configure()
 For changes to the structure of a call, add a Rector rule and register it in
 the set, following [`UpgradePaginatorRector`](rector/UpgradePaginatorRector.php).
 
+## Migrate Laminas View asset helpers
+
+The main Rector set includes the PHP rule for `HeadLink`, `HeadScript` and
+`InlineScript`. To run only this rule, use the separate set from the framework
+checkout or its installed copy. This set scans `.php` and `.phtml`.
+
+~~~sh
+jield_migration=vendor/jield/framework/tools/jield-migration
+vendor/bin/rector process module --config "$jield_migration/view-helpers-rector.php" --dry-run
+php "$jield_migration/migrate-view-helpers-twig.php" --dry-run module
+~~~
+
+Apply the PHP changes by rerunning Rector without `--dry-run`. Apply the Twig
+changes by replacing `--dry-run` with `--apply`. The Twig pass accepts files or
+directories and prints the locations of calls that need manual review.
+
+- Stylesheet media and link attributes move into an attribute array in PHP or
+  a map in Twig. Legacy alternate, previous and next links use the corresponding
+  `append()`, `prepend()` or `set()` method. For example,
+  `headLink().appendStylesheet('/print.css', 'print')` becomes
+  `headLink().appendStylesheet('/print.css', {'media': 'print'})`.
+- Script MIME types move into the attribute array or map alongside attributes
+  such as `integrity`, `crossorigin`, and `nonce`. PHP script capture placement
+  uses the Laminas `Position` enum. Direct helper calls with an explicit
+  placement become calls to the matching append, prepend or set method.
+- One-argument stylesheet and script calls already work with v3 and stay as
+  written. For a stylesheet that relied on v2's default `screen` media value,
+  specify `media: 'screen'` in the attributes explicitly.
+- Review IE conditional comments and indexed operations by hand. Laminas View
+  v3 removed these features. The PHP rule relies on known renderer/helper types
+  or `$this` in a `.phtml` template. Rector may skip a file that starts with
+  `<?=`; use a long PHP opening tag at the start of those files. In Twig,
+  review dynamic placement, ambiguous second arguments, and custom attribute
+  expressions flagged by the command. For script capture in Twig, use a
+  `{% set %}` capture block and pass the result to `appendScript()` or the
+  corresponding prepend or set method.
+
+See the [Laminas View v3 migration guide](https://docs.laminas.dev/laminas-view/v3/migration/v2-to-v3/).
+
 ## Migrate Solr searches
 
 Use the separate search set to preview conversions on one service at a time.
