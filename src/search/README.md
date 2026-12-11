@@ -99,6 +99,14 @@ options. For example, after adding a filter named `status`, call
 exclusion on the facet. Keep parser-specific raw filters with local parameters
 as their own named filters. [Apache Solr filter query reference](https://solr.apache.org/guide/solr/latest/query-guide/common-query-parameters.html#fq-filter-query-parameter)
 
+## Legacy API compatibility
+
+Existing applications can continue using the deprecated
+`Jield\Search\Solr\Expression\*` classes, `ExpressionInterface`,
+`Query\QueryString`, and `Util` under their original namespaces. They keep
+the legacy query rendering. Use `QueryBuilder` for new searches and migrate
+existing services as you verify their results against your Solr schema.
+
 ## Migration instructions for coding agents
 
 Use this section when migrating a consuming application from

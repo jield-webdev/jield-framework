@@ -10,9 +10,9 @@ use DateTimeZone;
 use InvalidArgumentException;
 use Solarium\Core\Query\Helper;
 
-final class FilterExpressionBuilder
+final readonly class FilterExpressionBuilder
 {
-    private readonly Helper $helper;
+    private Helper $helper;
 
     public function __construct()
     {
