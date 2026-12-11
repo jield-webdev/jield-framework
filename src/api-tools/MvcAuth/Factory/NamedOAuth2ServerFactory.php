@@ -37,13 +37,11 @@ class NamedOAuth2ServerFactory
             /** @var array<array-key, Server> */
             public array $api = [];
         };
-        return /** @throws \Jield\ApiTools\OAuth2\Controller\Exception\RuntimeException|\Psr\Container\ContainerExceptionInterface */ static function (
-            $type = null,
-        ) use (
+        return /** @throws \Jield\ApiTools\OAuth2\Controller\Exception\RuntimeException|\Psr\Container\ContainerExceptionInterface */ static function ($type = null) use (
             $oauth2Config,
             $mvcAuthConfig,
             $container,
-            $servers
+            $servers,
         ) {
             // Empty type == legacy configuration.
             if (!($type ?? null)) {

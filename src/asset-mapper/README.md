@@ -89,6 +89,67 @@ Use the web server or your existing URL helper for files already in `public/`.
 Recompile after changing a mapped file. A missing manifest or an unknown
 logical path raises an error. Use `debug:asset-map` to find the logical name.
 
+## Build Bootstrap SCSS and bundles
+
+Define your builds in `config/autoload/asset-mapper.global.php`. Each key is
+the generated asset's logical path under `assets/`. The source paths and
+optional Sass `import_paths` are relative to the application root or absolute.
+
+```php
+<?php
+
+return [
+    'asset_mapper' => [
+        'build' => [
+            'styles/app.css' => [
+                'sources' => ['resources/styles/app.scss'],
+                'minify' => true,
+            ],
+            'styles/components.css' => [
+                'sources' => ['resources/styles/forms.css', 'resources/styles/tables.css'],
+                'minify' => true,
+            ],
+            'scripts/site.js' => [
+                'sources' => ['resources/scripts/setup.js', 'resources/scripts/forms.js'],
+                'minify' => true,
+            ],
+        ],
+    ],
+];
+```
+
+Jield supplies the Composer-installed Bootstrap 5 SCSS directory as an import
+path. Set your Bootstrap variables before the import in `resources/styles/app.scss`.
+
+```scss
+$primary: #654321;
+@import "bootstrap";
+```
+
+A CSS output with a single `.scss` source uses `scssphp/scssphp`. Add any
+extra Sass load directories with `import_paths`. Keep relative URLs in Sass
+relative to the generated CSS file and put the referenced files in a mapped
+directory. Use the Sass compiler's compressed output with `'minify' => true`.
+
+CSS bundles and JavaScript minification use esbuild. Install Node.js on the
+build machine and run `npm install --save-dev esbuild` in the application.
+CSS bundles include the listed stylesheets and their local imports in one
+file. AssetMapper can version their relative image and font URLs when
+those files are in mapped directories. Classic JavaScript files are joined
+in the listed order. Set `minify` to `true` to minify a JS or CSS bundle, or
+give it a single source to minify one file. The default is `false`.
+
+Run `vendor/bin/laminas asset-map:compile` to build and publish the outputs.
+Keep the original build sources outside mapped directories if you only want
+to publish the bundles. Ignore the generated files under `assets/` in Git
+and delete a generated file when you remove its build entry.
+
+```twig
+<link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+<link rel="stylesheet" href="{{ asset('styles/components.css') }}">
+<script defer src="{{ asset('scripts/site.js') }}"></script>
+```
+
 ## Optional JavaScript import maps
 
 For an ES module entry point, create `importmap.php` in the application root
@@ -106,8 +167,17 @@ return [
 ```
 
 Render the generated tags once in the layout using `{{ importmap('app') }}`
-in Twig or `<?= $this->importmap('app') ?>` in a PHP view. Use explicit
-extensions in relative JavaScript imports, such as `./feature.js`.
+in Twig or `<?= $this->importmap('app') ?>` in a PHP view. The entry point can
+import multiple modules, which the browser fetches as separate files. Use
+explicit extensions in relative imports, such as `./feature.js`. With esbuild
+installed in the app, use the command below to produce one physical file
+from ES modules before running AssetMapper.
+
+```sh
+npm exec -- esbuild resources/scripts/app.js --bundle --format=esm --minify --outfile=assets/scripts/app.js
+```
+
+Include that output with `<script type="module" src="{{ asset('scripts/app.js') }}"></script>`.
 
 To add a third-party JavaScript dependency, run
 `vendor/bin/laminas importmap:require package-name` and commit the updated
@@ -163,10 +233,10 @@ the same prefix in the web server.
    `asset()` calls and hardcoded paths with the logical names from
    `debug:asset-map`. Review direct uses of Assetic classes before removing a
    direct `assetic/framework` dependency from the application.
-3. Replace legacy collections with individual tags in dependency order or an
-   ES module entry point. Run Sass, minification, or other former Assetic
-   filters before compilation and map their output. Put external URLs directly
-   in the template or fetch their files as part of the build.
+3. Move Sass filters, CSS collections and classic JavaScript collections to
+   [asset builds](#build-bootstrap-scss-and-bundles). For ES modules, use an
+   import map entry point or bundle the modules before compilation. Put external
+   URLs directly in the template or fetch their files as part of the build.
 4. Bootstrap form and layout helpers now emit the individual files they need.
    For custom templates that loaded Bootstrap 5 files by their old bundle
    paths, look up the new logical paths under `jield-bootstrap5/`. For example,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jield\AssetMapper;
 
+use Jield\AssetMapper\Command\CompileAssetsCommand;
 use Jield\AssetMapper\View\Helper\Asset;
 use Jield\AssetMapper\View\Helper\ImportMap;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
@@ -24,7 +25,7 @@ final class ConfigProvider
     public function __invoke(): array
     {
         $commands = [
-            'asset-map:compile' => AssetMapperCompileCommand::class,
+            'asset-map:compile' => CompileAssetsCommand::class,
             'debug:asset-map' => DebugAssetMapperCommand::class,
             'importmap:install' => ImportMapInstallCommand::class,
             'importmap:require' => ImportMapRequireCommand::class,
@@ -32,6 +33,7 @@ final class ConfigProvider
         $services = [
             'factories' => array_fill_keys([
                 Asset::class,
+                AssetMapperCompileCommand::class,
                 AssetMapperInterface::class,
                 AssetMapperRepository::class,
                 CompiledAssetMapperConfigReader::class,

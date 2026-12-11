@@ -5,6 +5,8 @@
 - Replaced the Assetic asset manager with Symfony AssetMapper and moved
   Bootstrap 5 to versioned asset URLs. See the [migration and deployment
   guide](src/asset-mapper/README.md).
+- AssetMapper builds Bootstrap SCSS and ordered CSS and JavaScript bundles
+  with optional minification during `asset-map:compile`.
 - Jield Log uses `var/log/dev.log` with `APP_ENV=dev` and stderr with
   `APP_ENV=prod`. See the [logging guide](docs/logging.md).
 - Replaced the legacy Solr expression API with an eDisMax query builder that

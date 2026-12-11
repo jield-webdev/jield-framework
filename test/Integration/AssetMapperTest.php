@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JieldTest\Integration;
 
+use Jield\AssetMapper\ConfigProvider;
+use Jield\AssetMapper\View\Helper\Asset;
 use Jield\Bootstrap5\Event\InjectJavascriptAndCss;
 use Jield\Mvc\Application;
 use Jield\Mvc\View\Renderer\PhpRenderer;
@@ -11,6 +13,7 @@ use Laminas\Authentication\AuthenticationService;
 use Laminas\Cli\ApplicationProvisioner;
 use Laminas\Permissions\Acl\Role\GenericRole;
 use Laminas\ServiceManager\Factory\InvokableFactory;
+use Laminas\ServiceManager\ServiceManager;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application as Console;
 use Symfony\Component\Console\Tester\ApplicationTester;
@@ -19,6 +22,47 @@ use Twig\Environment;
 
 final class AssetMapperTest extends TestCase
 {
+    public function testCompileBuildsBootstrapScssAndAnOrderedScriptBundle(): void
+    {
+        $root = sys_get_temp_dir() . '/jield-assets-' . bin2hex(random_bytes(8));
+        $files = new Filesystem();
+        $files->dumpFile($root . '/resources/app.scss', '@import "colors"; @import "bootstrap";');
+        $files->dumpFile($root . '/resources/theme/_colors.scss', '$primary: #654321;');
+        $files->dumpFile($root . '/resources/first.js', 'window.jield = {} // First script');
+        $files->dumpFile($root . '/resources/second.js', 'window.jield.ready = true');
+        $config = new ConfigProvider()();
+        $config['asset_mapper'] = [
+            'project_dir' => $root,
+            'build' => [
+                'styles/theme.css' => [
+                    'sources' => ['resources/app.scss'],
+                    'import_paths' => ['resources/theme'],
+                    'minify' => true,
+                ],
+                'scripts/site.js' => ['sources' => ['resources/first.js', 'resources/second.js']],
+            ],
+        ];
+
+        try {
+            $services = new ServiceManager($config['service_manager']);
+            $services->setService('config', $config);
+            $cli = new ApplicationProvisioner()(new Console(), $services);
+            $cli->setAutoExit(false);
+            $cli->setCatchExceptions(false);
+            self::assertSame(0, new ApplicationTester($cli)->run(['command' => 'asset-map:compile']));
+
+            $asset = $services->get(Asset::class);
+            self::assertInstanceOf(Asset::class, $asset);
+            $css = $files->readFile($root . '/public' . $asset('styles/theme.css'));
+            self::assertStringContainsString('--bs-primary: #654321', $css);
+            self::assertStringContainsString('.btn-primary{', $css);
+            $script = $files->readFile($root . '/public' . $asset('scripts/site.js'));
+            self::assertSame("window.jield = {} // First script\n;\nwindow.jield.ready = true", $script);
+        } finally {
+            $files->remove($root);
+        }
+    }
+
     public function testMvcAndLaminasCliUseTheCompiledAssets(): void
     {
         $root = sys_get_temp_dir() . '/jield-assets-' . bin2hex(random_bytes(8));

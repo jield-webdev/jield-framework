@@ -6,6 +6,7 @@ namespace Jield\AssetMapper;
 
 use Composer\InstalledVersions;
 use InvalidArgumentException;
+use Jield\AssetMapper\Command\CompileAssetsCommand;
 use Jield\AssetMapper\View\Helper\Asset;
 use Jield\AssetMapper\View\Helper\ImportMap;
 use Jield\Stdlib\Service;
@@ -76,6 +77,10 @@ final class AssetMapperFactory implements FactoryInterface
                 Service::get($container, RemotePackageStorage::class),
                 Service::get($container, ImportMapConfigReader::class),
                 Service::get($container, JsDelivrEsmResolver::class),
+            ),
+            CompileAssetsCommand::class => new CompileAssetsCommand(
+                new AssetBuilder($projectDir, Assert::isArray($config['build'] ?? [])),
+                static fn(): AssetMapperCompileCommand => Service::get($container, AssetMapperCompileCommand::class),
             ),
             AssetMapperCompileCommand::class => new AssetMapperCompileCommand(
                 Service::get($container, CompiledAssetMapperConfigReader::class),
