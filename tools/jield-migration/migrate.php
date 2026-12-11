@@ -88,7 +88,7 @@ final class JieldMigration
                 }
             }
             if (str_contains($updated, 'vendor/doctrine/doctrine-module/bin/')) {
-                $this->warn($relative, 'Doctrine module executable was removed; adapt this wrapper to the application CLI.');
+                $this->warn($relative, 'Update this wrapper to use the Composer-installed doctrine-module executable.');
             }
             $this->stage($relative, $source, $updated);
         }

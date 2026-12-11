@@ -101,6 +101,7 @@
     "squizlabs/php_codesniffer": "^4.0"
   },
   "bin": [
+    "bin/doctrine-module",
     "bin/generate-templatemaps"
   ],
   "autoload": {

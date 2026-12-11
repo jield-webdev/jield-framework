@@ -103,6 +103,22 @@ must carry the stability configuration, the Stdlib alias, and any custom
 repository settings too.
 Composer does not inherit those root settings from libraries.
 
+## Doctrine CLI
+
+Composer installs `vendor/bin/doctrine-module` with the framework. For an
+application that loads `DoctrineModule` and `DoctrineORMModule` in
+`config/application.config.php`, run these commands from the application root.
+
+```sh
+vendor/bin/doctrine-module list
+vendor/bin/doctrine-module orm:validate-schema
+vendor/bin/doctrine-module migrations:status
+```
+
+Use `--object-manager=doctrine.entitymanager.<name>` to select a different
+configured entity manager. In a framework checkout, the launcher is
+`bin/doctrine-module`.
+
 ## Application bootstrap and PDF fonts
 
 Load the framework bootstrap before creating the application. It loads Composer

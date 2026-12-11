@@ -28,6 +28,8 @@ try {
         'config/asset-manager/module.config.php',
         'resources/pdf/LICENSE.TXT',
         'bin/build-pdf-fonts.php',
+        'bin/doctrine-module',
+        'bin/doctrine-module.php',
     ];
     foreach ($runtimeFiles as $path) {
         if ($zip->locateName($path) === false) {

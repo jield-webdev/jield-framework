@@ -42,7 +42,6 @@ final class CliFactory implements FactoryInterface
     {
         $cli = new Application();
         $cli->setName(name: 'DoctrineModule Command Line Interface');
-        $cli->setHelperSet(helperSet: new HelperSet());
         $cli->setCatchExceptions(boolean: true);
         $cli->setAutoExit(boolean: false);
 

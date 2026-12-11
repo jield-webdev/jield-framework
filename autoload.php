@@ -6,7 +6,8 @@ use Jield\Mvc\Navigation as JieldNavigation;
 use Laminas\Navigation as LaminasNavigation;
 use Laminas\Navigation\Page\AbstractPage;
 
-$autoload = __DIR__ . '/vendor/autoload.php';
+// The Doctrine launcher can supply the autoloader path from the application's Composer proxy.
+$autoload = $jieldComposerAutoloadPath ?? __DIR__ . '/vendor/autoload.php';
 if (!is_file($autoload)) {
     // When installed as vendor/jield/framework, use the application's dependencies.
     $autoload = dirname(__DIR__, 2) . '/autoload.php';
