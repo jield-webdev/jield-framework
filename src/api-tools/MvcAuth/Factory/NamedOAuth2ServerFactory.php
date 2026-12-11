@@ -39,7 +39,12 @@ class NamedOAuth2ServerFactory
         };
         return /** @throws \Jield\ApiTools\OAuth2\Controller\Exception\RuntimeException|\Psr\Container\ContainerExceptionInterface */ static function (
             $type = null,
-        ) use ($oauth2Config, $mvcAuthConfig, $container, $servers) {
+        ) use (
+            $oauth2Config,
+            $mvcAuthConfig,
+            $container,
+            $servers
+        ) {
             // Empty type == legacy configuration.
             if (!($type ?? null)) {
                 if (null !== $servers->application) {
