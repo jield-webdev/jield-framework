@@ -162,6 +162,54 @@ return RectorConfig::configure()
 For changes to the structure of a call, add a Rector rule and register it in
 the set, following [`UpgradePaginatorRector`](rector/UpgradePaginatorRector.php).
 
+## Migrate Solr searches
+
+Use the separate search set to preview conversions on one service at a time.
+
+~~~sh
+vendor/bin/rector process path/to/SearchService.php \
+    --config vendor/jield/framework/tools/jield-migration/search-rector.php --dry-run
+~~~
+
+The rule recognizes local legacy builders that write to a single select query.
+It converts browse queries, literal field and boost lists, and named filters
+with numeric or boolean values, array groups, explicit AND/OR groups, or
+default date ranges. Review the diff before applying. The rule skips the
+method if some uses of its legacy builder need manual conversion, such as raw
+syntax, tagged filter options, or custom date timezones.
+
+Text queries use any-word matching and keep explicit field boosts and the old
+default boost for sort fields. Array groups become any-of filters, and date
+ranges use the new builder's UTC conversion. Check these choices, empty list
+behavior, and indexed field analyzers against your application before applying.
+
+To give searches their own select queries, load the search set in an
+application Rector config and opt in by service and method.
+
+~~~php
+<?php
+
+use App\Search\ProjectSearch;
+use Jield\Migration\Rector\IsolateSolrQueryRector;
+use Rector\Config\RectorConfig;
+
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/vendor/jield/framework/tools/jield-migration/search-rector.php'])
+    ->withConfiguredRule(IsolateSolrQueryRector::class, [
+        ProjectSearch::class => [
+            'prepare' => ['setSearch'],
+            'execute' => ['findRecentProjects'],
+            'extend' => ['setPublicSearch' => 'setSearch'],
+        ],
+    ])
+    ->withImportNames();
+~~~
+
+- **Prepare** starts a fresh query and resets the facet set and facet metadata
+  so callers using the existing form and paginator APIs see the prepared query.
+- **Execute** uses a fresh local query for a standalone lookup.
+- **Extend** reuses the query of a named method called earlier in the search.
+
 ## Validation on the ITEA application
 
 The working website returned HTTP 200 and the CLI listed application commands
