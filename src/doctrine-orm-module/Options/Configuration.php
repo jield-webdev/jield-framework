@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\EntityListenerResolver;
 use Doctrine\ORM\Mapping\NamingStrategy;
 use Doctrine\ORM\Mapping\QuoteStrategy;
 use Doctrine\ORM\Repository\RepositoryFactory;
+use Webmozart\Assert\Assert;
 
 /**
  * Configuration options for an ORM Configuration
@@ -466,9 +467,11 @@ final class Configuration extends DBALConfiguration
     /** @param  mixed[] $secondLevelCache */
     public function setSecondLevelCache(array $secondLevelCache): self
     {
-        $this->secondLevelCache = new SecondLevelCacheConfiguration(options: \Jield\Stdlib\Value::options(
+        $secondLevelCache = array_combine(
+            array_map(Assert::string(...), array_keys($secondLevelCache)),
             $secondLevelCache,
-        ));
+        );
+        $this->secondLevelCache = new SecondLevelCacheConfiguration(options: $secondLevelCache);
 
         return $this;
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\Navigation\View\Navigation\Listener;
 
-use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\Navigation\Page\AbstractPage;
 use Webmozart\Assert\Assert;
@@ -31,12 +30,12 @@ class AclListener
     public static function accept(Event $event)
     {
         $accepted = true;
-        $params = Value::accessible($event->getParams());
-        /** @mago-var mixed $acl */
+        $params = Assert::isArrayAccessible($event->getParams());
+        /** @var \Laminas\Permissions\Acl\AclInterface|null $acl */
         $acl = $params['acl'];
         /** @mago-var mixed $page */
         $page = $params['page'];
-        /** @mago-var mixed $role */
+        /** @var \Laminas\Permissions\Acl\Role\RoleInterface|string|null $role */
         $role = $params['role'];
 
         if (!$acl) {
@@ -47,9 +46,9 @@ class AclListener
         $privilege = Assert::isInstanceOf($page, AbstractPage::class)->getPrivilege();
 
         if ($resource || $privilege) {
-            $accepted =
-                Value::truthy(Value::call($acl, 'hasResource', [$resource]))
-                && Value::truthy(Value::call($acl, 'isAllowed', [$role, $resource, $privilege]));
+            // ACL implementations can handle pages that only define a privilege.
+            // @mago-expect analysis:possibly-null-argument
+            $accepted = (bool) $acl->hasResource($resource) && (bool) $acl->isAllowed($role, $resource, $privilege);
         }
 
         return $accepted;

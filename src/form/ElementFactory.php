@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Jield\Form;
 
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function array_pop;
 use function explode;
@@ -42,6 +42,9 @@ final class ElementFactory implements FactoryInterface
             $options = $options['options'];
         }
 
-        return Value::instantiate($requestedName, [$name, $options]);
+        $elementClass = new \ReflectionClass(Assert::classExists($requestedName));
+        return Assert::notNull($elementClass->newInstanceArgs(
+            $elementClass->getConstructor() === null ? [] : [$name, $options],
+        ));
     }
 }

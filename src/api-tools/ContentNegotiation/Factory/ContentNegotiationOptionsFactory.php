@@ -6,6 +6,7 @@ namespace Jield\ApiTools\ContentNegotiation\Factory;
 
 use Jield\ApiTools\ContentNegotiation\ContentNegotiationOptions;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function is_array;
 
@@ -16,9 +17,11 @@ class ContentNegotiationOptionsFactory
      */
     public function __invoke(ContainerInterface $container): ContentNegotiationOptions
     {
-        return new ContentNegotiationOptions(options: \Jield\Stdlib\Value::options($this->getConfig(
-            container: $container,
-        )));
+        $config = $this->getConfig(container: $container);
+        return new ContentNegotiationOptions(options: array_combine(
+            array_map(Assert::string(...), array_keys($config)),
+            $config,
+        ));
     }
 
     /**

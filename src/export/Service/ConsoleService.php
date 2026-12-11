@@ -18,7 +18,6 @@ use Jield\Export\Json\AbstractEntityJson;
 use Jield\Export\Options\ModuleOptions;
 use Jield\Export\ValueObject\Column;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -84,12 +83,9 @@ class ConsoleService
             $right->getName(),
         ));
 
-        /** @mago-var mixed $entity */
+        /** @var AbstractEntityColumns $entity */
         foreach ($entities as $entity) {
-            $output->writeln(messages: sprintf(
-                '<info>Writing MarkDown file for %s</info>',
-                Value::scalar(Value::call($entity, 'getName')),
-            ));
+            $output->writeln(messages: sprintf('<info>Writing MarkDown file for %s</info>', $entity->getName()));
 
             $this->writeMarkdownContent(
                 createColumnsClass: Assert::isInstanceOf($entity, \Jield\Export\Columns\AbstractEntityColumns::class),
@@ -129,7 +125,10 @@ class ConsoleService
         // @mago-expect lint:inline-variable-return(1)
         $createColumnsClass = $this->container->has($entityColumnsName)
             ? $this->container->get($entityColumnsName)
-            : Value::instantiate($entityColumnsName, [Service::get($this->container, EntityManager::class)]);
+            : new \ReflectionClass(Assert::objectish($entityColumnsName))->newInstance(Service::get(
+                $this->container,
+                EntityManager::class,
+            ));
 
         return $createColumnsClass;
     }
@@ -153,7 +152,7 @@ class ConsoleService
                 MARKDOWN;
         }
 
-        fwrite(stream: Value::resource($handle), data: $markDown);
+        fwrite(stream: Assert::resource($handle), data: $markDown);
     }
 
     /**
@@ -198,7 +197,7 @@ class ConsoleService
 
             $this->handleEntity(
                 storageLocation: $storageLocation,
-                columnOrJsonClass: Assert::string(Value::accessible($this->entities[$entity])[$columnKey]),
+                columnOrJsonClass: Assert::string(Assert::isArrayAccessible($this->entities[$entity])[$columnKey]),
                 output: $output,
             );
         }
@@ -228,11 +227,7 @@ class ConsoleService
         switch ($storageLocation->getExportFileType()) {
             case ExportFileTypeEnum::PARQUET:
                 //Try to grab the entity from the container, otherwise instantiate it
-                /** @var AbstractEntityColumns $createColumnsOrJsonClass */
-                /** @var AbstractEntityColumns $createColumnsOrJsonClass */
-                $createColumnsOrJsonClass = $this->container->has($columnOrJsonClass)
-                    ? $this->container->get($columnOrJsonClass)
-                    : Value::instantiate($columnOrJsonClass, [Service::get($this->container, EntityManager::class)]);
+                $createColumnsOrJsonClass = $this->getEntityColumnsClass($columnOrJsonClass);
                 $columns = $createColumnsOrJsonClass->getColumns();
                 //Fetch the columns so we have to do this once
                 $this->createParquetAndCreateBlob(
@@ -244,11 +239,7 @@ class ConsoleService
             case ExportFileTypeEnum::EXCEL:
             case ExportFileTypeEnum::CSV:
                 //Try to grab the entity from the container, otherwise instantiate it
-                /** @var AbstractEntityColumns $createColumnsOrJsonClass */
-                /** @var AbstractEntityColumns $createColumnsOrJsonClass */
-                $createColumnsOrJsonClass = $this->container->has($columnOrJsonClass)
-                    ? $this->container->get($columnOrJsonClass)
-                    : Value::instantiate($columnOrJsonClass, [Service::get($this->container, EntityManager::class)]);
+                $createColumnsOrJsonClass = $this->getEntityColumnsClass($columnOrJsonClass);
                 $columns = $createColumnsOrJsonClass->getColumns();
                 $this->createExcel(
                     storageLocation: $storageLocation,
@@ -258,7 +249,9 @@ class ConsoleService
                 break;
             case ExportFileTypeEnum::JSON:
                 /** @var AbstractEntityJson $createColumnsOrJsonClass */
-                $createColumnsOrJsonClass = Value::instantiate($columnOrJsonClass, [$this->container]);
+                $createColumnsOrJsonClass = new \ReflectionClass(Assert::objectish(
+                    $columnOrJsonClass,
+                ))->newInstance($this->container);
 
                 $this->createJson(storageLocation: $storageLocation, jsonHelper: $createColumnsOrJsonClass);
                 break;
@@ -469,7 +462,7 @@ class ConsoleService
 
             //This entity has to implement the StorageLocationInterface
             Assert::implementsInterface(
-                value: Value::instantiate($storageLocationEntity),
+                value: new $storageLocationEntity(),
                 interface: StorageLocationInterface::class,
             );
 

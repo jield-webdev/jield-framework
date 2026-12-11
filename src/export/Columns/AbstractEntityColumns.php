@@ -6,6 +6,7 @@ namespace Jield\Export\Columns;
 
 use Doctrine\ORM\EntityManager;
 use Jield\Export\ValueObject\Column;
+use Webmozart\Assert\Assert;
 
 abstract class AbstractEntityColumns implements ColumnsHelperInterface
 {
@@ -25,9 +26,7 @@ abstract class AbstractEntityColumns implements ColumnsHelperInterface
     /** @param array<string, mixed> $criteria Field names and values to match. */
     protected function findCount(array $criteria): int
     {
-        return $this->entityManager
-            ->getRepository(\Jield\Stdlib\Value::classString($this->entity))
-            ->count(criteria: $criteria);
+        return $this->entityManager->getRepository(Assert::classExists($this->entity))->count(criteria: $criteria);
     }
 
     /**
@@ -37,7 +36,7 @@ abstract class AbstractEntityColumns implements ColumnsHelperInterface
      */
     protected function findSliced(int $offset, array $criteria = []): array
     {
-        return $this->entityManager->getRepository(\Jield\Stdlib\Value::classString($this->entity))->findBy(
+        return $this->entityManager->getRepository(Assert::classExists($this->entity))->findBy(
             criteria: $criteria,
             orderBy: [],
             limit: $this->chunkSize,

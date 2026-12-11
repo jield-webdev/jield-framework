@@ -70,15 +70,7 @@ class ModuleRouteListener extends AbstractListenerAggregate
         $controller =
             $module
             . '\\'
-            . str_replace(
-                ' ',
-                '',
-                ucwords(\Webmozart\Assert\Assert::string(str_replace(
-                    '-',
-                    ' ',
-                    \Jield\Stdlib\Value::stringsOrString(\Jield\Stdlib\Value::arrayOrString($controller)),
-                ))),
-            );
+            . str_replace(' ', '', ucwords(\Webmozart\Assert\Assert::string(str_replace('-', ' ', $controller))));
         $matches->setParam('controller', $controller);
     }
 }

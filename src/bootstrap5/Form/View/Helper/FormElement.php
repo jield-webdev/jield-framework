@@ -8,7 +8,6 @@ use Jield\Form\ElementInterface;
 use Jield\Form\LabelAwareInterface;
 use Jield\Form\View\Helper;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Translator\TranslatorInterface;
 use Laminas\View\Helper\EscapeHtml;
 use Laminas\View\HelperPluginManager;
@@ -178,14 +177,14 @@ class FormElement extends Helper\FormElement
             $this->getView()->headLink()->appendStylesheet('assets/css/jield-bootstrap5/codemirror.css');
 
             $element->setAttribute(key: 'class', value: 'codemirror-element form-control');
-            $element->setAttribute(key: 'data-mode', value: Value::plainScalar($element->getOption(option: 'mode')));
+            $element->setAttribute(key: 'data-mode', value: Assert::nullOrScalar($element->getOption(option: 'mode')));
             $element->setAttribute(
                 key: 'data-line-numbers',
-                value: Value::plainScalar($element->getOption(option: 'line-numbers')),
+                value: Assert::nullOrScalar($element->getOption(option: 'line-numbers')),
             );
             $element->setAttribute(
                 key: 'data-height',
-                value: Value::plainScalar($element->getOption(option: 'height')),
+                value: Assert::nullOrScalar($element->getOption(option: 'height')),
             );
         }
 
@@ -413,7 +412,7 @@ class FormElement extends Helper\FormElement
             $label = $this->escapeHtml->__invoke(value: $label);
         }
 
-        return $openTag . Value::stringify($label) . $this->formLabel->closeTag();
+        return $openTag . (string) $label . $this->formLabel->closeTag();
     }
 
     private function getDefaultElement(string $label, string $element, ?string $error, string $description): string

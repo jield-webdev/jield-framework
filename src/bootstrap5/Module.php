@@ -9,7 +9,6 @@ use Jield\ModuleManager\Feature\BootstrapListenerInterface;
 use Jield\ModuleManager\Feature\ConfigProviderInterface;
 use Jield\ModuleManager\Feature\DependencyIndicatorInterface;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface;
 use Laminas\ServiceManager\ServiceManager;
 
@@ -26,14 +25,14 @@ final class Module implements ConfigProviderInterface, BootstrapListenerInterfac
      */
     public function onBootstrap(EventInterface $e): void
     {
-        /** @mago-var mixed $app */
+        /** @var \Jield\Mvc\ApplicationInterface $app */
         $app = $e->getParam(name: 'application');
         /** @var ServiceManager $sm */
-        $sm = Value::call($app, 'getServiceManager');
+        $sm = $app->getServiceManager();
 
         $setTitle = Service::get($sm, InjectJavascriptAndCss::class);
         $setTitle->attach(events: \Webmozart\Assert\Assert::isInstanceOf(
-            Value::call($app, 'getEventManager'),
+            $app->getEventManager(),
             \Laminas\EventManager\EventManagerInterface::class,
         ));
     }

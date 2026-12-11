@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JieldTest\Integration;
 
 use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
+use DoctrineModule\Service\DriverFactory;
 use Jield\Bootstrap5\Form\View\Helper\FormDescription;
 use Jield\Bootstrap5\Form\View\Helper\FormElement;
 use Jield\Bootstrap5\Form\View\Helper\FormInput;
@@ -27,7 +28,6 @@ use Jield\Mvc\Application;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Navigation\View\Navigation;
 use Jield\Mvc\View\Renderer\PhpRenderer;
-use Jield\Stdlib\Value;
 use Laminas\Escaper\Escaper;
 use Laminas\Http\Request;
 use Laminas\Navigation\ConfigProvider as NavigationConfigProvider;
@@ -134,13 +134,17 @@ final class RuntimeCompatibilityTest extends TestCase
 
     public function testConfiguredClassesKeepNativeConstructorBehavior(): void
     {
-        self::assertInstanceOf(MappingDriverChain::class, Value::instantiate(MappingDriverChain::class, [[]]));
-        $class = new class ('initial') {
-            public function __construct(public string $name)
-            {
-            }
-        };
-        self::assertSame('configured', Value::instantiate($class, ['name' => 'configured'])->name);
+        $container = new ServiceManager([
+            'services' => [
+                'config' => [
+                    'doctrine' => ['driver' => ['test' => ['class' => MappingDriverChain::class]]],
+                ],
+            ],
+        ]);
+
+        $driver = new DriverFactory('test')($container, 'doctrine.driver.test');
+
+        self::assertInstanceOf(MappingDriverChain::class, $driver);
     }
 
     public function testNavigationCanBeConfiguredBeforeItsRendererIsInjected(): void
@@ -170,7 +174,13 @@ final class RuntimeCompatibilityTest extends TestCase
             'special' => new Literal('special', '/special'),
         ]);
         $application = $this->createStub(Application::class);
-        $application->method('getMvcEvent')->willReturn(new MvcEvent()->setRequest(new Request())->setRouter($router));
+        $application
+            ->method('getMvcEvent')
+            ->willReturn(
+                new MvcEvent()
+                    ->setRequest(new Request())
+                    ->setRouter($router),
+            );
         $services->setService('Application', $application);
         $services->setFactory(
             'ViewHelperManager',
@@ -218,7 +228,11 @@ final class RuntimeCompatibilityTest extends TestCase
 
     public function testAnalyticsFactoriesHandleMissingIdsAndHonorDisabledTracking(): void
     {
-        $configurations = [[false, true, false], ['G-TEST', false, false], ['G-TEST', true, true]];
+        $configurations = [
+            [false,    true,  false],
+            ['G-TEST', false, false],
+            ['G-TEST', true,  true],
+        ];
         foreach ($configurations as [$id, $enabled, $expected]) {
             $services = new ServiceManager([
                 'services' => [

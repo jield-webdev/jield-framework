@@ -6,6 +6,7 @@ namespace JieldTest\Integration;
 
 use ArrayIterator;
 use Jield\Authorize\Config;
+use Jield\Cors\Factory\CorsOptionsFactory;
 use Jield\Cors\Options\CorsOptions;
 use Jield\Mvc\Controller\AbstractActionController;
 use Jield\Mvc\MvcEvent;
@@ -15,7 +16,6 @@ use Jield\Mvc\Router\RouteMatch;
 use Jield\Mvc\View\Model\ViewModel;
 use Jield\Mvc\View\Renderer\PhpRenderer;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Http\Response;
 use Laminas\Router\Http\Segment;
 use Laminas\Router\Http\TreeRouteStack;
@@ -28,7 +28,7 @@ use Laminas\View\Renderer\PhpRenderer as NativeRenderer;
 use Laminas\View\Resolver\TemplateMapResolver;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use TypeError;
+use Webmozart\Assert\InvalidArgumentException;
 
 final class BoundaryContractsTest extends TestCase
 {
@@ -49,30 +49,36 @@ final class BoundaryContractsTest extends TestCase
     {
         $services = new ServiceManager(['services' => [Config::class => new Config()]]);
 
-        $this->expectException(TypeError::class);
+        $this->expectException(InvalidArgumentException::class);
         Service::config($services, Config::class);
     }
 
     public function testTraversableOptionsReachTheirTypedOptionsObject(): void
     {
         $origins = ['https://app.example.test'];
-        $options = new CorsOptions(Value::options(new ArrayIterator(['allowed_origins' => $origins])));
-
-        self::assertSame($origins, $options->getAllowedOrigins());
-        self::assertSame($options, Value::options($options));
+        $factory = new CorsOptionsFactory();
+        $configurations = [
+            new ArrayIterator(['allowed_origins' => $origins]),
+            new CorsOptions(['allowed_origins' => $origins]),
+        ];
+        foreach ($configurations as $options) {
+            $container = new ServiceManager(['services' => ['config' => ['lmc_cors' => $options]]]);
+            self::assertSame($origins, $factory($container, CorsOptions::class)->getAllowedOrigins());
+        }
     }
 
     public function testNotFoundActionsAcceptApplicationProvidedCallables(): void
     {
         $model = new ViewModel(['message' => 'custom']);
         $controller = new class ($model) extends AbstractActionController {
-            public function __construct(private readonly ViewModel $model)
-            {
+            public function __construct(
+                private readonly ViewModel $model,
+            ) {
             }
 
             public function plugin($name, ?array $options = null): mixed
             {
-                return fn (Response $response): ViewModel => $this->model;
+                return fn(Response $response): ViewModel => $this->model;
             }
         };
         $event = new MvcEvent();
@@ -92,10 +98,9 @@ final class BoundaryContractsTest extends TestCase
                 return 'data-count="' . count($attributes) . '"';
             }
         };
-        $helpers = new HelperPluginManager(
-            new ServiceManager(),
-            ['services' => [HtmlAttributes::class => $attributes]],
-        );
+        $helpers = new HelperPluginManager(new ServiceManager(), ['services' => [
+            HtmlAttributes::class => $attributes,
+        ]]);
         $renderer = new PhpRenderer(new NativeRenderer($helpers, new TemplateMapResolver()), $helpers);
         $navigation = new class extends Menu {
             public function renderAttributes(array $attributes): string

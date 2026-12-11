@@ -9,7 +9,6 @@ use Assetic\Factory\Resource\DirectoryResource;
 use Jield\AssetManager\Asset\FileAsset;
 use Jield\AssetManager\Exception;
 use Jield\AssetManager\Service\MimeResolver;
-use Jield\Stdlib\Value;
 use Laminas\Stdlib\SplStack;
 use Override;
 use SplFileInfo;
@@ -146,7 +145,7 @@ class PathStackResolver implements ResolverInterface, MimeResolverAwareInterface
 
         /** @mago-var mixed $path */
         foreach ($this->getPaths() as $path) {
-            $file = new SplFileInfo(filename: Value::stringify($path) . $fileName);
+            $file = new SplFileInfo(filename: (string) $path . $fileName);
 
             if ($file->isReadable() && !$file->isDir()) {
                 $filePath = $file->getRealPath();

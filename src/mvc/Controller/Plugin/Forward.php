@@ -11,7 +11,6 @@ use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Router\RouteMatch;
 use Jield\Mvc\View\Http\InjectViewModelListener;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\SharedEventManagerInterface as SharedEvents;
 use Laminas\Stdlib\DispatchableInterface;
 use Webmozart\Assert\Assert;
@@ -87,7 +86,7 @@ class Forward extends AbstractPlugin
      */
     public function setListenersToDetach($listeners): static
     {
-        $this->listenersToDetach = Value::maps($listeners);
+        $this->listenersToDetach = array_map(Assert::isArray(...), Assert::isArray($listeners));
 
         return $this;
     }
@@ -106,7 +105,7 @@ class Forward extends AbstractPlugin
     {
         $event = clone $this->getEvent();
 
-        /** @mago-var mixed $controller */
+        /** @var DispatchableInterface $controller */
         $controller = $this->controllers->get($name);
         if ($controller instanceof InjectApplicationEventInterface) {
             $controller->setEvent($event);
@@ -134,7 +133,7 @@ class Forward extends AbstractPlugin
         ));
 
         /** @mago-var mixed $return */
-        $return = Value::call($controller, 'dispatch', [$event->getRequest(), $event->getResponse()]);
+        $return = $controller->dispatch($event->getRequest(), $event->getResponse());
 
         // If we detached any listeners, reattach them now:
         $this->reattachProblemListeners($sharedEvents, $listeners);
@@ -156,12 +155,14 @@ class Forward extends AbstractPlugin
         $formattedProblems = [];
         foreach ($this->getListenersToDetach() ?? [] as $current) {
             if (($formattedProblems[$current['id']] ?? null) === null) {
-                $formattedProblems[Value::key($current['id'])] = [];
+                $formattedProblems[Assert::validArrayKey($current['id'])] = [];
             }
             if (($formattedProblems[$current['id']][$current['event']] ?? null) === null) {
-                $formattedProblems[Value::key($current['id'])][Value::key($current['event'])] = [];
+                $formattedProblems[Assert::validArrayKey($current['id'])][Assert::validArrayKey($current['event'])] =
+                    [];
             }
-            $formattedProblems[Value::key($current['id'])][Value::key($current['event'])][] = $current['class'];
+            $formattedProblems[Assert::validArrayKey($current['id'])][Assert::validArrayKey($current['event'])][] =
+                $current['class'];
         }
 
         // Loop through the class blacklist, detaching problem events and remembering their CallbackHandlers

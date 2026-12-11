@@ -11,6 +11,7 @@ use Laminas\InputFilter\InputProviderInterface;
 use Laminas\Validator\InArray as InArrayValidator;
 use Laminas\Validator\ValidatorInterface;
 use Stringable;
+use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function is_array;
@@ -162,7 +163,7 @@ class Select extends Element implements InputProviderInterface
             $this->setValueOptions(options: $value);
             return $this;
         }
-        return parent::setAttribute(key: $key, value: \Jield\Stdlib\Value::plainScalar($value));
+        return parent::setAttribute(key: $key, value: Assert::nullOrScalar($value));
     }
 
     /**

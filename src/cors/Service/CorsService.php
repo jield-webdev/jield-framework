@@ -117,14 +117,14 @@ class CorsService
         $headers = $response->getHeaders();
 
         $headers->addHeaderLine('Access-Control-Allow-Origin', $this->getAllowedOriginValue($request));
-        $headers->addHeaderLine('Access-Control-Allow-Methods', implode(
-            ', ',
-            \Jield\Stdlib\Value::scalars($this->options->getAllowedMethods()),
-        ));
-        $headers->addHeaderLine('Access-Control-Allow-Headers', implode(
-            ', ',
-            \Jield\Stdlib\Value::scalars($this->options->getAllowedHeaders()),
-        ));
+        $headers->addHeaderLine('Access-Control-Allow-Methods', implode(', ', array_map(
+            Assert::nullOrScalar(...),
+            $this->options->getAllowedMethods(),
+        )));
+        $headers->addHeaderLine('Access-Control-Allow-Headers', implode(', ', array_map(
+            Assert::nullOrScalar(...),
+            $this->options->getAllowedHeaders(),
+        )));
         $headers->addHeaderLine('Access-Control-Max-Age', (string) $this->options->getMaxAge());
         $headers->addHeaderLine('Content-Length', '0');
 
@@ -144,9 +144,7 @@ class CorsService
     ): HttpResponse {
         $options = $this->options;
         if ($routeMatch !== null) {
-            /** @mago-var mixed $routeOptions */
-            $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-            $options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ? $routeOptions : []) ?? []);
+            $this->applyRouteOptions($options, $routeMatch);
         }
         return $this->createPreflightCorsResponse($request);
     }
@@ -162,9 +160,7 @@ class CorsService
         RouteMatchInterface|RouteMatch|null $routeMatch = null,
     ): HttpResponse {
         if ($routeMatch !== null) {
-            /** @mago-var mixed $routeOptions */
-            $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-            $this->options->setFromArray(\Jield\Stdlib\Value::options($routeOptions ? $routeOptions : []) ?? []);
+            $this->applyRouteOptions($this->options, $routeMatch);
         }
 
         $origin = $this->getAllowedOriginValue($request);
@@ -180,10 +176,10 @@ class CorsService
 
         $headers = $response->getHeaders();
         $headers->addHeaderLine('Access-Control-Allow-Origin', $origin);
-        $headers->addHeaderLine('Access-Control-Expose-Headers', implode(
-            ', ',
-            \Jield\Stdlib\Value::scalars($this->options->getExposedHeaders()),
-        ));
+        $headers->addHeaderLine('Access-Control-Expose-Headers', implode(', ', array_map(
+            Assert::nullOrScalar(...),
+            $this->options->getExposedHeaders(),
+        )));
 
         $headers = $this->ensureVaryHeader($response);
 
@@ -251,5 +247,17 @@ class CorsService
         $headers->addHeaderLine('Vary', 'Origin');
 
         return $headers;
+    }
+
+    private function applyRouteOptions(CorsOptions $options, RouteMatchInterface|RouteMatch $routeMatch): void
+    {
+        /** @mago-var mixed $routeOptions */
+        $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
+        $routeOptions = $routeOptions ? $routeOptions : [];
+        if (!$routeOptions instanceof \Laminas\Stdlib\AbstractOptions) {
+            $routeOptions = iterator_to_array(Assert::isIterable($routeOptions));
+            $routeOptions = array_combine(array_map(Assert::string(...), array_keys($routeOptions)), $routeOptions);
+        }
+        $options->setFromArray($routeOptions);
     }
 }

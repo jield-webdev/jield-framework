@@ -7,7 +7,6 @@ namespace Jield\Bootstrap5\Form\View\Helper;
 use Jield\Form\Element\MultiCheckbox;
 use Jield\Form\ElementInterface;
 use Jield\Form\View\Helper;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function count;
@@ -57,10 +56,7 @@ final class FormMultiSlider extends Helper\FormText
             key: 'data-slider-ticks-labels',
             value: '[' . (string) $minValue . ',' . (string) $maxValue . ']',
         );
-        $element->setAttribute(
-            key: 'data-slider-value',
-            value: '[' . Value::stringify($value) . ',' . Value::stringify($value) . ']',
-        );
+        $element->setAttribute(key: 'data-slider-value', value: '[' . (string) $value . ',' . (string) $value . ']');
 
         return parent::render(element: $element);
     }

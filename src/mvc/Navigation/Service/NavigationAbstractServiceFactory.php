@@ -8,6 +8,7 @@ use ArrayAccess;
 use Laminas\Navigation\Navigation;
 use Laminas\ServiceManager\Factory\AbstractFactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function is_array;
 use function str_starts_with;
@@ -88,7 +89,8 @@ final class NavigationAbstractServiceFactory implements AbstractFactoryInterface
             return $this->config;
         }
 
-        $config = \Jield\Stdlib\Value::stringKeyedArray($config[self::CONFIG_KEY]);
+        $config = Assert::isArray($config[self::CONFIG_KEY]);
+        $config = array_combine(array_map(Assert::string(...), array_keys($config)), $config);
         $this->config = $config;
 
         return $config;
@@ -132,14 +134,12 @@ final class NavigationAbstractServiceFactory implements AbstractFactoryInterface
     {
         $withoutPrefix = $this->getConfigName($name);
 
-        if (($config[$withoutPrefix] ?? null) !== null) {
-            return \Jield\Stdlib\Value::maps($config[$withoutPrefix]);
+        $configuredPages = Assert::isArray($config[$withoutPrefix] ?? $config[strtolower($withoutPrefix)] ?? []);
+        $pages = [];
+        foreach ($configuredPages as $key => $page) {
+            $page = Assert::isArray($page);
+            $pages[$key] = array_combine(array_map(Assert::string(...), array_keys($page)), $page);
         }
-
-        if (($config[strtolower($withoutPrefix)] ?? null) !== null) {
-            return \Jield\Stdlib\Value::maps($config[strtolower($withoutPrefix)]);
-        }
-
-        return [];
+        return $pages;
     }
 }

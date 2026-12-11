@@ -6,6 +6,7 @@ namespace Jield\ApiTools\ApiProblem\Factory;
 
 use Jield\ApiTools\ApiProblem\Listener\ApiProblemListener;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 class ApiProblemListenerFactory
 {
@@ -27,6 +28,7 @@ class ApiProblemListenerFactory
             $filters = $config['api-tools-api-problem']['accept_filters'];
         }
 
-        return new ApiProblemListener(filters: \Jield\Stdlib\Value::nullableArrayOrString($filters));
+        Assert::true($filters === null || is_array($filters) || is_string($filters));
+        return new ApiProblemListener(filters: $filters);
     }
 }

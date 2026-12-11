@@ -8,10 +8,10 @@ use BadMethodCallException;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Persistence\ObjectRepository;
 use DoctrineModule\Validator\Service\Exception\ServiceCreationException;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\Stdlib\ArrayUtils;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function class_exists;
 use function is_string;
@@ -55,13 +55,10 @@ abstract class AbstractValidatorFactory implements FactoryInterface
         $targetClassName = $options['target_class'];
 
         if (!class_exists(class: \Webmozart\Assert\Assert::string($targetClassName))) {
-            throw new BadMethodCallException(message: sprintf(
-                'Class %s could not be found.',
-                Value::scalar($targetClassName),
-            ));
+            throw new BadMethodCallException(message: sprintf('Class %s could not be found.', $targetClassName));
         }
 
-        return $objectManager->getRepository(className: Value::classString($targetClassName));
+        return $objectManager->getRepository(className: Assert::classExists($targetClassName));
     }
 
     /**
@@ -84,7 +81,7 @@ abstract class AbstractValidatorFactory implements FactoryInterface
     protected function getFields(array $options): array
     {
         if (($options['fields'] ?? null) !== null) {
-            return Value::toArray($options['fields']);
+            return (array) $options['fields'];
         }
 
         return [];

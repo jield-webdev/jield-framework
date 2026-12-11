@@ -12,7 +12,6 @@ use Jield\Mvc\Controller\Plugin\Url;
 use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\View\Model\ViewModel;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface as Event;
 use Laminas\EventManager\EventManager;
 use Laminas\EventManager\EventManagerAwareInterface;
@@ -180,11 +179,14 @@ abstract class AbstractController implements Dispatchable, EventManagerAwareInte
         }
 
         $implementedInterfaces = class_implements($className);
-        $eventManager->setIdentifiers(Value::strings(array_merge(
-            $identifiers,
-            array_values($implementedInterfaces === false ? [] : $implementedInterfaces),
-            Value::toArray($this->eventIdentifier),
-        )));
+        $eventManager->setIdentifiers(array_map(
+            Assert::string(...),
+            Assert::isArray(array_merge(
+                $identifiers,
+                array_values($implementedInterfaces === false ? [] : $implementedInterfaces),
+                (array) ($this->eventIdentifier ?? []),
+            )),
+        ));
 
         $this->events = $eventManager;
         $this->attachDefaultListeners();

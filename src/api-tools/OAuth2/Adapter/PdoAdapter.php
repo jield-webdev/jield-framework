@@ -36,7 +36,9 @@ class PdoAdapter extends OAuth2Pdo
     {
         $stmt = $this->db->prepare(query: sprintf(
             'SELECT * from %s where client_id = :client_id',
-            \Jield\Stdlib\Value::scalar($this->config['client_table']),
+            $this->config['client_table'] instanceof \Stringable
+                ? $this->config['client_table']
+                : Assert::nullOrScalar($this->config['client_table']),
         ));
         if ($stmt === false) {
             throw new RuntimeException('Unable to prepare the OAuth client query.');

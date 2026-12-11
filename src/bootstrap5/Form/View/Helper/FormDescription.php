@@ -6,6 +6,7 @@ namespace Jield\Bootstrap5\Form\View\Helper;
 
 use Jield\Form\ElementInterface;
 use Jield\Form\View\Helper\AbstractHelper;
+use Webmozart\Assert\Assert;
 
 use function sprintf;
 
@@ -50,7 +51,7 @@ final class FormDescription extends AbstractHelper
                 );
             }
 
-            $html .= sprintf($inlineWrapper, \Jield\Stdlib\Value::scalar($inline));
+            $html .= sprintf($inlineWrapper, $inline instanceof \Stringable ? $inline : Assert::nullOrScalar($inline));
         }
 
         /** @mago-var mixed $block */
@@ -63,7 +64,7 @@ final class FormDescription extends AbstractHelper
                 );
             }
 
-            $html .= sprintf($blockWrapper, \Jield\Stdlib\Value::scalar($block));
+            $html .= sprintf($blockWrapper, $block instanceof \Stringable ? $block : Assert::nullOrScalar($block));
         }
 
         return $html;

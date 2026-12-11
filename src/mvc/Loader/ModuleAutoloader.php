@@ -6,7 +6,6 @@ namespace Jield\Mvc\Loader;
 
 use GlobIterator;
 use InvalidArgumentException;
-use Jield\Stdlib\Value;
 use Phar;
 use PharFileInfo;
 use SplFileInfo;
@@ -163,7 +162,7 @@ class ModuleAutoloader implements SplAutoloader
                 }
 
                 $moduleNameBuffer = str_replace(search: $namespace . "\\", replace: '', subject: $moduleName);
-                $path = Value::stringify($path) . (DIRECTORY_SEPARATOR . $moduleNameBuffer . DIRECTORY_SEPARATOR);
+                $path = (string) $path . (DIRECTORY_SEPARATOR . $moduleNameBuffer . DIRECTORY_SEPARATOR);
 
                 /** @mago-var mixed $classLoaded */
                 $classLoaded = $this->loadModuleFromDir(dirPath: $path, class: $class);
@@ -191,7 +190,7 @@ class ModuleAutoloader implements SplAutoloader
 
         /** @mago-var mixed $path */
         foreach ($this->paths as $path) {
-            $path = Value::stringify($path) . $moduleClassPath;
+            $path = (string) $path . $moduleClassPath;
 
             if ($path === '.' || str_starts_with($path, './') || str_starts_with($path, '.\\')) {
                 $basePath = $this->pharBasePath;

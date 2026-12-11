@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Form;
 
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Hydrator\HydratorInterface;
 use Laminas\Hydrator\HydratorPluginManager;
 use Laminas\InputFilter\InputFilterPluginManager;
@@ -14,6 +13,7 @@ use Laminas\ServiceManager\Exception\InvalidServiceException;
 use Laminas\ServiceManager\ServiceManager;
 use Laminas\Stdlib\InitializableInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function class_exists;
 use function get_debug_type;
@@ -191,13 +191,13 @@ class FormElementManager extends AbstractPluginManager
             return;
         }
 
-        /** @mago-var mixed $factory */
+        /** @var Factory $factory */
         $factory = $instance->getFormFactory();
-        Value::call($factory, 'setFormElementManager', [$this]);
+        $factory->setFormElementManager($this);
 
         if ($container->has(InputFilterPluginManager::class)) {
             $inputFilters = Service::get($container, InputFilterPluginManager::class);
-            Value::call($factory, 'setInputFilterFactory', [\Jield\Form\InputFilterFactory::create($container)]);
+            $factory->setInputFilterFactory(\Jield\Form\InputFilterFactory::create($container));
         }
     }
 
@@ -342,7 +342,7 @@ class FormElementManager extends AbstractPluginManager
             ));
         }
 
-        return Value::instantiate($hydratorName);
+        return new \ReflectionClass(Assert::objectish($hydratorName))->newInstance();
     }
 
     /**
@@ -367,6 +367,6 @@ class FormElementManager extends AbstractPluginManager
             ));
         }
 
-        return Value::instantiate($factoryName);
+        return new \ReflectionClass(Assert::objectish($factoryName))->newInstance();
     }
 }

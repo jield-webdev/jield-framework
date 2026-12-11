@@ -9,7 +9,6 @@ use Jield\ApiTools\MvcAuth\Authentication\HttpAdapter;
 use Jield\ApiTools\MvcAuth\Authentication\OAuth2Adapter;
 use Jield\ApiTools\OAuth2\Factory\OAuth2ServerFactory as LaminasOAuth2ServerFactory;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\Adapter\Http;
 use Laminas\Authentication\AuthenticationServiceInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
@@ -117,7 +116,10 @@ class DefaultAuthenticationListenerFactory implements FactoryInterface
 
             $types = array_values(array_unique([
                 'oauth2',
-                ...Value::strings($config['api-tools-mvc-auth']['authentication']['map'] ?? []),
+                ...array_map(
+                    Assert::string(...),
+                    Assert::isArray($config['api-tools-mvc-auth']['authentication']['map'] ?? []),
+                ),
             ]));
 
             return new OAuth2Adapter(

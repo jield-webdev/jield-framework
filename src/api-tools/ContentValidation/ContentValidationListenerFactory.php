@@ -61,7 +61,7 @@ class ContentValidationListenerFactory implements FactoryInterface
                 continue;
             }
 
-            $restServices[\Jield\Stdlib\Value::key($controllerService)] = $restConfig['route_identifier_name'];
+            $restServices[Assert::validArrayKey($controllerService)] = $restConfig['route_identifier_name'];
         }
 
         return $restServices;

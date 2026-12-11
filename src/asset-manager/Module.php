@@ -9,7 +9,6 @@ use Jield\ModuleManager\Feature\BootstrapListenerInterface;
 use Jield\ModuleManager\Feature\ConfigProviderInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface;
 use Laminas\Http\Response;
 use Override;
@@ -64,22 +63,12 @@ class Module implements ConfigProviderInterface, BootstrapListenerInterface
     public function onBootstrap(EventInterface $e): void
     {
         // Attach for dispatch, and dispatch.error (with low priority to make sure statusCode gets set)
-        /* @var $eventManager EventManagerInterface
-         * @var mixed $eventManager
-         */
-        /** @mago-var mixed $eventManager */
-        $eventManager = Value::call(Assert::object($e->getTarget()), 'getEventManager');
+        /** @var \Laminas\EventManager\EventsCapableInterface $application */
+        $application = $e->getTarget();
+        $eventManager = $application->getEventManager();
         $callback = $this->onDispatch(...);
         $priority = -9_999_999;
-        Value::call($eventManager, 'attach', [
-            'eventName' => MvcEvent::EVENT_DISPATCH,
-            'listener' => $callback,
-            'priority' => $priority,
-        ]);
-        Value::call($eventManager, 'attach', [
-            'eventName' => MvcEvent::EVENT_DISPATCH_ERROR,
-            'listener' => $callback,
-            'priority' => $priority,
-        ]);
+        $eventManager->attach(eventName: MvcEvent::EVENT_DISPATCH, listener: $callback, priority: $priority);
+        $eventManager->attach(eventName: MvcEvent::EVENT_DISPATCH_ERROR, listener: $callback, priority: $priority);
     }
 }

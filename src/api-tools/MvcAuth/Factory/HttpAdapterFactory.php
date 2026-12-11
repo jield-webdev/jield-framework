@@ -63,7 +63,10 @@ final class HttpAdapterFactory
         }
 
         $httpAdapter = new HttpAuth(config: array_merge($config, [
-            'accept_schemes' => implode(separator: ' ', array: \Jield\Stdlib\Value::scalars($config['accept_schemes'])),
+            'accept_schemes' => implode(separator: ' ', array: array_map(
+                Assert::nullOrScalar(...),
+                $config['accept_schemes'],
+            )),
         ]));
 
         if (in_array(needle: 'basic', haystack: $config['accept_schemes'], strict: true)) {

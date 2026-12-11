@@ -10,6 +10,7 @@ use Jield\Twig\ModuleOptions;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 use Twig\Loader;
+use Webmozart\Assert\Assert;
 
 class ChainLoaderFactory implements FactoryInterface
 {
@@ -22,9 +23,12 @@ class ChainLoaderFactory implements FactoryInterface
         string $requestedName,
         ?array $options = null,
     ): Loader\ChainLoader {
+        if ($options !== null) {
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
         $moduleOptions = $options === null
             ? Service::get($container, ModuleOptions::class)
-            : new ModuleOptions(\Jield\Stdlib\Value::options($options));
+            : new ModuleOptions($options);
 
         // Setup loader
         $chain = new Loader\ChainLoader();

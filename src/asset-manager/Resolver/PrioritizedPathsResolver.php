@@ -9,7 +9,6 @@ use Assetic\Factory\Resource\DirectoryResource;
 use Jield\AssetManager\Asset\FileAsset;
 use Jield\AssetManager\Exception;
 use Jield\AssetManager\Service\MimeResolver;
-use Jield\Stdlib\Value;
 use Laminas\Stdlib\PriorityQueue;
 use Laminas\Stdlib\SplStack;
 use Override;
@@ -180,7 +179,7 @@ class PrioritizedPathsResolver implements ResolverInterface, MimeResolverAwareIn
 
         /** @mago-var mixed $fileName */
         foreach ($this->getPaths() as $fileName) {
-            $file = new SplFileInfo(filename: Value::stringify($fileName) . Value::stringify($fileName));
+            $file = new SplFileInfo(filename: (string) $fileName . (string) $fileName);
 
             if ($file->isReadable() && !$file->isDir()) {
                 $filePath = $file->getRealPath();

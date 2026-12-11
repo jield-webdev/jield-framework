@@ -37,7 +37,6 @@ use Jield\Mvc\SendResponseListener;
 use Jield\Mvc\View\Http\JsonStrategy;
 use Jield\Mvc\View\Model\JsonModel;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\AuthenticationService;
 use Laminas\Authentication\AuthenticationServiceInterface;
 use Laminas\ConfigAggregator\ConfigAggregator;
@@ -70,8 +69,9 @@ final class Module implements ConfigProviderInterface, BootstrapListenerInterfac
      */
     public function init($moduleManager): void
     {
+        /** @var \Laminas\EventManager\EventsCapableInterface $moduleManager */
         $this->getPrototypeRouteListener()->attach(events: Assert::isInstanceOf(
-            Value::call($moduleManager, 'getEventManager'),
+            $moduleManager->getEventManager(),
             \Laminas\EventManager\EventManagerInterface::class,
         ));
     }
@@ -83,13 +83,13 @@ final class Module implements ConfigProviderInterface, BootstrapListenerInterfac
     #[Override]
     public function onBootstrap(EventInterface|MvcEvent $e): void
     {
-        /** @mago-var mixed $app */
+        /** @var \Jield\Mvc\ApplicationInterface $app */
         $app = $e->getParam(name: 'application');
 
         /** @var ServiceManager $serviceManager */
-        $serviceManager = Value::call($app, 'getServiceManager');
+        $serviceManager = $app->getServiceManager();
         /** @var EventManager $eventManager */
-        $eventManager = Value::call($app, 'getEventManager');
+        $eventManager = $app->getEventManager();
 
         Service::get($serviceManager, \Jield\ApiTools\Versioning\AcceptListener::class)->attach($eventManager);
         Service::get($serviceManager, \Jield\ApiTools\Versioning\ContentTypeListener::class)->attach($eventManager);
@@ -186,7 +186,7 @@ final class Module implements ConfigProviderInterface, BootstrapListenerInterfac
         // Attach OptionsListener
         $optionsListener = Service::get($serviceManager, OptionsListener::class);
         $optionsListener->attach(Assert::isInstanceOf(
-            Value::call($app, 'getEventManager'),
+            $eventManager,
             \Laminas\EventManager\EventManagerInterface::class,
         ));
 

@@ -11,6 +11,7 @@ use Jield\Search\Solr\Expression\Exception\InvalidArgumentException;
 use Jield\Search\Solr\ExpressionInterface;
 use Jield\Search\Solr\Util;
 use Stringable;
+use Webmozart\Assert\Assert;
 
 use function array_filter;
 use function array_pop;
@@ -732,7 +733,7 @@ class ExpressionBuilder
         array $boostFields = [],
     ): ?ExpressionInterface {
         if ($searchQuery === null || in_array(trim($searchQuery), ['', '*', '*:*'], true)) {
-            return \Jield\Stdlib\Value::nullableInstance($this->all(), \Jield\Search\Solr\ExpressionInterface::class);
+            return Assert::nullOrIsInstanceOf($this->all(), \Jield\Search\Solr\ExpressionInterface::class);
         }
 
         // First, get the base search query expression

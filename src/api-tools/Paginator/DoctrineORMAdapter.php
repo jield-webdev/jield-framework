@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\ApiTools\Paginator;
 
 use Jield\ApiTools\Provider\ProviderInterface;
-use Jield\Stdlib\Value;
 use Laminas\Paginator\Adapter\AdapterInterface;
 use Override;
 
@@ -16,6 +15,7 @@ use function array_key_exists;
  */
 class DoctrineORMAdapter extends AbstractDoctrinePaginator implements AdapterInterface
 {
+    /** @var array<int, array<int, array>> */
     public array $cache = [];
 
     private ProviderInterface $provider;
@@ -55,7 +55,7 @@ class DoctrineORMAdapter extends AbstractDoctrinePaginator implements AdapterInt
             $results[] = $this->provider->generateArray($result);
         }
 
-        Value::setPath($this->cache, [$offset, $itemCountPerPage], $results);
+        $this->cache[$offset][$itemCountPerPage] = $results;
 
         return $results;
     }

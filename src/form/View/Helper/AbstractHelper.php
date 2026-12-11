@@ -8,7 +8,6 @@ use Jield\Form\ElementInterface;
 use Jield\Form\Exception\InvalidArgumentException;
 use Jield\Form\LabelAwareInterface;
 use Jield\Mvc\View\Helper\AbstractTranslatorHelper as BaseAbstractHelper;
-use Jield\Stdlib\Value;
 use Laminas\Escaper\Escaper;
 use Laminas\Escaper\Exception\RuntimeException as EscaperException;
 use Laminas\View\Helper\Doctype;
@@ -259,7 +258,7 @@ abstract class AbstractHelper extends BaseAbstractHelper
                 // @mago-expect lint:no-else-clause(1)
                 if (!$value) {
                     // Skip boolean attributes that expect empty string as false value
-                    if ('' === Value::accessible($this->booleanAttributes[$key])['off']) {
+                    if ('' === Assert::isArrayAccessible($this->booleanAttributes[$key])['off']) {
                         continue;
                     }
                 } elseif ($doctypeHelper->isHtml5() && !$doctypeHelper->isXhtml()) {
@@ -275,14 +274,25 @@ abstract class AbstractHelper extends BaseAbstractHelper
             try {
                 /** @mago-var mixed $escapedAttribute */
                 $escapedAttribute = $escapeAttr(value: $value);
-                $strings[] = sprintf('%s="%s"', Value::scalar($escape(value: $key)), Value::scalar($escapedAttribute));
+                $strings[] = sprintf(
+                    '%s="%s"',
+                    Assert::nullOrScalar($escape(value: $key)),
+                    $escapedAttribute instanceof \Stringable
+                        ? $escapedAttribute
+                        : Assert::nullOrScalar($escapedAttribute),
+                );
             } catch (EscaperException) {
                 // If an escaper exception happens, escape only the key, and use a blank value.
-                $strings[] = sprintf('%s=""', Value::scalar($escape(value: $key)));
+                $strings[] = sprintf('%s=""', Assert::nullOrScalar($escape(value: $key)));
             }
         }
 
-        return implode(separator: ' ', array: Value::scalars($strings));
+        return implode(separator: ' ', array: array_map(
+            static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value),
+            $strings,
+        ));
     }
 
     /**
@@ -445,11 +455,11 @@ abstract class AbstractHelper extends BaseAbstractHelper
             return Assert::string($value);
         }
 
-        $value = Value::truthy($value);
+        $value = (bool) $value;
         return Assert::string(
             $value
-                ? Value::accessible($this->booleanAttributes[$attribute])['on']
-                : Value::accessible($this->booleanAttributes[$attribute])['off'],
+                ? Assert::isArrayAccessible($this->booleanAttributes[$attribute])['on']
+                : Assert::isArrayAccessible($this->booleanAttributes[$attribute])['off'],
         );
     }
 
@@ -599,7 +609,7 @@ abstract class AbstractHelper extends BaseAbstractHelper
     {
         if (
             $element instanceof LabelAwareInterface
-            && Value::truthy($element->getLabelOption(key: 'disable_html_escape'))
+            && (bool) $element->getLabelOption(key: 'disable_html_escape')
         ) {
             return $label;
         }

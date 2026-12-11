@@ -11,7 +11,6 @@ use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\ModuleRouteListener;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Router\RouteParameters;
-use Jield\Stdlib\Value;
 use Laminas\Router\RouteStackInterface;
 use Traversable;
 use Webmozart\Assert\Assert;
@@ -66,7 +65,7 @@ class Url extends AbstractPlugin
         } else {
             /** @mago-var mixed $router */
             $router = $event->getParam('router', false);
-            /** @mago-var mixed $matches */
+            /** @var \Jield\Mvc\Router\RouteMatch|false|null $matches */
             $matches = $event->getParam('route-match', false);
         }
         if (!$router instanceof RouteStackInterface) {
@@ -83,8 +82,8 @@ class Url extends AbstractPlugin
                 throw new RuntimeException('No RouteMatch instance present');
             }
 
-            /** @mago-var mixed $route */
-            $route = Value::call($matches, 'getMatchedRouteName');
+            /** @var string|null $route */
+            $route = $matches->getMatchedRouteName();
 
             if ($route === null) {
                 throw new RuntimeException('RouteMatch does not contain a matched route name');
@@ -93,8 +92,8 @@ class Url extends AbstractPlugin
 
         RouteParameters::assertValid($params);
 
-        if ($reuseMatchedParams && Value::truthy($matches)) {
-            $routeMatchParams = Assert::isArray(Value::call($matches, 'getParams'));
+        if ($reuseMatchedParams && $matches) {
+            $routeMatchParams = Assert::isArray($matches->getParams());
 
             if (($routeMatchParams[ModuleRouteListener::ORIGINAL_CONTROLLER] ?? null) !== null) {
                 $routeMatchParams['controller'] = $routeMatchParams[ModuleRouteListener::ORIGINAL_CONTROLLER];

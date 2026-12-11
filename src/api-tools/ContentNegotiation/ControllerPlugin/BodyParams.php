@@ -7,7 +7,7 @@ namespace Jield\ApiTools\ContentNegotiation\ControllerPlugin;
 use Jield\ApiTools\ContentNegotiation\ParameterDataContainer;
 use Jield\Mvc\Controller\AbstractController;
 use Jield\Mvc\Controller\Plugin\AbstractPlugin;
-use Jield\Stdlib\Value;
+use Webmozart\Assert\Assert;
 
 class BodyParams extends AbstractPlugin
 {
@@ -18,7 +18,7 @@ class BodyParams extends AbstractPlugin
      */
     public function __invoke(): array
     {
-        $controller = $this->getController();
+        $controller = Assert::object($this->getController());
         if ($controller instanceof AbstractController) {
             /** @mago-var mixed $parameterData */
             $parameterData = $controller->getEvent()->getParam(name: 'LaminasContentNegotiationParameterData');
@@ -27,16 +27,17 @@ class BodyParams extends AbstractPlugin
             }
         }
 
-        if (!method_exists(object_or_class: Value::objectOrString($controller), method: 'getRequest')) {
+        if (!method_exists($controller, 'getRequest')) {
             return [];
         }
 
-        /** @mago-var mixed $request */
-        $request = Value::call($controller, 'getRequest');
-        if (!method_exists(object_or_class: Value::objectOrString($request), method: 'getPost')) {
+        $request = Assert::objectish($controller->getRequest());
+        if (!method_exists($request, 'getPost')) {
             return [];
         }
 
-        return \Webmozart\Assert\Assert::isArray(Value::call(Value::call($request, 'getPost'), 'toArray'));
+        /** @var \Laminas\Stdlib\ParametersInterface $params */
+        $params = Assert::object($request)->getPost();
+        return \Webmozart\Assert\Assert::isArray($params->toArray());
     }
 }

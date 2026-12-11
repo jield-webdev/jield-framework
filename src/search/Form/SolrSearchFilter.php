@@ -11,7 +11,6 @@ use Jield\Form\Fieldset;
 use Jield\Search\Enum\FacetFieldVisibilityEnum;
 use Jield\Search\Service\AbstractSearchService;
 use Jield\Search\ValueObject\FacetField;
-use Jield\Stdlib\Value;
 use Laminas\InputFilter\InputFilterProviderInterface;
 use RuntimeException;
 use Solarium\Component\Result\Facet\Field;
@@ -149,7 +148,11 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
         $multiOptions = [];
         /** @mago-var mixed $value */
         foreach ($field as $key => $value) {
-            $multiOptions[$key] = sprintf('%s <small class="text-muted">(%s)</small>', $key, Value::scalar($value));
+            $multiOptions[$key] = sprintf(
+                '%s <small class="text-muted">(%s)</small>',
+                $key,
+                $value instanceof \Stringable ? $value : Assert::nullOrScalar($value),
+            );
         }
 
         if ($facetField->getReverse()) {
@@ -231,11 +234,12 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
         }
 
         if (!!($submittedData['filter']['general'] ?? null)) {
-            /** @mago-var mixed $selectedValues */
-            $selectedValues = $submittedData['filter']['general'];
-            /** @mago-var mixed $value */
-            foreach (Assert::isIterable($selectedValues) as $value) {
-                $remainingValues = array_diff(Value::scalars($selectedValues), Value::scalars([$value]));
+            $selectedValues = array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value
+                instanceof \Stringable
+                    ? $value
+                    : Assert::nullOrScalar($value), Assert::isArray($submittedData['filter']['general']));
+            foreach ($selectedValues as $value) {
+                $remainingValues = array_diff($selectedValues, [$value]);
 
                 $data = [
                     'facet' => $submittedData['facet'],
@@ -279,12 +283,14 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
                 $values = array_map(callback: intval(...), array: explode(separator: ',', string: $values));
                 $valueText = sprintf('BETWEEN %s and %s', $values[0], $values[1] ?? '');
             } elseif ($facetField->isCheckboxMin()) {
-                $valueText = sprintf('AT LEAST %d', Value::scalar($values[0] ?? ''));
+                $valueText = sprintf('AT LEAST %d', Assert::nullOrScalar($values[0] ?? ''));
             } else {
-                $valueText = implode(
-                    separator: $facetData['andOr'] ?? false ? ' and ' : ' or ',
-                    array: Value::scalars($values),
-                );
+                $valueText = implode(separator: $facetData['andOr'] ?? false ? ' and ' : ' or ', array: array_map(
+                    static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                        ? $value
+                        : Assert::nullOrScalar($value),
+                    Assert::isArray($values),
+                ));
             }
 
             //Remaining facets are all facets where the current facet value is filtered out

@@ -84,7 +84,7 @@ class ResourceFactory
     /**
      * @throws \Throwable
      */
-    public function createCollectionFromMetadata(iterable $object, Metadata $metadata): Collection
+    public function createCollectionFromMetadata(array|\Traversable $object, Metadata $metadata): Collection
     {
         $halCollection = new Collection(collection: $object);
         $halCollection->setCollectionName(name: $metadata->getCollectionName());
@@ -98,10 +98,7 @@ class ResourceFactory
 
         $forceSelfLink = $metadata->getForceSelfLink();
         if ($forceSelfLink && !$links->has(relation: 'self') && ($metadata->hasUrl() || $metadata->hasRoute())) {
-            $link = $this->marshalLinkFromMetadata(
-                metadata: $metadata,
-                object: \Jield\Stdlib\Value::arrayOrObject($object),
-            );
+            $link = $this->marshalLinkFromMetadata(metadata: $metadata, object: $object);
             $links->idempotentAdd(link: $link);
         }
 

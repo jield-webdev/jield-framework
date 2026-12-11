@@ -10,7 +10,6 @@ use Jield\Mvc\Application;
 use Jield\Mvc\Controller\Plugin\AbstractPlugin;
 use Jield\Search\ValueObject\DateInterval;
 use Jield\Search\ValueObject\SearchFormResult;
-use Jield\Stdlib\Value;
 use Laminas\Http\Request;
 use Psr\Container\ContainerInterface;
 use Webmozart\Assert\Assert;
@@ -66,7 +65,7 @@ class GetFilter extends AbstractPlugin
         // If the form is submitted, refresh the URL
         if ($request->getQuery(name: 'query') !== null) {
             $this->filter->setQuery(query: Assert::nullOrString($request->getQuery(name: 'query')));
-            $this->filter->setFilter(filter: Value::toArray($request->getQuery(name: 'filter', default: [])));
+            $this->filter->setFilter(filter: (array) $request->getQuery(name: 'filter', default: []));
         }
 
         if (null !== $request->getQuery(name: 'facet')) {

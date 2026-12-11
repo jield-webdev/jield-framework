@@ -8,7 +8,6 @@ use Jield\Form\Element\MultiCheckbox;
 use Jield\Form\ElementInterface;
 use Jield\Form\LabelAwareInterface;
 use Jield\Form\View\Helper;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
@@ -44,7 +43,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
         $attributes = $element->getAttributes();
         $attributes['name'] = $name;
         $attributes['type'] = $this->getInputType();
-        $selectedOptions = Value::toArray($element->getValue());
+        $selectedOptions = (array) $element->getValue();
 
         $rendered = $this->renderOptions(
             element: $element,
@@ -107,8 +106,8 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
             $selected =
                 ($inputAttributes['selected'] ?? null) !== null
                 && $inputAttributes['type'] !== 'radio'
-                && Value::truthy($inputAttributes['selected']);
-            $disabled = ($inputAttributes['disabled'] ?? null) !== null && Value::truthy($inputAttributes['disabled']);
+                && (bool) $inputAttributes['selected'];
+            $disabled = ($inputAttributes['disabled'] ?? null) !== null && (bool) $inputAttributes['disabled'];
 
             if (is_scalar(value: $optionSpec)) {
                 $optionSpec = [
@@ -147,9 +146,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                 $selected = true;
             }
 
-            $elementId = md5(
-                string: (string) $element->getName() . Value::stringify($label) . Value::stringify($value),
-            );
+            $elementId = md5(string: (string) $element->getName() . (string) $label . (string) $value);
             $inputAttributes['class'] = 'form-check-input';
 
             if (count(value: $element->getMessages()) > 0) {
@@ -188,7 +185,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                 self::LABEL_PREPEND => sprintf(
                     $this->template,
                     $inlineClass,
-                    Value::scalar($label),
+                    $label instanceof \Stringable ? $label : Assert::nullOrScalar($label),
                     $labelOpen,
                     $input,
                     $labelClose,
@@ -198,7 +195,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                     $inlineClass,
                     $input,
                     $labelOpen,
-                    Value::scalar($label),
+                    $label instanceof \Stringable ? $label : Assert::nullOrScalar($label),
                     $labelClose,
                 ),
             };

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Jield\ApiTools\MvcAuth\Authorization;
 
-use Jield\Stdlib\Value;
+use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function is_array;
@@ -22,7 +22,7 @@ abstract class AclAuthorizationFactory
         // Determine whether we are whitelisting or blacklisting
         $denyByDefault = false;
         if (array_key_exists(key: 'deny_by_default', array: $config)) {
-            $denyByDefault = Value::truthy($config['deny_by_default']);
+            $denyByDefault = (bool) $config['deny_by_default'];
             unset($config['deny_by_default']);
         }
 
@@ -74,10 +74,8 @@ abstract class AclAuthorizationFactory
         // Add new resource to ACL
         /** @mago-var mixed $resource */
         $resource = $ruleSet['resource'];
-        $acl->addResource(Value::instanceOrString(
-            $ruleSet['resource'],
-            \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-        ));
+        Assert::true(is_string($resource) || $resource instanceof \Laminas\Permissions\Acl\Resource\ResourceInterface);
+        $acl->addResource($resource);
 
         // Deny guest specified privileges to resource
         /** @mago-var mixed $privileges */
@@ -88,6 +86,6 @@ abstract class AclAuthorizationFactory
             return;
         }
 
-        Value::call($acl, $grantType, ['guest', $resource, $privileges]);
+        $acl->$grantType('guest', $resource, $privileges);
     }
 }

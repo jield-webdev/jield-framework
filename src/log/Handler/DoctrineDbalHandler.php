@@ -6,10 +6,10 @@ namespace Jield\Log\Handler;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
-use Jield\Stdlib\Value;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
+use Webmozart\Assert\Assert;
 
 final class DoctrineDbalHandler extends AbstractProcessingHandler
 {
@@ -22,7 +22,7 @@ final class DoctrineDbalHandler extends AbstractProcessingHandler
         $level = match (true) {
             $level instanceof Level => $level,
             is_int($level) => Level::from($level),
-            default => Level::fromName(Value::oneOf(strtoupper($level), Level::NAMES)),
+            default => Level::fromName(Assert::oneOf(strtoupper($level), Level::NAMES)),
         };
         parent::__construct($level, $bubble);
     }

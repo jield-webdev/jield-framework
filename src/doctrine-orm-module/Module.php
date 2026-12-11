@@ -9,7 +9,6 @@ use Jield\ModuleManager\Feature\ControllerProviderInterface;
 use Jield\ModuleManager\Feature\DependencyIndicatorInterface;
 use Jield\ModuleManager\Feature\InitProviderInterface;
 use Jield\ModuleManager\ModuleManagerInterface;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface;
 use Webmozart\Assert\Assert;
 
@@ -29,11 +28,11 @@ final class Module implements
             'doctrine',
             'loadCli.post',
             listener: /** @throws \ReflectionException */ static function (EventInterface $event): void {
-                Value::call(
-                    Value::call($event->getParam(name: 'ServiceManager'), 'get', [CliConfigurator::class]),
-                    'configure',
-                    [$event->getTarget()],
-                );
+                /** @var \Psr\Container\ContainerInterface $services */
+                $services = $event->getParam(name: 'ServiceManager');
+                /** @var \Symfony\Component\Console\Application $cli */
+                $cli = $event->getTarget();
+                \Jield\Stdlib\Service::get($services, CliConfigurator::class)->configure($cli);
             },
             priority: 1,
         );

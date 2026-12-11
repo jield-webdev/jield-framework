@@ -9,7 +9,7 @@ use IntlDateFormatter;
 use Jield\Form\Element\DateTimeSelect as DateTimeSelectElement;
 use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
-use Jield\Stdlib\Value;
+use Webmozart\Assert\Assert;
 
 use function array_diff;
 use function array_intersect;
@@ -135,7 +135,7 @@ class FormDateTimeSelect extends AbstractFormDateSelect
         $data = [];
         $data[$pattern['day']] = $selectHelper->render(element: $dayElement);
         $data[$pattern['month']] = $selectHelper->render(element: $monthElement);
-        $data[Value::key($pattern['year'])] = $selectHelper->render(element: $yearElement);
+        $data[Assert::validArrayKey($pattern['year'])] = $selectHelper->render(element: $yearElement);
         $data[$pattern['hour']] = $selectHelper->render(element: $hourElement);
         $data[$pattern['minute']] = $selectHelper->render(element: $minuteElement);
 
@@ -163,7 +163,7 @@ class FormDateTimeSelect extends AbstractFormDateSelect
         foreach ($pattern as $key => $value) {
             // Delimiter
             if (is_numeric(value: $key)) {
-                $markup .= Value::stringify($value);
+                $markup .= (string) $value;
                 continue;
             }
             $markup .= $data[$value];

@@ -6,7 +6,6 @@ namespace Jield\Authorize\Factory;
 
 use Jield\Authorize\Config;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Cache\Service\StorageAdapterFactoryInterface;
 use Laminas\Cache\Storage\StorageInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
@@ -34,7 +33,7 @@ class CacheFactory implements FactoryInterface
 
         $plugins = [];
         /** @mago-var mixed $plugin */
-        foreach (Assert::isIterable(Value::accessible($cacheOptions)['plugins']) as $plugin) {
+        foreach (Assert::isIterable(Assert::isArrayAccessible($cacheOptions)['plugins']) as $plugin) {
             $plugins[] = is_array(value: $plugin)
                 ? $plugin
                 : [
@@ -43,7 +42,9 @@ class CacheFactory implements FactoryInterface
         }
 
         $configuration = [
-            'adapter' => Assert::stringNotEmpty(Value::path($cacheOptions, ['adapter', 'name'])),
+            'adapter' => Assert::stringNotEmpty(
+                Assert::isArrayAccessible(Assert::isArrayAccessible($cacheOptions)['adapter'])['name'],
+            ),
             'options' => $cacheOptions['options'] ?? [],
             'plugins' => $plugins,
         ];

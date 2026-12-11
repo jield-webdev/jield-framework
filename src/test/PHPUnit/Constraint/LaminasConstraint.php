@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Test\PHPUnit\Constraint;
 
-use Jield\Stdlib\Value;
 use Jield\Test\PHPUnit\Controller\AbstractControllerTestCase;
 use Jield\Test\PHPUnit\FailureMessage;
 use Override;
@@ -57,10 +56,10 @@ abstract class LaminasConstraint extends Constraint
         /** @mago-var mixed $controllerIdentifier */
         $controllerIdentifier = Assert::notNull($routeMatch)->getParam('controller');
 
-        /** @mago-var mixed $controllerManager */
+        /** @var \Jield\Mvc\Controller\ControllerManager $controllerManager */
         $controllerManager = $this->activeTestCase->getApplicationServiceLocator()->get('ControllerManager');
 
-        return Assert::string(Value::call($controllerManager, 'get', [$controllerIdentifier])::class);
+        return Assert::string($controllerManager->get(Assert::string($controllerIdentifier))::class);
     }
 
     /**

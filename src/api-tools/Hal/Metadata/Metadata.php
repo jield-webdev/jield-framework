@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\ApiTools\Hal\Metadata;
 
 use Jield\ApiTools\Hal\Exception;
-use Jield\Stdlib\Value;
 use Laminas\Hydrator\ExtractionInterface;
 use Laminas\Hydrator\HydratorPluginManager;
 use Laminas\Hydrator\HydratorPluginManagerInterface;
@@ -167,6 +166,7 @@ class Metadata
                 continue;
             }
 
+            /** @mago-var string $method */
             $method = 'set' . $filteredKey;
             if (!method_exists(object_or_class: $this, method: $method)) {
                 throw new Exception\InvalidArgumentException(message: sprintf(
@@ -175,7 +175,7 @@ class Metadata
                     $key,
                 ));
             }
-            Value::call($this, $method, [$value], scope: self::class);
+            $this->$method($value);
         }
 
         if (is_string(value: $legacyIdentifierName)) {
@@ -366,7 +366,7 @@ class Metadata
                 /** @mago-var mixed $hydrator */
                 $hydrator = $this->hydrators->get($hydrator);
             } elseif (class_exists(class: $hydrator)) {
-                $hydrator = Value::instantiate($hydrator);
+                $hydrator = new \ReflectionClass(Assert::objectish($hydrator))->newInstance();
             }
         }
 
@@ -376,7 +376,7 @@ class Metadata
 
             throw new Exception\InvalidArgumentException(message: sprintf(
                 'Hydrator class must implement Laminas\Hydrator\ExtractionInterface; received "%s"',
-                Value::scalar($type),
+                Assert::string($type),
             ));
         }
 

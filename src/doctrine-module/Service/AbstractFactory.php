@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace DoctrineModule\Service;
 
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\Stdlib\AbstractOptions;
 use Psr\Container\ContainerInterface;
@@ -59,12 +58,12 @@ abstract class AbstractFactory implements FactoryInterface
         /** @mago-var mixed $options */
         $options = $container->get('config');
         /** @mago-var mixed $options */
-        $options = Value::accessible($options)['doctrine'];
+        $options = Assert::isArrayAccessible($options)['doctrine'];
 
         $mappingType = $this->getMappingType();
         if ($mappingType !== '' && $mappingType !== '0') {
             /** @mago-var mixed $options */
-            $options = Value::accessible($options)[$mappingType];
+            $options = Assert::isArrayAccessible($options)[$mappingType];
         }
 
         /** @mago-var mixed $options */
@@ -81,7 +80,7 @@ abstract class AbstractFactory implements FactoryInterface
         $optionsClass = $this->getOptionsClass();
 
         return Assert::isInstanceOf(
-            Value::instantiate($optionsClass, [$options]),
+            new \ReflectionClass(Assert::objectish($optionsClass))->newInstance($options),
             \Laminas\Stdlib\AbstractOptions::class,
         );
     }

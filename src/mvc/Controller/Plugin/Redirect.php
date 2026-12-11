@@ -8,7 +8,6 @@ use Jield\Mvc\Exception;
 use Jield\Mvc\Exception\DomainException;
 use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
 use Laminas\Http\Response;
 use Webmozart\Assert\Assert;
 
@@ -38,14 +37,12 @@ class Redirect extends AbstractPlugin
             throw new DomainException('Redirect plugin requires a controller that defines the plugin() method');
         }
 
-        /** @mago-var mixed $urlPlugin */
+        /** @var Url $urlPlugin */
         $urlPlugin = $controller->plugin('url');
 
-        /** @mago-var mixed $url */
-        /** @mago-var mixed $url */
         $url = is_scalar($options)
-            ? Value::call($urlPlugin, 'fromRoute', [$route, $params, $options])
-            : Value::call($urlPlugin, 'fromRoute', [$route, $params, $options, $reuseMatchedParams]);
+            ? $urlPlugin->fromRoute($route, $params, $options)
+            : $urlPlugin->fromRoute($route, $params, $options, $reuseMatchedParams);
 
         return $this->toUrl(Assert::string($url));
     }

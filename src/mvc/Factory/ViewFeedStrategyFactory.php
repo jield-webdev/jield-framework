@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\Factory;
 
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 class ViewFeedStrategyFactory implements FactoryInterface
 {
@@ -34,6 +34,6 @@ class ViewFeedStrategyFactory implements FactoryInterface
 
         /** @mago-var mixed $renderer */
         $renderer = $container->get('ViewFeedRenderer');
-        return Value::instantiate($strategyClass, [$renderer]);
+        return new \ReflectionClass(Assert::classExists($strategyClass))->newInstance($renderer);
     }
 }

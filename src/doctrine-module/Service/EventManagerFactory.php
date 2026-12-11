@@ -8,9 +8,9 @@ use Doctrine\Common\EventManager;
 use Doctrine\Common\EventSubscriber;
 use DoctrineModule\Options\EventManager as EventManagerOptions;
 use InvalidArgumentException;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Webmozart\Assert\Assert;
 
 use function class_exists;
 use function gettype;
@@ -56,7 +56,7 @@ final class EventManagerFactory extends AbstractFactory
                     /** @mago-var mixed $subscriber */
                     $subscriber = $container->get($subscriber);
                 } elseif (class_exists(class: $subscriber)) {
-                    $subscriber = Value::instantiate($subscriber);
+                    $subscriber = new \ReflectionClass(Assert::objectish($subscriber))->newInstance();
                 }
             }
 

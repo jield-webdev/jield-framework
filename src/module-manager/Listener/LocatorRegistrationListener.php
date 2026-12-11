@@ -8,7 +8,6 @@ use Jield\ModuleManager\ModuleEvent;
 use Jield\ModuleManager\ModuleManager;
 use Jield\Mvc\Application;
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\EventManager\ListenerAggregateInterface;
 use Laminas\EventManager\ListenerAggregateTrait;
@@ -41,16 +40,16 @@ class LocatorRegistrationListener extends AbstractListener implements ListenerAg
      */
     public function onLoadModules(ModuleEvent $e): void
     {
+        /** @var ModuleManager $moduleManager */
         $moduleManager = $e->getTarget();
-        /** @mago-var mixed $events */
-        $events = Value::call(Value::call(Assert::object($moduleManager), 'getEventManager'), 'getSharedManager');
+        $events = $moduleManager->getEventManager()->getSharedManager();
 
         if (!$events) {
             return;
         }
 
         // Shared instance for module manager
-        Value::call($events, 'attach', [
+        $events->attach(
             Application::class,
             ModuleManager::EVENT_BOOTSTRAP,
             static function (MvcEvent $e) use ($moduleManager): void {
@@ -65,19 +64,14 @@ class LocatorRegistrationListener extends AbstractListener implements ListenerAg
                 }
             },
             1000,
-        ]);
+        );
 
         if (!$this->modules) {
             return;
         }
 
         // Attach to the bootstrap event if there are modules we need to process
-        Value::call($events, 'attach', [
-            Application::class,
-            ModuleManager::EVENT_BOOTSTRAP,
-            $this->onBootstrap(...),
-            1000,
-        ]);
+        $events->attach(Application::class, ModuleManager::EVENT_BOOTSTRAP, $this->onBootstrap(...), 1000);
     }
 
     /**
@@ -95,9 +89,8 @@ class LocatorRegistrationListener extends AbstractListener implements ListenerAg
 
         /** @mago-var mixed $module */
         foreach ($this->modules as $module) {
-            /** @mago-var mixed $moduleClassName */
-            $moduleClassName = $module::class;
-            if (!$services->has(Value::classString($moduleClassName))) {
+            $moduleClassName = Assert::object($module)::class;
+            if (!$services->has($moduleClassName)) {
                 $services->setService(name: Assert::string($moduleClassName), service: $module);
             }
         }

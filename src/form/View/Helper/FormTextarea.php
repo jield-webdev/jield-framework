@@ -6,6 +6,7 @@ namespace Jield\Form\View\Helper;
 
 use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
+use Webmozart\Assert\Assert;
 
 use function sprintf;
 
@@ -75,7 +76,7 @@ class FormTextarea extends AbstractHelper
         return sprintf(
             '<textarea %s>%s</textarea>',
             $this->createAttributesString(attributes: $attributes),
-            \Jield\Stdlib\Value::scalar($escapeHtml(value: $content)),
+            Assert::nullOrScalar($escapeHtml(value: $content)),
         );
     }
 }

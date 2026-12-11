@@ -7,7 +7,6 @@ namespace Jield\ApiTools\ContentNegotiation\ControllerPlugin;
 use Jield\ApiTools\ContentNegotiation\ParameterDataContainer;
 use Jield\Mvc\Controller\AbstractController;
 use Jield\Mvc\Controller\Plugin\AbstractPlugin;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 class BodyParam extends AbstractPlugin
@@ -19,7 +18,7 @@ class BodyParam extends AbstractPlugin
      */
     public function __invoke(?string $param = null, mixed $default = null): mixed
     {
-        $controller = $this->getController();
+        $controller = Assert::object($this->getController());
         if ($controller instanceof AbstractController) {
             /** @mago-var mixed $parameterData */
             $parameterData = $controller->getEvent()->getParam(name: 'LaminasContentNegotiationParameterData');
@@ -28,16 +27,15 @@ class BodyParam extends AbstractPlugin
             }
         }
 
-        if (!method_exists(object_or_class: Value::objectOrString($controller), method: 'getRequest')) {
+        if (!method_exists($controller, 'getRequest')) {
             return $default;
         }
 
-        /** @mago-var mixed $request */
-        $request = Value::call($controller, 'getRequest');
-        if (!method_exists(object_or_class: Value::objectOrString($request), method: 'getPost')) {
+        $request = Assert::objectish($controller->getRequest());
+        if (!method_exists($request, 'getPost')) {
             return $default;
         }
 
-        return Value::call($request, 'getPost', ['name' => $param, 'default' => $default]);
+        return Assert::object($request)->getPost(name: $param, default: $default);
     }
 }

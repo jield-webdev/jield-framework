@@ -52,7 +52,7 @@ class ObjectRepositoryRoleProviderFactory implements FactoryInterface
         /** @var ObjectManager $objectManager */
         $objectManager = $container->get(Assert::string($providerConfig['object_manager']));
 
-        return new ObjectRepositoryProvider(objectRepository: $objectManager->getRepository(className: \Jield\Stdlib\Value::classString(
+        return new ObjectRepositoryProvider(objectRepository: $objectManager->getRepository(className: Assert::classExists(
             $providerConfig['role_entity_class'],
         )));
     }

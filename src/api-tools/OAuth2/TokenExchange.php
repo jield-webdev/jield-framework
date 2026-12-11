@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jield\ApiTools\OAuth2;
 
 use OAuth2\Encryption\Jwt;
+use Webmozart\Assert\Assert;
 
 // Preserve the existing public API and the state and operations that implement it.
 // @mago-expect lint:cyclomatic-complexity(1)
@@ -76,7 +77,7 @@ final readonly class TokenExchange
             throw new EntraException('invalid_grant', 'Entra access token has expired');
         }
         $id = bin2hex(random_bytes(32));
-        $scope = implode(' ', \Jield\Stdlib\Value::scalars($scopes));
+        $scope = implode(' ', array_map(Assert::nullOrScalar(...), $scopes));
         $token = new Jwt()->encode(
             payload: [
                 'id' => $id,

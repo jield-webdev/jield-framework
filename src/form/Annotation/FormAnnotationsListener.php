@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Jield\Form\Annotation;
 
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface;
 use Laminas\EventManager\EventManagerInterface;
+use Webmozart\Assert\Assert;
 
 /**
  * Default listeners for form annotations
@@ -61,9 +61,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['attributes'], $annotation->getAttributes());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['attributes'] = $annotation->getAttributes();
     }
 
     /**
@@ -79,9 +78,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['flags'], $annotation->getFlags());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['flags'] = $annotation->getFlags();
     }
 
     /**
@@ -97,9 +95,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['hydrator'], $annotation->getHydratorSpecification());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['hydrator'] = $annotation->getHydratorSpecification();
     }
 
     /**
@@ -115,9 +112,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['input_filter'], $annotation->getInputFilter());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['input_filter'] = $annotation->getInputFilter();
     }
 
     /**
@@ -133,9 +129,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['object'], $annotation->getInstance());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['object'] = $annotation->getInstance();
     }
 
     /**
@@ -151,9 +146,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['options'], $annotation->getOptions());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['options'] = $annotation->getOptions();
     }
 
     /**
@@ -169,9 +163,8 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['type'], $annotation->getType());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['type'] = $annotation->getType();
     }
 
     /**
@@ -187,8 +180,7 @@ final class FormAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $formSpec */
-        $formSpec = $e->getParam('formSpec');
-        Value::setPath($formSpec, ['validation_group'], $annotation->getValidationGroup());
+        $formSpec = Assert::isArrayAccessible($e->getParam('formSpec', []));
+        $formSpec['validation_group'] = $annotation->getValidationGroup();
     }
 }

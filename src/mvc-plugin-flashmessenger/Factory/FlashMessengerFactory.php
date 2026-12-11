@@ -8,7 +8,6 @@ use Jield\Mvc\Controller\PluginManager;
 use Jield\Mvc\Plugin\FlashMessenger\View\Helper\FlashMessenger;
 use Jield\Mvc\Plugin\FlashMessenger\View\Helper\FlashMessengerNamespace;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 
@@ -26,7 +25,7 @@ class FlashMessengerFactory implements FactoryInterface
         /** @mago-var mixed $config */
         $config = $container->get('config');
         if (($config['view_helper_config']['flashmessenger'] ?? null) !== null) {
-            $configHelper = Value::toArray($config['view_helper_config']['flashmessenger']);
+            $configHelper = (array) $config['view_helper_config']['flashmessenger'];
             return $this->createHelperWithActualConfig(flashMessenger: $flashMessenger, configHelper: $configHelper);
         }
 

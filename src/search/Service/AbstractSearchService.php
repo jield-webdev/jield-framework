@@ -12,7 +12,6 @@ use Jield\Search\Entity\HasSearchInterface;
 use Jield\Search\Solr\QueryBuilder;
 use Jield\Search\ValueObject\FacetField;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Translator\TranslatorInterface;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -85,33 +84,39 @@ abstract class AbstractSearchService implements SearchServiceInterface
             $prefix = $this->config['solr']['prefix'] ?? '';
             $connection = static::SOLR_CONNECTION;
             if ($prefix) {
-                $connection = sprintf('%s_%s', Value::scalar($prefix), $connection);
+                $connection = sprintf(
+                    '%s_%s',
+                    $prefix instanceof \Stringable ? $prefix : Assert::nullOrScalar($prefix),
+                    $connection,
+                );
             }
 
             $this->connection = $connection;
 
-            /** @mago-var mixed $params */
-            $params = $this->config['solr']['connection'][$connection] ?? [];
+            $params = Assert::isArray($this->config['solr']['connection'][$connection] ?? []);
+            $endpoint = Assert::isArrayAccessible($params['endpoint'] ?? []);
+            $server = Assert::isArrayAccessible($endpoint['server'] ?? []);
 
             //Only change the core when this is different from the already given core
-            if (($params['endpoint']['server']['core'] ?? null) === null) {
-                Value::setPath($params, ['endpoint', 'server', 'core'], $connection);
-            }
+            $server['core'] ??= $connection;
 
             if (($this->config['solr']['host'] ?? null) !== null) {
-                Value::setPath($params, ['endpoint', 'server', 'host'], $this->config['solr']['host']);
+                $server['host'] = $this->config['solr']['host'];
             }
 
             if (($this->config['solr']['username'] ?? null) !== null) {
-                Value::setPath($params, ['endpoint', 'server', 'username'], $this->config['solr']['username']);
-                Value::setPath($params, ['endpoint', 'server', 'password'], $this->config['solr']['password']);
+                $server['username'] = $this->config['solr']['username'];
+                $server['password'] = $this->config['solr']['password'];
             }
+
+            $endpoint['server'] = $server;
+            $params['endpoint'] = $endpoint;
 
             $adapter = new Http();
 
             if (
                 ($this->config['solr']['timeout'] ?? null) !== null
-                && Value::truthy($this->config['solr']['timeout'])
+                && (bool) $this->config['solr']['timeout']
             ) {
                 $adapter->setTimeout(timeoutInSeconds: (int) $this->config['solr']['timeout']);
             }
@@ -333,15 +338,27 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
         $searchIndexIds = $this->findAllIdsFromSearchIndex(entity: $entity);
 
-        $toBeDeletedItemsInSearchIndex = array_diff(Value::scalars($searchIndexIds), Value::scalars($databaseIds));
+        $toBeDeletedItemsInSearchIndex = array_diff(
+            array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value), $searchIndexIds),
+            array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value), $databaseIds),
+        );
 
         $update = $this->getSolrClient()->createUpdate();
         foreach ($toBeDeletedItemsInSearchIndex as $remainderId) {
             /**
              * To be able to delete by id we need to reconstruct the resource id, therefore we create a new entity
              */
-            $entity = Assert::isInstanceOf(Value::instantiate($entity), HasSearchInterface::class);
-            Value::call($entity, 'setId', [$remainderId]);
+            $entity = Assert::isInstanceOf(new ($entity::class)(), HasSearchInterface::class);
+            if (!is_callable([$entity, 'setId'])) {
+                throw new \TypeError(sprintf('Method %s::setId is not callable.', $entity::class));
+            }
+            // Reconstructing the ID requires a setter on the configured entity.
+            // @mago-expect analysis:non-existent-method
+            $entity->setId($remainderId);
 
             $update->addDeleteById(id: $entity->getResourceId());
             $output->writeln(messages: sprintf(
@@ -434,7 +451,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
     protected function findSliced(string $entity, int $limit, int $offset, array $criteria = []): array
     {
         return $this->entityManager->getRepository(className: $entity)->findBy(
-            criteria: Value::stringKeyedArray($criteria),
+            criteria: array_combine(array_map(Assert::string(...), array_keys($criteria)), $criteria),
             orderBy: ['id' => Order::Descending->value],
             limit: $limit,
             offset: $offset,
@@ -457,7 +474,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
                 if (($response->responseHeader ?? null) !== null) {
                     $output->writeln(messages: sprintf(
                         '<error>Solr HTTP response code: %s</error>',
-                        Value::scalar(Assert::isInstanceOf(
+                        Assert::nullOrScalar(Assert::isInstanceOf(
                             Assert::isInstanceOf($response, stdClass::class)->responseHeader,
                             stdClass::class,
                         )->status),
@@ -466,7 +483,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
                 if (($response->error ?? null) !== null) {
                     $output->writeln(messages: sprintf(
                         '<error>Solr error message: %s</error>',
-                        Value::scalar(Assert::isInstanceOf(
+                        Assert::nullOrScalar(Assert::isInstanceOf(
                             Assert::isInstanceOf($response, stdClass::class)->error,
                             stdClass::class,
                         )->msg),
@@ -512,7 +529,14 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
         $searchIndexIds = $this->findAllIdsFromSearchIndex(entity: $entity);
 
-        $toBeAddedItemsInSearchIndex = array_diff(Value::scalars($databaseIds), Value::scalars($searchIndexIds));
+        $toBeAddedItemsInSearchIndex = array_diff(
+            array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value), $databaseIds),
+            array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value), $searchIndexIds),
+        );
 
         if (count(value: $toBeAddedItemsInSearchIndex) > 200) {
             $output->writeln(messages: sprintf(
@@ -565,7 +589,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
     {
         Assert::notNull($this->query)->addFilterQuery(filterQuery: [
             'key' => $key,
-            'query' => Value::stringify($key) . ':(' . Value::stringify($value) . ')',
+            'query' => (string) $key . ':(' . (string) $value . ')',
             'tag' => $key,
         ]);
     }
@@ -622,12 +646,11 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
             //When we have an AND we need all values
             if (($facet['andOr'] ?? null) !== null && $facet['andOr'] === 'and') {
-                /** @mago-var mixed $value */
                 foreach (Assert::isIterable($facet['values']) as $value) {
                     $this->addFilterQueryFromFacet(
                         key: $key++,
                         field: Assert::string($field),
-                        value: Value::arrayOrIntOrString($value),
+                        value: is_array($value) || is_int($value) ? $value : Assert::string($value),
                         exclude: ($facet['yesNo'] ?? null) !== null && $facet['yesNo'] === 'no',
                         and: true,
                     );
@@ -636,10 +659,12 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
             //An or is just to put all values in the result
             if (($facet['andOr'] ?? null) === null) {
+                $value = $facet['values'];
+                Assert::true(is_array($value) || is_int($value) || is_string($value));
                 $this->addFilterQueryFromFacet(
                     key: $key++,
                     field: Assert::string($field),
-                    value: Value::arrayOrIntOrString($facet['values']),
+                    value: $value,
                     exclude: ($facet['yesNo'] ?? null) !== null && $facet['yesNo'] === 'no',
                 );
             }
@@ -669,7 +694,12 @@ abstract class AbstractSearchService implements SearchServiceInterface
                 //Take the last element of the array
                 /** @mago-var mixed $value */
                 $value = $value[0] ?? '';
-                $query = sprintf('%s%s:[%d TO *]', $exclude ? '-' : '', $field, Value::scalar($value));
+                $query = sprintf(
+                    '%s%s:[%d TO *]',
+                    $exclude ? '-' : '',
+                    $field,
+                    $value instanceof \Stringable ? $value : Assert::nullOrScalar($value),
+                );
                 break;
             case !$facetField->isSlider():
                 if (is_string(value: $value)) {
@@ -771,7 +801,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
         // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(1)
         if (count($result) === 0) {
-            $entity = Assert::isInstanceOf(Value::instantiate($entity), HasSearchInterface::class);
+            $entity = Assert::isInstanceOf(new ($entity::class)(), HasSearchInterface::class);
 
             $output->writeln(messages: sprintf('<comment>Test with empty object %s</comment>', $entity::class));
 
@@ -803,8 +833,8 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
             $output->writeln(messages: sprintf(
                 '<error>Error updating %s: %s</error>',
-                Value::scalar($entity::class),
-                Value::scalar(Assert::isInstanceOf(
+                $entity::class,
+                Assert::nullOrScalar(Assert::isInstanceOf(
                     Assert::isInstanceOf($response, stdClass::class)->error,
                     stdClass::class,
                 )->msg),

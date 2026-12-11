@@ -7,6 +7,7 @@ namespace Jield\ApiTools\Hal\Factory;
 use Jield\ApiTools\Hal\RendererOptions;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function is_array;
 
@@ -31,6 +32,7 @@ class RendererOptionsFactory
             $rendererConfig['render_embedded_entities'] = $rendererConfig['render_embedded_resources'];
         }
 
-        return new RendererOptions(options: \Jield\Stdlib\Value::options($rendererConfig));
+        $rendererConfig = array_combine(array_map(Assert::string(...), array_keys($rendererConfig)), $rendererConfig);
+        return new RendererOptions(options: $rendererConfig);
     }
 }

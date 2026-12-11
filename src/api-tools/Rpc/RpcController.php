@@ -9,7 +9,6 @@ use Exception;
 use Jield\Mvc\Controller\AbstractActionController as BaseAbstractActionController;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\View\Model\JsonModel;
-use Jield\Stdlib\Value;
 use Override;
 use Webmozart\Assert\Assert;
 
@@ -39,11 +38,11 @@ final class RpcController extends BaseAbstractActionController
     {
         $routeMatch = $e->getRouteMatch();
 
-        /** @mago-var mixed $contentNegotiationParams */
+        /** @var \Jield\ApiTools\ContentNegotiation\ParameterDataContainer|null $contentNegotiationParams */
         $contentNegotiationParams = $e->getParam(name: 'LaminasContentNegotiationParameterData');
         /** @mago-var mixed $routeParameters */
         $routeParameters = $contentNegotiationParams
-            ? Value::call($contentNegotiationParams, 'getRouteParams')
+            ? $contentNegotiationParams->getRouteParams()
             : Assert::notNull($routeMatch)->getParams();
 
         $parameterMatcher = new ParameterMatcher(mvcEvent: $e);

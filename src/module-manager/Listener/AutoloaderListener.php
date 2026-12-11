@@ -7,7 +7,7 @@ namespace Jield\ModuleManager\Listener;
 use Jield\ModuleManager\Feature\AutoloaderProviderInterface;
 use Jield\ModuleManager\Loader\AutoloaderFactory;
 use Jield\ModuleManager\ModuleEvent;
-use Jield\Stdlib\Value;
+use Webmozart\Assert\Assert;
 
 use function method_exists;
 
@@ -18,15 +18,15 @@ class AutoloaderListener extends AbstractListener
      */
     public function __invoke(ModuleEvent $e): void
     {
-        $module = $e->getModule();
+        $module = Assert::object($e->getModule());
         if (
             !$module instanceof AutoloaderProviderInterface
-            && !method_exists(object_or_class: Value::objectOrString($module), method: 'getAutoloaderConfig')
+            && !method_exists($module, 'getAutoloaderConfig')
         ) {
             return;
         }
         /** @mago-var mixed $autoloaderConfig */
-        $autoloaderConfig = Value::call($module, 'getAutoloaderConfig');
+        $autoloaderConfig = $module->getAutoloaderConfig();
         AutoloaderFactory::factory($autoloaderConfig);
     }
 }

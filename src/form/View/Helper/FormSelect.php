@@ -9,6 +9,7 @@ use Jield\Form\Element\Select as SelectElement;
 use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
 use Stringable;
+use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function array_map;
@@ -218,7 +219,7 @@ class FormSelect extends AbstractHelper
             $optionStrings[] = sprintf(
                 $template,
                 $this->createAttributesString(attributes: $attributes),
-                \Jield\Stdlib\Value::scalar($escapeHtml(value: $label)),
+                Assert::nullOrScalar($escapeHtml(value: $label)),
             );
         }
 

@@ -8,7 +8,6 @@ use Jield\ModuleManager\Feature\BootstrapListenerInterface;
 use Jield\ModuleManager\ModuleEvent;
 use Jield\ModuleManager\ModuleManager;
 use Jield\Mvc\Application;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function method_exists;
@@ -23,20 +22,18 @@ class OnBootstrapListener extends AbstractListener
         $module = $e->getModule();
         if (
             !$module instanceof BootstrapListenerInterface
-            && !method_exists(object_or_class: Value::objectOrString($module), method: 'onBootstrap')
+            && !method_exists(object_or_class: Assert::objectish($module), method: 'onBootstrap')
         ) {
             return;
         }
 
+        /** @var ModuleManager $moduleManager */
         $moduleManager = $e->getTarget();
-        /** @mago-var mixed $events */
-        $events = Value::call(Assert::object($moduleManager), 'getEventManager');
-        /** @mago-var mixed $sharedEvents */
-        $sharedEvents = Value::call($events, 'getSharedManager');
-        Value::call($sharedEvents, 'attach', [
+        $sharedEvents = Assert::notNull($moduleManager->getEventManager()->getSharedManager());
+        $sharedEvents->attach(
             Application::class,
             ModuleManager::EVENT_BOOTSTRAP,
-            [$module, 'onBootstrap'],
-        ]);
+            Assert::isCallable([$module, 'onBootstrap']),
+        );
     }
 }

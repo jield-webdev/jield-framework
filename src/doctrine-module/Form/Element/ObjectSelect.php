@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DoctrineModule\Form\Element;
 
 use Jield\Form\Element\Select as SelectElement;
-use Jield\Stdlib\Value;
 use Laminas\Stdlib\ArrayUtils;
 use Override;
 use Traversable;
@@ -55,7 +54,7 @@ class ObjectSelect extends SelectElement
                 return parent::setValue(value: []);
             }
             if (!is_array(value: $value)) {
-                $value = Value::toArray($value);
+                $value = (array) $value;
                 return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
             }
             return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));

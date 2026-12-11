@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DoctrineModule\Validator;
 
 use Override;
+use Webmozart\Assert\Assert;
 
 use function is_object;
 
@@ -28,7 +29,11 @@ class NoObjectExists extends ObjectExists
     public function isValid($value): bool
     {
         $cleanedValue = $this->cleanSearchValue(value: $value);
-        $match = $this->objectRepository->findOneBy(criteria: \Jield\Stdlib\Value::stringKeyedArray($cleanedValue));
+        $cleanedValue = Assert::isArray($cleanedValue);
+        $match = $this->objectRepository->findOneBy(criteria: array_combine(
+            array_map(Assert::string(...), array_keys($cleanedValue)),
+            $cleanedValue,
+        ));
 
         if (is_object(value: $match)) {
             $this->error(messageKey: self::ERROR_OBJECT_FOUND, value: $value);

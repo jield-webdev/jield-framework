@@ -10,7 +10,6 @@ use Jield\Form\Fieldset;
 use Jield\Form\FieldsetInterface;
 use Jield\Form\Form;
 use Jield\Search\ValueObject\FacetField;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function implode;
@@ -60,15 +59,12 @@ class FilterColumnElement extends FormElement
      */
     private function appendScript(): void
     {
-        Value::call($this->getContainer(containerName: self::HEADSCRIPT), 'appendFile', [
-            'assets/js/jield-bootstrap5/filter-column.js',
-            ['type' => 'text/javascript'] + [],
-        ]);
-        Value::call(
-            $this->getContainer(containerName: self::HEADLINK),
-            'appendStylesheet',
-            ['assets/css/jield-bootstrap5/filter-column.css'],
-        );
+        /** @var \Laminas\View\Helper\HeadScript $headScript */
+        $headScript = $this->getContainer(self::HEADSCRIPT);
+        $headScript->appendFile('assets/js/jield-bootstrap5/filter-column.js', ['type' => 'text/javascript']);
+        /** @var \Laminas\View\Helper\HeadLink $headLink */
+        $headLink = $this->getContainer(self::HEADLINK);
+        $headLink->appendStylesheet('assets/css/jield-bootstrap5/filter-column.css');
     }
 
     /**
@@ -150,9 +146,9 @@ class FilterColumnElement extends FormElement
                 $currentValueOptions = Assert::isInstanceOf($element, MultiCheckbox::class)->getValueOptions();
 
                 /** @mago-var mixed $value */
-                foreach (Value::toArray($element->getValue()) as $value) {
+                foreach ((array) $element->getValue() as $value) {
                     //We can only unset the value if it is in the value options
-                    if (!array_key_exists(key: Value::key($value), array: $currentValueOptions)) {
+                    if (!array_key_exists(key: Assert::validArrayKey($value), array: $currentValueOptions)) {
                         continue;
                     }
 

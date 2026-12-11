@@ -6,12 +6,12 @@ namespace Jield\ApiTools\Versioning;
 
 use Jield\ModuleManager\Listener\ConfigListener;
 use Jield\ModuleManager\ModuleEvent;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\EventManager\ListenerAggregateInterface;
 use Laminas\EventManager\ListenerAggregateTrait;
 use Laminas\Stdlib\ArrayUtils;
 use Override;
+use Webmozart\Assert\Assert;
 
 use function array_shift;
 use function explode;
@@ -34,6 +34,7 @@ class PrototypeRouteListener implements ListenerAggregateInterface
     /**
      * Constraints to introduce in versioned routes
      */
+    /** @var array{defaults: array<string, scalar>, constraints: array<string, string>} */
     protected array $versionRouteOptions = [
         'defaults' => [
             'version' => 1,
@@ -64,8 +65,6 @@ class PrototypeRouteListener implements ListenerAggregateInterface
      * injects the route prototype and adds a chain route to each route listed
      * in the api-tools-versioning.url array.
      */
-    // Keep the coordinated parsing or rendering steps of this compatibility method together.
-    // @mago-expect lint:halstead(1)
     public function onMergeConfig(ModuleEvent $e): void
     {
         $configListener = $e->getConfigListener();
@@ -73,38 +72,26 @@ class PrototypeRouteListener implements ListenerAggregateInterface
             return;
         }
 
-        /** @mago-var mixed $config */
-        $config = $configListener->getMergedConfig(returnConfigAsObject: false);
+        $config = Assert::isArray($configListener->getMergedConfig(returnConfigAsObject: false));
 
         // Check for config keys
         if (($config['api-tools-versioning'] ?? null) === null || ($config['router'] ?? null) === null) {
             return;
         }
 
-        // Do we need to inject a prototype?
-        if (
-            ($config['api-tools-versioning']['uri'] ?? null) === null
-            || !is_array(value: Value::accessible($config['api-tools-versioning'])['uri'])
-            || !($config['api-tools-versioning']['uri'] ?? null)
-        ) {
+        $versioning = Assert::isArrayAccessible($config['api-tools-versioning']);
+        $versionedRoutes = $versioning['uri'] ?? null;
+        if (!is_array($versionedRoutes) || $versionedRoutes === []) {
             return;
         }
 
-        // Override default version of 1 with user-specified config value, if available.
-        if (
-            ($config['api-tools-versioning']['default_version'] ?? null) !== null
-            && is_scalar(value: $config['api-tools-versioning']['default_version'])
-        ) {
-            Value::setPath(
-                $this->versionRouteOptions,
-                ['defaults', 'version'],
-                $config['api-tools-versioning']['default_version'],
-            );
+        $defaultVersion = $versioning['default_version'] ?? null;
+        if (is_scalar($defaultVersion)) {
+            $this->versionRouteOptions['defaults']['version'] = $defaultVersion;
         }
 
-        // Pre-process route list to strip out duplicates (often a result of
-        // specifying nested routes)
-        $routes = Value::strings($config['api-tools-versioning']['uri']);
+        // Pre-process the route list to strip out duplicates (often a result of specifying nested routes).
+        $routes = array_map(Assert::string(...), $versionedRoutes);
         $filtered = [];
         foreach ($routes as $route) {
             if (strstr(haystack: $route, needle: '/')) {
@@ -119,65 +106,32 @@ class PrototypeRouteListener implements ListenerAggregateInterface
             $filtered[] = $route;
         }
 
-        $routes = $filtered;
-
-        // Inject chained routes
-        foreach ($routes as $routeName) {
-            if (($config['router']['routes'][$routeName] ?? null) === null) {
+        $router = Assert::isArrayAccessible($config['router']);
+        $routes = Assert::isArrayAccessible($router['routes'] ?? []);
+        foreach ($filtered as $routeName) {
+            if (($routes[$routeName] ?? null) === null) {
                 continue;
             }
 
-            if (
-                !str_contains(
-                    haystack: (string) Value::path($config, [
-                        'router',
-                        'routes',
-                        $routeName,
-                        'options',
-                        'route',
-                    ]),
-                    needle: $this->versionRoutePrefix,
-                )
-            ) {
-                Value::setPath(
-                    $config,
-                    ['router', 'routes', $routeName, 'options', 'route'],
-                    $this->versionRoutePrefix
-                        . Value::stringify(Value::path($config, [
-                            'router',
-                            'routes',
-                            $routeName,
-                            'options',
-                            'route',
-                        ])),
-                );
+            $route = Assert::isArrayAccessible($routes[$routeName]);
+            $options = Assert::isArray($route['options']);
+            $pattern = $options['route'];
+            $pattern = (string) ($pattern instanceof \Stringable ? $pattern : Assert::nullOrScalar($pattern));
+            if (!str_contains($pattern, $this->versionRoutePrefix)) {
+                $options['route'] = $this->versionRoutePrefix . $pattern;
             }
 
             $routeVersion = $this->versionRouteOptions;
-            if (($config['api-tools-versioning']['default_version'][$routeName] ?? null) !== null) {
-                Value::setPath(
-                    $routeVersion,
-                    ['defaults', 'version'],
-                    $config['api-tools-versioning']['default_version'][$routeName],
-                );
+            if (($defaultVersion[$routeName] ?? null) !== null) {
+                $routeVersion['defaults']['version'] = $defaultVersion[$routeName];
             }
 
-            Value::setPath(
-                $config,
-                ['router', 'routes', $routeName, 'options'],
-                ArrayUtils::merge(
-                    a: \Webmozart\Assert\Assert::isArray(
-                        Value::accessible(Value::path($config, [
-                            'router',
-                            'routes',
-                            $routeName,
-                        ]))['options'],
-                    ),
-                    b: $routeVersion,
-                ),
-            );
+            $route['options'] = ArrayUtils::merge($options, $routeVersion);
+            $routes[$routeName] = $route;
         }
 
+        $router['routes'] = $routes;
+        $config['router'] = $router;
         // Reset merged config
         $configListener->setMergedConfig(config: $config);
     }

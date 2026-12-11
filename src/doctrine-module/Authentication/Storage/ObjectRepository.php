@@ -18,7 +18,8 @@ class ObjectRepository implements StorageInterface
     public function setOptions(array|AuthenticationOptions $options): ObjectRepository
     {
         if (!$options instanceof AuthenticationOptions) {
-            $options = new AuthenticationOptions(options: \Jield\Stdlib\Value::options($options));
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+            $options = new AuthenticationOptions(options: $options);
         }
 
         $this->options = $options;

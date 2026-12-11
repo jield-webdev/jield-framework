@@ -8,7 +8,6 @@ use ArrayObject;
 use Exception;
 use Jield\Mvc\Controller\ControllerManager;
 use Jield\Mvc\Router\RouteMatch;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\ServiceManager\Exception\InvalidServiceException;
@@ -87,7 +86,7 @@ class DispatchListener extends AbstractListenerAggregate
         }
 
         try {
-            /** @mago-var mixed $controller */
+            /** @var \Laminas\Stdlib\DispatchableInterface $controller */
             $controller = $controllerManager->get($controllerName);
         } catch (InvalidServiceException $exception) {
             /** @mago-var mixed $return */
@@ -121,10 +120,7 @@ class DispatchListener extends AbstractListenerAggregate
 
         try {
             /** @mago-var mixed $return */
-            $return = Value::call($controller, 'dispatch', [
-                'request' => $request,
-                'response' => $response,
-            ]);
+            $return = $controller->dispatch(request: $request, response: $response);
         } catch (Throwable $ex) {
             $caughtException = $ex;
         }

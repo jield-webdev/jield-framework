@@ -6,7 +6,6 @@ namespace Jield\ModuleManager\Listener;
 
 use Generator;
 use Jield\ModuleManager\ModuleEvent;
-use Jield\Stdlib\Value;
 
 use function class_exists;
 use function in_array;
@@ -33,19 +32,19 @@ class ModuleResolverListener extends AbstractListener
 
         $class = sprintf('%s\Module', $moduleName);
         if (class_exists(class: $class)) {
-            return Value::instantiate($class);
+            return new \ReflectionClass($class)->newInstance();
         }
 
         $class = sprintf('%s\ConfigProvider', $moduleName);
         if (class_exists(class: $class)) {
-            return Value::instantiate($class);
+            return new \ReflectionClass($class)->newInstance();
         }
 
         if (
             class_exists(class: $moduleName)
             && !in_array(needle: $moduleName, haystack: $this->invalidClassNames, strict: true)
         ) {
-            return Value::instantiate($moduleName);
+            return new \ReflectionClass($moduleName)->newInstance();
         }
 
         return false;

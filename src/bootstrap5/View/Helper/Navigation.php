@@ -9,7 +9,6 @@ use Jield\Bootstrap5\View\Helper\Navigation\FluentMenu;
 use Jield\Bootstrap5\View\Helper\Navigation\Menu;
 use Jield\Mvc\View\Renderer\PhpRenderer;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Navigation\AbstractContainer;
 use Laminas\Navigation\Navigation as NavigationContainer;
 use Laminas\View\HelperPluginManager;
@@ -86,7 +85,7 @@ final class Navigation
         $proxy = Assert::isInstanceOf($proxy, \Jield\Mvc\Navigation\View\Navigation::class);
         $proxy($this->resolveContainer($this->container));
 
-        return Value::call($proxy, $name, $arguments);
+        return $proxy->$name(...$arguments);
     }
 
     /**
@@ -99,14 +98,14 @@ final class Navigation
         }
 
         if (is_string($container)) {
-            return Value::nullableInstance(
+            return Assert::nullOrIsInstanceOf(
                 $this->services->get($container),
                 \Laminas\Navigation\AbstractContainer::class,
             );
         }
 
         if ($this->services->has('navigation')) {
-            return Value::nullableInstance(
+            return Assert::nullOrIsInstanceOf(
                 $this->services->get('navigation'),
                 \Laminas\Navigation\AbstractContainer::class,
             );
@@ -117,7 +116,7 @@ final class Navigation
         }
 
         if ($this->services->has('Navigation')) {
-            return Value::nullableInstance(
+            return Assert::nullOrIsInstanceOf(
                 $this->services->get('Navigation'),
                 \Laminas\Navigation\AbstractContainer::class,
             );

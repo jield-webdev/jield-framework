@@ -8,7 +8,6 @@ use Jield\Mvc\Exception;
 use Jield\Mvc\Exception\DomainException;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\View\Model\ViewModel;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function method_exists;
@@ -73,7 +72,7 @@ abstract class AbstractActionController extends AbstractController
         }
 
         /** @mago-var mixed $actionResponse */
-        $actionResponse = Value::call($this, $method, [], scope: self::class);
+        $actionResponse = $this->$method();
 
         $e->setResult($actionResponse);
 

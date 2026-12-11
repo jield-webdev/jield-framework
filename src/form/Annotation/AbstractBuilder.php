@@ -11,7 +11,6 @@ use Jield\Form\Factory;
 use Jield\Form\FieldsetInterface;
 use Jield\Form\FormFactoryAwareInterface;
 use Jield\Form\FormInterface;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\EventManager\EventManager;
 use Laminas\EventManager\EventManagerAwareInterface;
@@ -20,6 +19,7 @@ use Laminas\Stdlib\ArrayUtils;
 use ReflectionClass;
 use ReflectionProperty;
 use Reflector;
+use Webmozart\Assert\Assert;
 
 use function assert;
 use function class_exists;
@@ -261,12 +261,14 @@ abstract class AbstractBuilder implements EventManagerAwareInterface, FormFactor
         // Compose as a fieldset or an element, based on specification type.
         // If preserve defined order is true, all elements are composed as elements to keep their ordering
         if (!$this->preserveDefinedOrder() && is_subclass_of($type, FieldsetInterface::class)) {
-            $formSpec['fieldsets'] ??= [];
-            Value::setPath($formSpec, ['fieldsets', null], $params['elementSpec']);
+            $fieldsets = Assert::isArrayAccessible($formSpec['fieldsets'] ?? []);
+            $fieldsets[] = $params['elementSpec'];
+            $formSpec['fieldsets'] = $fieldsets;
             return;
         }
-        $formSpec['elements'] ??= [];
-        Value::setPath($formSpec, ['elements', null], $params['elementSpec']);
+        $elements = Assert::isArrayAccessible($formSpec['elements'] ?? []);
+        $elements[] = $params['elementSpec'];
+        $formSpec['elements'] = $elements;
     }
 
     /**
@@ -320,6 +322,6 @@ abstract class AbstractBuilder implements EventManagerAwareInterface, FormFactor
         $results = $this->getEventManager()->triggerEventUntil(static fn(?bool $r): bool => true === $r, $event);
         // @codingStandardsIgnoreEnd
 
-        return Value::truthy($results->last());
+        return (bool) $results->last();
     }
 }

@@ -25,6 +25,7 @@ use Jield\Cors\Options\CorsOptions;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 /**
  * CorsOptionsFactory
@@ -42,6 +43,10 @@ class CorsOptionsFactory implements FactoryInterface
         /** @mago-var mixed $config */
         $config = $config['lmc_cors'] ?? [];
 
-        return new CorsOptions(\Jield\Stdlib\Value::options($config));
+        if (!$config instanceof \Laminas\Stdlib\AbstractOptions) {
+            $config = iterator_to_array(Assert::isIterable($config));
+            $config = array_combine(array_map(Assert::string(...), array_keys($config)), $config);
+        }
+        return new CorsOptions($config);
     }
 }

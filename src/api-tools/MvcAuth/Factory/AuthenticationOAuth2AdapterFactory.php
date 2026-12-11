@@ -7,6 +7,7 @@ namespace Jield\ApiTools\MvcAuth\Factory;
 use Jield\ApiTools\MvcAuth\Authentication\OAuth2Adapter;
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function is_array;
 
@@ -32,7 +33,7 @@ final class AuthenticationOAuth2AdapterFactory
 
         return new OAuth2Adapter(
             oauth2Server: OAuth2ServerFactory::factory(config: $config['storage'], container: $container),
-            types: \Jield\Stdlib\Value::stringsOrString(is_array($type) ? $type : $type),
+            types: is_array($type) ? array_map(Assert::string(...), $type) : Assert::string($type),
         );
     }
 }

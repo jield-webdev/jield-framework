@@ -9,6 +9,7 @@ use DoctrineModule\Options\Authentication;
 use DoctrineModule\Service\AbstractFactory;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Webmozart\Assert\Assert;
 
 use function is_string;
 use function sprintf;
@@ -39,7 +40,7 @@ final class AdapterFactory extends AbstractFactory
         /** @mago-var mixed $objectManager */
         $objectManager = $containerOptions->getObjectManager();
         if (is_string(value: $objectManager)) {
-            $containerOptions->setObjectManager(objectManager: \Jield\Stdlib\Value::instanceOrString(
+            $containerOptions->setObjectManager(objectManager: Assert::isInstanceOf(
                 $container->get($objectManager),
                 \Doctrine\Persistence\ObjectManager::class,
             ));

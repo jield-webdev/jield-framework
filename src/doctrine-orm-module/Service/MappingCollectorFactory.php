@@ -6,9 +6,9 @@ namespace DoctrineORMModule\Service;
 
 use BadMethodCallException;
 use DoctrineModule\Service\AbstractFactory;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 /**
  * Service factory responsible for instantiating {@see \DoctrineORMModule\Collector\MappingCollector}
@@ -28,13 +28,13 @@ final class MappingCollectorFactory extends AbstractFactory
             );
         }
         $name = $this->getName();
-        /** @mago-var mixed $objectManager */
+        /** @var \Doctrine\ORM\EntityManagerInterface $objectManager */
         $objectManager = $container->get('doctrine.entitymanager.' . $name);
 
-        return Value::instantiate($collectorClass, [
-            Value::call($objectManager, 'getMetadataFactory'),
+        return new \ReflectionClass(Assert::classExists($collectorClass))->newInstance(
+            $objectManager->getMetadataFactory(),
             'doctrine.mapping_collector.' . $name,
-        ]);
+        );
     }
 
     /**

@@ -80,7 +80,11 @@ class DefaultResourceResolverListener
         if (!array_key_exists(key: Assert::scalar($controller), array: $this->restControllers)) {
             /** @mago-var mixed $action */
             $action = $routeMatch->getParam(name: 'action', default: 'index');
-            return sprintf('%s::%s', \Jield\Stdlib\Value::scalar($controller), \Jield\Stdlib\Value::scalar($action));
+            return sprintf(
+                '%s::%s',
+                $controller,
+                $action instanceof \Stringable ? $action : Assert::nullOrScalar($action),
+            );
         }
 
         //   - If it is a REST controller, we need to know if we have a

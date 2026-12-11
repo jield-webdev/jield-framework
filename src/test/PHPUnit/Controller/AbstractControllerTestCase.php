@@ -13,7 +13,6 @@ use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Router\RouteMatch;
 use Jield\Mvc\SendResponseListener;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Jield\Test\PHPUnit\Constraint\IsCurrentModuleNameConstraint;
 use Jield\Test\PHPUnit\FailureMessage;
 use Laminas\EventManager\ResponseCollection;
@@ -279,11 +278,11 @@ abstract class AbstractControllerTestCase extends TestCase
         WebmozartAssert::isInstanceOf(
             $request,
             \Laminas\Http\Request::class,
-        )->setQuery(new Parameters(Value::nullableArray($query)));
+        )->setQuery(new Parameters(WebmozartAssert::nullOrIsArray($query)));
         WebmozartAssert::isInstanceOf(
             $request,
             \Laminas\Http\Request::class,
-        )->setPost(new Parameters(Value::nullableArray($post)));
+        )->setPost(new Parameters(WebmozartAssert::nullOrIsArray($post)));
         WebmozartAssert::isInstanceOf($request, \Laminas\Http\Request::class)->setUri($url);
         WebmozartAssert::isInstanceOf($request, Request::class)->setRequestUri($uri->getPath());
 
@@ -401,7 +400,10 @@ abstract class AbstractControllerTestCase extends TestCase
         $moduleManager = $this->getApplicationServiceLocator()->get('ModuleManager');
         assert($moduleManager instanceof ModuleManager, 'Expected $moduleManager instanceof ModuleManager.');
         $modulesLoaded = array_keys($moduleManager->getLoadedModules());
-        $list = array_diff(Value::strings($modules), Value::strings($modulesLoaded));
+        $list = array_diff(
+            array_map(WebmozartAssert::string(...), WebmozartAssert::isArray($modules)),
+            array_map(WebmozartAssert::string(...), WebmozartAssert::isArray($modulesLoaded)),
+        );
         if ($list) {
             throw new ExpectationFailedException(FailureMessage::format($this, sprintf('Several modules are not loaded "%s"', implode(
                 ', ',
@@ -421,16 +423,15 @@ abstract class AbstractControllerTestCase extends TestCase
      */
     public function assertNotModulesLoaded(array $modules)
     {
-        /** @mago-var mixed $moduleManager */
+        /** @var \Jield\ModuleManager\ModuleManager $moduleManager */
         $moduleManager = $this->getApplicationServiceLocator()->get('ModuleManager');
-        /** @mago-var mixed $modulesLoaded */
-        $modulesLoaded = Value::call($moduleManager, 'getModules');
+        $modulesLoaded = $moduleManager->getModules();
         $list = array_intersect($modules, \Webmozart\Assert\Assert::isArray($modulesLoaded));
         if ($list) {
-            throw new ExpectationFailedException(FailureMessage::format($this, sprintf('Several modules WAS not loaded "%s"', implode(
-                ', ',
-                Value::scalars($list),
-            ))));
+            throw new ExpectationFailedException(FailureMessage::format($this, sprintf('Several modules WAS not loaded "%s"', implode(', ', array_map(
+                WebmozartAssert::nullOrScalar(...),
+                $list,
+            )))));
         }
         $this->assertEquals(count($list), 0);
     }

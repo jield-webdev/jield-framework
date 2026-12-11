@@ -7,7 +7,6 @@ namespace DoctrineORMModule\Service;
 use Doctrine\ORM\Tools\ResolveTargetEntityListener;
 use DoctrineModule\Service\AbstractFactory;
 use DoctrineORMModule\Options\EntityResolver;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use Webmozart\Assert\Assert;
 
@@ -28,7 +27,7 @@ final class EntityResolverFactory extends AbstractFactory
             assertion: $options instanceof EntityResolver,
             description: 'Expected $options instanceof EntityResolver.',
         );
-        /** @mago-var mixed $eventManager */
+        /** @var \Doctrine\Common\EventManager $eventManager */
         $eventManager = $container->get($options->getEventManager());
         $resolvers = $options->getResolvers();
 
@@ -43,7 +42,7 @@ final class EntityResolverFactory extends AbstractFactory
             );
         }
 
-        Value::call($eventManager, 'addEventSubscriber', [$targetEntityListener]);
+        $eventManager->addEventSubscriber($targetEntityListener);
 
         return $eventManager;
     }

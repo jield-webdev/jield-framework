@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Mvc\Factory;
 
 // phpcs:ignore
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\AbstractPluginManager;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\ServiceManager\ServiceManager;
@@ -36,7 +35,7 @@ abstract class AbstractPluginManagerFactory implements FactoryInterface
         /** @var ServiceManagerConfiguration $managerConfiguration */
         $managerConfiguration = $options;
         return Assert::isInstanceOf(
-            Value::instantiate($pluginManagerClass, [$container, $managerConfiguration]),
+            new $pluginManagerClass($container, $managerConfiguration),
             AbstractPluginManager::class,
         );
     }

@@ -72,7 +72,7 @@ class NamedOAuth2ServerFactory
                 }
 
                 // Found!
-                return $servers->api[\Jield\Stdlib\Value::key($type)] = OAuth2ServerFactory::factory(
+                return $servers->api[Assert::validArrayKey($type)] = OAuth2ServerFactory::factory(
                     config: $adapterConfig['storage'],
                     container: $container,
                 );

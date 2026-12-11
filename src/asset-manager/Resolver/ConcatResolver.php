@@ -10,7 +10,6 @@ use Jield\AssetManager\Exception;
 use Jield\AssetManager\Service\AssetFilterManager;
 use Jield\AssetManager\Service\AssetFilterManagerAwareInterface;
 use Jield\AssetManager\Service\MimeResolver;
-use Jield\Stdlib\Value;
 use Laminas\Stdlib\ArrayUtils;
 use Override;
 use Webmozart\Assert\Assert;
@@ -122,14 +121,14 @@ class ConcatResolver implements
         $resolvedAssets = [];
 
         /** @mago-var mixed $assetName */
-        foreach (Value::toArray($this->concats[$fileName]) as $assetName) {
+        foreach ((array) $this->concats[$fileName] as $assetName) {
             $resolvedAsset = $this->getAggregateResolver()->resolve(fileName: (string) $assetName);
 
             if (!$resolvedAsset instanceof AssetInterface) {
                 throw new Exception\RuntimeException(message: sprintf(
                     'Asset "%s" from collection "%s" can\'t be resolved '
                     . 'to an Asset implementing \Jield\AssetManager\Asset\AssetInterface.',
-                    Value::scalar($assetName),
+                    $assetName instanceof \Stringable ? $assetName : Assert::nullOrScalar($assetName),
                     $fileName,
                 ));
             }

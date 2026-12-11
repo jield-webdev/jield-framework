@@ -11,6 +11,7 @@ use Jield\Stdlib\Json;
 use JsonSerializable;
 use Override;
 use Traversable;
+use Webmozart\Assert\Assert;
 
 use const JSON_ERROR_CTRL_CHAR;
 use const JSON_ERROR_DEPTH;
@@ -36,7 +37,7 @@ class JsonModel extends BaseJsonModel
             $variables = $variables->jsonSerialize();
         }
 
-        return parent::setVariables(variables: \Jield\Stdlib\Value::namedIterable($variables), overwrite: $overwrite);
+        return parent::setVariables(variables: Assert::isIterable($variables), overwrite: $overwrite);
     }
 
     /**

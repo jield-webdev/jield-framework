@@ -23,7 +23,7 @@ class AssetViewHelperFactory implements FactoryInterface
     public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): Asset
     {
         /** @mago-var mixed $config */
-        $config = \Jield\Stdlib\Value::accessible($container->get('config'))['asset_manager'];
+        $config = Assert::isArrayAccessible($container->get('config'))['asset_manager'];
 
         $assetManagerResolver = Service::get($container, AssetManager::class)->getResolver();
 

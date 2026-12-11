@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Form\Annotation;
 
-use Jield\Stdlib\Value;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventInterface;
 use ReflectionClass;
@@ -55,12 +54,12 @@ abstract class AbstractAnnotationsListener extends AbstractListenerAggregate
      */
     public function discoverFallbackName(EventInterface $e): string
     {
-        /** @mago-var mixed $reflection */
+        /** @var ReflectionClass|\ReflectionProperty $reflection */
         $reflection = $e->getParam('reflection');
         if ($reflection instanceof ReflectionClass) {
             return $reflection->getShortName();
         }
 
-        return \Webmozart\Assert\Assert::string(Value::call($reflection, 'getName'));
+        return \Webmozart\Assert\Assert::string($reflection->getName());
     }
 }

@@ -6,7 +6,6 @@ namespace Jield\AssetManager\Command;
 
 use Jield\AssetManager\Asset\AssetInterface;
 use Jield\AssetManager\Service\AssetManager;
-use Jield\Stdlib\Value;
 use Override;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -128,8 +127,8 @@ final class WarmupCommand extends Command
             if ($verbose) {
                 $output->writeln(messages: sprintf(
                     'Purging %s on "%s"',
-                    Value::scalar($configName),
-                    Value::scalar($config['options']['dir'] ?? null),
+                    $configName instanceof \Stringable ? $configName : Assert::nullOrScalar($configName),
+                    Assert::nullOrScalar($config['options']['dir'] ?? null),
                 ));
             }
 
@@ -137,7 +136,7 @@ final class WarmupCommand extends Command
             $node = $config['options']['dir'] ?? null;
 
             if ($configName !== 'default') {
-                $node = Value::stringify($node) . ('/' . Value::stringify($configName));
+                $node = (string) $node . ('/' . (string) $configName);
             }
 
             $this->recursiveRemove(node: Assert::string($node), output: $output, verbose: $verbose);

@@ -79,9 +79,11 @@ class OptionsListener implements ListenerAggregateInterface
             return null;
         }
 
-        $methods = $this->normalizeMethods(methods: \Jield\Stdlib\Value::stringsOrString(
-            is_array($config['http_methods']) ? $config['http_methods'] : Assert::string($config['http_methods']),
-        ));
+        $methods = $this->normalizeMethods(
+            methods: is_array($config['http_methods'])
+                ? array_map(Assert::string(...), $config['http_methods'])
+                : Assert::string($config['http_methods']),
+        );
 
         $method = $request->getMethod();
         if ($method === Request::METHOD_OPTIONS) {

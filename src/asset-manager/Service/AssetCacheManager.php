@@ -9,8 +9,8 @@ use Assetic\Contracts\Cache\CacheInterface;
 use Jield\AssetManager\Asset\AssetCache;
 use Jield\AssetManager\Asset\AssetInterface;
 use Jield\AssetManager\Cache\FilePathCache;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 /**
  * Asset Cache Manager.  Sets asset cache based on configuration.
@@ -86,7 +86,8 @@ class AssetCacheManager
         }
 
         $class = $this->classMapper(class: \Webmozart\Assert\Assert::string($class));
-        return Value::instantiate($class, [$dir, $path]);
+        $cacheClass = new \ReflectionClass(Assert::classExists($class));
+        return $cacheClass->newInstanceArgs($cacheClass->getConstructor() === null ? [] : [$dir, $path]);
     }
 
     /**

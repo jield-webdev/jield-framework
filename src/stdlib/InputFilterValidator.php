@@ -9,6 +9,7 @@ use Laminas\InputFilter\Exception\InvalidArgumentException;
 use Laminas\InputFilter\InputFilterInterface;
 use Laminas\InputFilter\InputFilterValidationResult;
 use Laminas\InputFilter\OptionalInputFilter;
+use Webmozart\Assert\Assert;
 
 /** Preserve form and PATCH validation groups with the stateless validation API. */
 // Preserve the existing public API and the state and operations that implement it.
@@ -50,10 +51,10 @@ final class InputFilterValidator
         foreach ($group as $key => $selection) {
             /** @mago-var mixed $name */
             $name = is_array($selection) ? $key : $selection;
-            if (!$filter->has(\Jield\Stdlib\Value::key($name))) {
+            if (!$filter->has(Assert::validArrayKey($name))) {
                 throw new InvalidArgumentException(sprintf(
                     'Validation group expects a list of valid input names; "%s" was not found',
-                    \Jield\Stdlib\Value::scalar($name),
+                    $name,
                 ));
             }
             $input = $filter->get($name);

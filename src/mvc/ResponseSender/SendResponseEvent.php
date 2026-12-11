@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\ResponseSender;
 
-use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\Stdlib\ResponseInterface;
+use Webmozart\Assert\Assert;
 
 use function spl_object_id;
 
@@ -48,10 +48,10 @@ class SendResponseEvent extends Event
     public function setContentSent(): static
     {
         $response = $this->getResponse();
-        /** @mago-var mixed $contentSent */
         $contentSent = $this->getParam('contentSent', []);
+        $contentSent = Assert::isArrayAccessible($contentSent === false ? [] : $contentSent ?? []);
         $responseId = spl_object_id($response);
-        Value::setPath($contentSent, [$responseId], true);
+        $contentSent[$responseId] = true;
         $this->setParam('contentSent', $contentSent);
         $this->contentSent[$responseId] = true;
         return $this;
@@ -72,10 +72,10 @@ class SendResponseEvent extends Event
     public function setHeadersSent(): static
     {
         $response = $this->getResponse();
-        /** @mago-var mixed $headersSent */
         $headersSent = $this->getParam('headersSent', []);
+        $headersSent = Assert::isArrayAccessible($headersSent === false ? [] : $headersSent ?? []);
         $responseId = spl_object_id($response);
-        Value::setPath($headersSent, [$responseId], true);
+        $headersSent[$responseId] = true;
         $this->setParam('headersSent', $headersSent);
         $this->headersSent[$responseId] = true;
         return $this;

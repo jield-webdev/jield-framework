@@ -10,7 +10,6 @@ use Jield\Mvc\Exception\InvalidArgumentException;
 use Jield\Mvc\Exception\RuntimeException;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Router\RouteMatch;
-use Jield\Stdlib\Value;
 use Laminas\Http\AbstractMessage;
 use Laminas\Http\Header\ContentType;
 use Laminas\Http\Request as HttpRequest;
@@ -317,7 +316,7 @@ abstract class AbstractRestfulController extends AbstractController
                 $method = 'notFoundAction';
             }
             /** @mago-var mixed $return */
-            $return = Value::call($this, $method, [], scope: self::class);
+            $return = $this->$method();
             $e->setResult($return);
             return $return;
         }
@@ -451,7 +450,6 @@ abstract class AbstractRestfulController extends AbstractController
      * Process post data and call create
      *
      * @throws Exception\DomainException If a JSON request was made, but no method for parsing JSON is available.
-     * @throws \ReflectionException
      */
     public function processPostData(Request $request): mixed
     {
@@ -572,11 +570,12 @@ abstract class AbstractRestfulController extends AbstractController
      * returns the raw content; otherwise, the array created is returned.
      *
      * @throws Exception\DomainException If a JSON request was made, but no method for parsing JSON is available.
-     * @throws \ReflectionException
      */
     protected function processBodyContent(mixed $request): mixed
     {
-        $content = Assert::string(Value::call($request, 'getContent'));
+        /** @var HttpRequest $contentRequest */
+        $contentRequest = $request;
+        $content = Assert::string($contentRequest->getContent());
 
         // JSON content? decode and return it.
         if (

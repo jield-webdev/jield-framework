@@ -11,11 +11,11 @@ use Jield\Form\Exception\InvalidArgumentException;
 use Jield\Form\FormInterface;
 use Laminas\Validator\Date as DateValidator;
 use Laminas\Validator\ValidatorInterface;
+use Webmozart\Assert\Assert;
 
 use function array_merge;
 use function is_array;
 use function is_string;
-use function sprintf;
 
 /** @final */
 // Preserve the existing public API and the state and operations that implement it.
@@ -75,19 +75,21 @@ class DateTimeSelect extends DateSelect
         parent::setOptions(options: $options);
 
         if (($this->options['hour_attributes'] ?? null) !== null) {
-            $this->setHourAttributes(hourAttributes: \Jield\Stdlib\Value::scalarMap($this->options['hour_attributes']));
+            $this->setHourAttributes(hourAttributes: self::partAttributes(Assert::isArray(
+                $this->options['hour_attributes'],
+            )));
         }
 
         if (($this->options['minute_attributes'] ?? null) !== null) {
-            $this->setMinuteAttributes(minuteAttributes: \Jield\Stdlib\Value::scalarMap(
+            $this->setMinuteAttributes(minuteAttributes: self::partAttributes(Assert::isArray(
                 $this->options['minute_attributes'],
-            ));
+            )));
         }
 
         if (($this->options['second_attributes'] ?? null) !== null) {
-            $this->setSecondAttributes(secondAttributes: \Jield\Stdlib\Value::scalarMap(
+            $this->setSecondAttributes(secondAttributes: self::partAttributes(Assert::isArray(
                 $this->options['second_attributes'],
-            ));
+            )));
         }
 
         if (($this->options['should_show_seconds'] ?? null) !== null) {
@@ -305,15 +307,7 @@ class DateTimeSelect extends DateSelect
             $second = '00';
         }
 
-        return sprintf(
-            '%04d-%02d-%02d %02d:%02d:%02d',
-            \Jield\Stdlib\Value::scalar($year),
-            \Jield\Stdlib\Value::scalar($month),
-            \Jield\Stdlib\Value::scalar($day),
-            \Jield\Stdlib\Value::scalar($hour),
-            \Jield\Stdlib\Value::scalar($minute),
-            \Jield\Stdlib\Value::scalar($second),
-        );
+        return self::formatDateParts('%04d-%02d-%02d %02d:%02d:%02d', $year, $month, $day, $hour, $minute, $second);
     }
 
     /**

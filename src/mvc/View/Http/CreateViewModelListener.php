@@ -9,6 +9,7 @@ use Jield\Mvc\View\Model\ViewModel;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManagerInterface as Events;
 use Laminas\Stdlib\ArrayUtils;
+use Webmozart\Assert\Assert;
 
 class CreateViewModelListener extends AbstractListenerAggregate
 {
@@ -32,7 +33,7 @@ class CreateViewModelListener extends AbstractListenerAggregate
             return;
         }
 
-        $model = new ViewModel(\Jield\Stdlib\Value::namedIterable($result));
+        $model = new ViewModel(Assert::isArray($result));
         $e->setResult($model);
     }
 

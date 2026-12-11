@@ -16,13 +16,12 @@ class IsAllowed
     ) {
     }
 
-    public function __invoke(mixed $resource, mixed $privilege = null): bool
-    {
+    public function __invoke(
+        \Laminas\Permissions\Acl\Resource\ResourceInterface|string $resource,
+        mixed $privilege = null,
+    ): bool {
         return $this->authorizeService->isAllowed(
-            resource: \Jield\Stdlib\Value::instanceOrString(
-                $resource,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ),
+            resource: $resource,
             privilege: \Webmozart\Assert\Assert::nullOrString($privilege),
         );
     }

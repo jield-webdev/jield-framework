@@ -8,6 +8,7 @@ use Jield\Authorize\Provider\Identity\ProviderInterface;
 use Jield\Mvc\MvcEvent;
 use Laminas\Permissions\Acl\Role\RoleInterface;
 use Serializable;
+use Webmozart\Assert\Assert;
 
 use function serialize;
 use function unserialize;
@@ -86,7 +87,7 @@ class RoleCollector implements Serializable
      */
     public function unserialize($data): void
     {
-        $this->collectedRoles = \Jield\Stdlib\Value::array(unserialize(data: $data));
+        $this->collectedRoles = Assert::isArray(unserialize(data: $data));
     }
 
     /**
@@ -104,6 +105,6 @@ class RoleCollector implements Serializable
      */
     public function __unserialize(array $serialized)
     {
-        $this->collectedRoles = \Jield\Stdlib\Value::array($serialized['collectedRoles']);
+        $this->collectedRoles = Assert::isArray($serialized['collectedRoles']);
     }
 }

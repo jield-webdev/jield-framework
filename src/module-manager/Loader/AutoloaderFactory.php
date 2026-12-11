@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\ModuleManager\Loader;
 
-use Jield\Stdlib\Value;
 use Traversable;
 use Webmozart\Assert\Assert;
 
@@ -106,7 +105,7 @@ abstract class AutoloaderFactory
                     $autoloader->setOptions(Assert::isIterable($autoloaderOptions));
                 } else {
                     $autoloader = Assert::isInstanceOf(
-                        Value::instantiate($class, [$autoloaderOptions]),
+                        new $class(Assert::nullOrIsIterable($autoloaderOptions)),
                         SplAutoloader::class,
                     );
                 }
@@ -114,7 +113,7 @@ abstract class AutoloaderFactory
                 static::$loaders[$class] = $autoloader;
                 continue;
             }
-            Value::call(static::$loaders[$class], 'setOptions', [$autoloaderOptions]);
+            static::$loaders[$class]->setOptions(Assert::isIterable($autoloaderOptions));
         }
     }
 
@@ -218,6 +217,7 @@ abstract class AutoloaderFactory
      */
     protected static function isSubclassOf($className, $type)
     {
-        return is_subclass_of($className, Value::classString($type));
+        Assert::true(class_exists($type) || interface_exists($type));
+        return is_subclass_of($className, $type);
     }
 }

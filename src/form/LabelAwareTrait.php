@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jield\Form;
 
+use Webmozart\Assert\Assert;
+
 use function array_key_exists;
 
 trait LabelAwareTrait
@@ -27,7 +29,11 @@ trait LabelAwareTrait
      */
     public function setLabelAttributes(array $labelAttributes): static
     {
-        $this->labelAttributes = \Jield\Stdlib\Value::scalarMap($labelAttributes);
+        $attributes = [];
+        foreach ($labelAttributes as $name => $value) {
+            $attributes[Assert::string($name)] = Assert::nullOrScalar($value);
+        }
+        $this->labelAttributes = $attributes;
         return $this;
     }
 

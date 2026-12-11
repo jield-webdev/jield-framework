@@ -6,7 +6,6 @@ namespace Jield\Mvc\Navigation\View\Navigation;
 
 use Jield\Mvc\Navigation\View\Navigation\Listener\AclListener;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManager;
 use Laminas\EventManager\EventManagerAwareInterface;
 use Laminas\EventManager\EventManagerInterface;
@@ -386,7 +385,7 @@ abstract class AbstractHelper extends \Jield\Form\View\Helper\AbstractHelper imp
         /** @mago-var mixed $label */
         $label = $escaper($label);
 
-        return '<a' . $this->htmlAttribs($attribs) . '>' . Value::stringify($label) . '</a>';
+        return '<a' . $this->htmlAttribs($attribs) . '>' . (string) $label . '</a>';
     }
 
     /**

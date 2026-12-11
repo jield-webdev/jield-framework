@@ -8,7 +8,6 @@ use Jield\Form\Factory;
 use Jield\Form\FormElementManager;
 use Jield\Form\InputFilterFactory;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\EventManager\ListenerAggregateInterface;
 use Laminas\InputFilter\InputFilterPluginManager;
@@ -43,23 +42,23 @@ final class BuilderAbstractFactory implements AbstractFactoryInterface
         }
 
         // setup a form factory which can use custom form elements
-        $annotationBuilder = Value::instantiate($requestedName);
-        $eventManager = Service::get($container, \Laminas\EventManager\EventManagerInterface::class, 'EventManager');
-        Value::call($annotationBuilder, 'setEventManager', [$eventManager]);
-
-        $this->injectFactory(
-            Assert::isInstanceOf(Value::call($annotationBuilder, 'getFormFactory'), \Jield\Form\Factory::class),
-            $container,
+        $annotationBuilder = Assert::isInstanceOf(
+            new \ReflectionClass(Assert::objectish($requestedName))->newInstance(),
+            AbstractBuilder::class,
         );
+        $eventManager = Service::get($container, \Laminas\EventManager\EventManagerInterface::class, 'EventManager');
+        $annotationBuilder->setEventManager($eventManager);
+
+        $this->injectFactory($annotationBuilder->getFormFactory(), $container);
 
         $config = $this->marshalConfig($container);
         if (($config['preserve_defined_order'] ?? null) !== null) {
-            Value::call($annotationBuilder, 'setPreserveDefinedOrder', [$config['preserve_defined_order']]);
+            $annotationBuilder->setPreserveDefinedOrder(Assert::boolean($config['preserve_defined_order']));
         }
 
         $this->injectListeners($config, $eventManager, $container);
 
-        return Assert::isInstanceOf($annotationBuilder, \Jield\Form\Annotation\AbstractBuilder::class);
+        return $annotationBuilder;
     }
 
     /**
@@ -124,10 +123,7 @@ final class BuilderAbstractFactory implements AbstractFactoryInterface
             $listener = $container->get(Assert::string($listenerName));
 
             if (!$listener instanceof ListenerAggregateInterface) {
-                throw new ServiceNotCreatedException(sprintf(
-                    'Invalid event listener (%s) provided',
-                    Value::scalar($listenerName),
-                ));
+                throw new ServiceNotCreatedException(sprintf('Invalid event listener (%s) provided', $listenerName));
             }
 
             $listener->attach($events);

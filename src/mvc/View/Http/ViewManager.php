@@ -7,7 +7,6 @@ namespace Jield\Mvc\View\Http;
 use ArrayAccess;
 use Jield\Mvc\MvcEvent;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManager;
 use Laminas\EventManager\EventManagerInterface;
@@ -94,11 +93,11 @@ class ViewManager extends AbstractListenerAggregate
         $this->services = $services;
         $this->event = $event;
 
-        /** @mago-var mixed $routeNotFoundStrategy */
+        /** @var \Laminas\EventManager\ListenerAggregateInterface $routeNotFoundStrategy */
         $routeNotFoundStrategy = $services->get('HttpRouteNotFoundStrategy');
-        /** @mago-var mixed $exceptionStrategy */
+        /** @var \Laminas\EventManager\ListenerAggregateInterface $exceptionStrategy */
         $exceptionStrategy = $services->get('HttpExceptionStrategy');
-        /** @mago-var mixed $mvcRenderingStrategy */
+        /** @var \Laminas\EventManager\ListenerAggregateInterface $mvcRenderingStrategy */
         $mvcRenderingStrategy = $services->get('HttpDefaultRenderingStrategy');
 
         $this->injectViewModelIntoPlugin();
@@ -110,8 +109,8 @@ class ViewManager extends AbstractListenerAggregate
         $this->registerMvcRenderingStrategies($events);
         $this->registerViewStrategies(Assert::isInstanceOf($events, \Laminas\EventManager\EventManager::class));
 
-        Value::call($routeNotFoundStrategy, 'attach', [$events]);
-        Value::call($exceptionStrategy, 'attach', [$events]);
+        $routeNotFoundStrategy->attach($events);
+        $exceptionStrategy->attach($events);
         $events->attach(
             eventName: MvcEvent::EVENT_DISPATCH_ERROR,
             listener: $injectViewModelListener->injectViewModel(...),
@@ -122,7 +121,7 @@ class ViewManager extends AbstractListenerAggregate
             listener: $injectViewModelListener->injectViewModel(...),
             priority: -100,
         );
-        Value::call($mvcRenderingStrategy, 'attach', [$events]);
+        $mvcRenderingStrategy->attach($events);
 
         Assert::notNull($sharedEvents)->attach(
             DispatchableInterface::class,
@@ -185,8 +184,9 @@ class ViewManager extends AbstractListenerAggregate
 
         $model = $this->event->getViewModel();
         $this->viewModel = $model;
-        /** @mago-var mixed $layoutTemplate */
-        $layoutTemplate = Value::call($this->services->get('HttpDefaultRenderingStrategy'), 'getLayoutTemplate');
+        /** @var DefaultRenderingStrategy $strategy */
+        $strategy = $this->services->get('HttpDefaultRenderingStrategy');
+        $layoutTemplate = $strategy->getLayoutTemplate();
         $model->setTemplate(Assert::stringNotEmpty($layoutTemplate));
 
         return $this->viewModel;

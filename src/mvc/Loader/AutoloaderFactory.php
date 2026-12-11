@@ -6,7 +6,6 @@ namespace Jield\Mvc\Loader;
 
 use DomainException;
 use InvalidArgumentException;
-use Jield\Stdlib\Value;
 use Traversable;
 use Webmozart\Assert\Assert;
 
@@ -94,7 +93,7 @@ abstract class AutoloaderFactory
                     $autoloader->setOptions(Assert::isIterable($autoloaderOptions));
                 } else {
                     $autoloader = Assert::isInstanceOf(
-                        Value::instantiate($class, [$autoloaderOptions]),
+                        new $class(Assert::nullOrIsIterable($autoloaderOptions)),
                         SplAutoloader::class,
                     );
                 }
@@ -102,7 +101,7 @@ abstract class AutoloaderFactory
                 static::$loaders[$class] = $autoloader;
                 continue;
             }
-            Value::call(static::$loaders[$class], 'setOptions', [$autoloaderOptions]);
+            static::$loaders[$class]->setOptions(Assert::isIterable($autoloaderOptions));
         }
     }
 

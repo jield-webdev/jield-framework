@@ -7,7 +7,6 @@ namespace Jield\Form\View\Helper;
 use Jield\Form\Element\MultiCheckbox as MultiCheckboxElement;
 use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
@@ -107,7 +106,7 @@ class FormMultiCheckbox extends FormInput
         $attributes = $element->getAttributes();
         $attributes['name'] = $name;
         $attributes['type'] = $this->getInputType();
-        $selectedOptions = Value::toArray($element->getValue());
+        $selectedOptions = (array) $element->getValue();
 
         $rendered = $this->renderOptions(
             element: $element,
@@ -166,8 +165,8 @@ class FormMultiCheckbox extends FormInput
             $selected =
                 ($inputAttributes['selected'] ?? null) !== null
                 && $inputAttributes['type'] !== 'radio'
-                && Value::truthy($inputAttributes['selected']);
-            $disabled = ($inputAttributes['disabled'] ?? null) !== null && Value::truthy($inputAttributes['disabled']);
+                && (bool) $inputAttributes['selected'];
+            $disabled = ($inputAttributes['disabled'] ?? null) !== null && (bool) $inputAttributes['disabled'];
 
             if (is_scalar(value: $optionSpec)) {
                 $optionSpec = [
@@ -411,7 +410,7 @@ class FormMultiCheckbox extends FormInput
             return $this->labelHelper;
         }
 
-        if (method_exists(object_or_class: Value::objectOrString($this->view), method: 'plugin')) {
+        if (method_exists(object_or_class: Assert::objectish($this->view), method: 'plugin')) {
             $this->labelHelper = $this->getView()->plugin('form_label', \Jield\Form\View\Helper\FormLabel::class);
         }
 

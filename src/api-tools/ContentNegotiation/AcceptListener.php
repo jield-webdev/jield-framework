@@ -137,7 +137,7 @@ class AcceptListener
         /** @mago-var mixed $criteria */
         $criteria = $controllers[$controllerName];
 
-        $criteria = $this->getCriteria(criteria: \Jield\Stdlib\Value::nullableArrayOrString($criteria));
+        $criteria = $this->getCriteria(criteria: is_array($criteria) ? $criteria : Assert::string($criteria));
         return $criteria ? $criteria : $this->getCriteria(criteria: $fallbackConfig);
     }
 
@@ -172,7 +172,8 @@ class AcceptListener
 
         // At this point, the result is an array; use it to populate the view
         // model variables
-        $viewModel->setVariables(variables: \Jield\Stdlib\Value::namedIterable($result));
+        $names = array_map(Assert::stringNotEmpty(...), array_keys($result));
+        $viewModel->setVariables(variables: array_combine($names, $result));
         $e->setResult(result: $viewModel);
     }
 

@@ -90,14 +90,17 @@ final class SendEntity extends Command
 
         $startMessage = sprintf(
             '<info>Send entity %s, to: %s</info>',
-            \Jield\Stdlib\Value::scalar($entity),
+            $entity instanceof \Stringable ? $entity : Assert::nullOrScalar($entity),
             implode(', ', array_map(
                 callback: static fn(StorageLocationInterface $location) => $location->getName(),
                 array: $storageLocations,
             )),
         );
         $memoryMessage = sprintf('Memory limit set to %s', ini_get(option: 'memory_limit'));
-        $endMessage = sprintf('<info>Sending %s completed</info>', \Jield\Stdlib\Value::scalar($entity));
+        $endMessage = sprintf(
+            '<info>Sending %s completed</info>',
+            $entity instanceof \Stringable ? $entity : Assert::nullOrScalar($entity),
+        );
 
         $output->writeln(messages: $startMessage);
         $output->writeln(messages: $memoryMessage);

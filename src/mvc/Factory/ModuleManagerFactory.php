@@ -42,9 +42,13 @@ class ModuleManagerFactory implements FactoryInterface
     ): ModuleManager {
         /** @mago-var mixed $configuration */
         $configuration = $container->get('ApplicationConfig');
-        $listenerOptions = new ListenerOptions(\Jield\Stdlib\Value::options(
-            \Jield\Stdlib\Value::accessible($configuration)['module_listener_options'],
-        ));
+        $configuration = Assert::isArrayAccessible($configuration);
+        $options = $configuration['module_listener_options'] ?? null;
+        if ($options !== null && !$options instanceof \Laminas\Stdlib\AbstractOptions) {
+            $options = iterator_to_array(Assert::isIterable($options));
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
+        $listenerOptions = new ListenerOptions($options);
         $defaultListeners = new DefaultListenerAggregate($listenerOptions);
         $serviceListener = Service::get($container, ServiceListener::class, 'ServiceListener');
 
@@ -88,7 +92,7 @@ class ModuleManagerFactory implements FactoryInterface
         $moduleEvent->setParam('ServiceManager', $container);
 
         $moduleManager = new ModuleManager(
-            Assert::isIterable(\Jield\Stdlib\Value::accessible($configuration)['modules']),
+            Assert::isIterable(Assert::isArrayAccessible($configuration)['modules']),
             $events,
         );
         $moduleManager->setEvent($moduleEvent);

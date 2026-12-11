@@ -9,12 +9,12 @@ use Doctrine\ORM\Tools\Console\EntityManagerProvider\ConnectionFromManagerProvid
 use Doctrine\ORM\Tools\Console\EntityManagerProvider\SingleManagerProvider;
 use DoctrineORMModule\Command\ReservedWordsCommand;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputOption;
+use Webmozart\Assert\Assert;
 
 /** Registers the ORM, DBAL and Migrations commands for the selected entity manager. */
 class CliConfigurator
@@ -46,7 +46,7 @@ class CliConfigurator
 
         /** @mago-var mixed $config */
         $config = $this->container->get('config');
-        $migrationCommands = Value::stringKeyedArray($config['doctrine']['migrations_cmd'] ?? []);
+        $migrationCommands = Assert::isArray($config['doctrine']['migrations_cmd'] ?? []);
         foreach (array_keys($migrationCommands) as $name) {
             $cli->addCommand(Service::get($this->container, Command::class, 'doctrine.migrations_cmd.' . $name));
         }

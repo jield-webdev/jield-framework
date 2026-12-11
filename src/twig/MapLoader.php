@@ -42,10 +42,7 @@ class MapLoader implements Loader\LoaderInterface
             throw new Error\LoaderError(sprintf('Unable to find template "%s" from template map', $name));
         }
         if (!file_exists(Assert::string($this->map[$name]))) {
-            throw new Error\LoaderError(sprintf(
-                'Unable to open file "%s" from template map',
-                \Jield\Stdlib\Value::scalar($this->map[$name]),
-            ));
+            throw new Error\LoaderError(sprintf('Unable to open file "%s" from template map', $this->map[$name]));
         }
         return new Source(Assert::string(file_get_contents($this->map[$name])), $name, $this->map[$name]);
     }

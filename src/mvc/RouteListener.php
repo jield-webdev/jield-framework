@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Mvc;
 
 use Jield\Mvc\Router\RouteMatch;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManagerInterface;
 use Nyholm\Psr7\ServerRequest;
@@ -37,13 +36,15 @@ class RouteListener extends AbstractListenerAggregate
     {
         $request = Assert::isInstanceOf($event->getRequest(), \Laminas\Http\PhpEnvironment\Request::class);
         $router = $event->getRouter();
+        /** @var \Laminas\Stdlib\ParametersInterface $server */
+        $server = $request->getServer();
         $routingRequest = new ServerRequest(
             $request->getMethod(),
             $request->getUriString(),
             $request->getHeaders()->toArray(),
             $request->getContent(),
             $request->getVersion(),
-            Assert::isArray(Value::call($request->getServer(), 'toArray')),
+            Assert::isArray($server->toArray()),
         );
         $matched = $router->match($routingRequest);
         $routeMatch = null;
@@ -60,11 +61,12 @@ class RouteListener extends AbstractListenerAggregate
         $event->setName(MvcEvent::EVENT_DISPATCH_ERROR);
         $event->setError(Application::ERROR_ROUTER_NO_MATCH);
 
+        /** @var \Laminas\EventManager\EventsCapableInterface $target */
         $target = $event->getTarget();
-        /** @mago-var mixed $results */
-        $results = Value::call(Value::call(Assert::object($target), 'getEventManager'), 'triggerEvent', [$event]);
-        if (!!($results ?? null)) {
-            return Value::call($results, 'last');
+        /** @var \Laminas\EventManager\ResponseCollection|false|null $results */
+        $results = $target->getEventManager()->triggerEvent($event);
+        if ($results) {
+            return $results->last();
         }
 
         return $event->getParams();

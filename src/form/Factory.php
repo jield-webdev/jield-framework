@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Form;
 
 use ArrayAccess;
-use Jield\Stdlib\Value;
 use Laminas\Hydrator;
 use Laminas\Hydrator\HydratorInterface;
 use Laminas\InputFilter\Factory as InputFilterFactory;
@@ -195,9 +194,11 @@ class Factory
         }
 
         if (is_iterable(value: $attributes)) {
-            $element->setAttributes(arrayOrTraversable: Value::scalarMap(
-                is_array($attributes) ? $attributes : iterator_to_array($attributes),
-            ));
+            $validated = [];
+            foreach (iterator_to_array($attributes) as $attribute => $value) {
+                $validated[Assert::string($attribute)] = Assert::nullOrScalar($value);
+            }
+            $element->setAttributes($validated);
         }
 
         return $element;
@@ -244,11 +245,8 @@ class Factory
         if (($spec['hydrator'] ?? null) !== null) {
             /** @mago-var mixed $hydrator */
             $hydrator = $spec['hydrator'];
-            $this->prepareAndInjectHydrator(
-                hydratorOrName: Assert::notNull(Value::instanceOrArrayOrString($hydrator, HydratorInterface::class)),
-                fieldset: $fieldset,
-                method: __METHOD__,
-            );
+            Assert::true(is_array($hydrator) || is_string($hydrator) || $hydrator instanceof HydratorInterface);
+            $this->prepareAndInjectHydrator(hydratorOrName: $hydrator, fieldset: $fieldset, method: __METHOD__);
         }
 
         if (($spec['elements'] ?? null) !== null) {
@@ -269,11 +267,8 @@ class Factory
 
         /** @mago-var mixed $factory */
         $factory = $spec['factory'] ?? $this;
-        $this->prepareAndInjectFactory(
-            factoryOrName: Assert::notNull(Value::instanceOrArrayOrString($factory, self::class)),
-            fieldset: $fieldset,
-            method: __METHOD__,
-        );
+        Assert::true(is_array($factory) || is_string($factory) || $factory instanceof self);
+        $this->prepareAndInjectFactory(factoryOrName: $factory, fieldset: $fieldset, method: __METHOD__);
 
         return $fieldset;
     }
@@ -362,11 +357,10 @@ class Factory
 
             /** @mago-var mixed $flags */
             $flags = $elementSpecification['flags'] ?? [];
-            /** @mago-var mixed $spec */
-            $spec = $elementSpecification['spec'] ?? [];
+            $spec = Assert::isArrayAccessible($elementSpecification['spec'] ?? []);
 
             if (($spec['type'] ?? null) === null) {
-                Value::setPath($spec, ['type'], Element::class);
+                $spec['type'] = Element::class;
             }
 
             $element = $this->create(spec: $spec);
@@ -421,7 +415,7 @@ class Factory
             ));
         }
 
-        $fieldset->setObject(object: Value::instantiate($objectName));
+        $fieldset->setObject(object: new \ReflectionClass(Assert::objectish($objectName))->newInstance());
     }
 
     /**
@@ -471,11 +465,11 @@ class Factory
             throw new Exception\DomainException(message: sprintf(
                 '%s expects a valid implementation of Laminas\Hydrator\HydratorInterface; received "%s"',
                 $method,
-                Value::scalar($hydratorOrName),
+                $hydratorOrName instanceof \Stringable ? $hydratorOrName : Assert::nullOrScalar($hydratorOrName),
             ));
         }
 
-        if (Value::truthy($hydratorOptions) && $hydrator instanceof Hydrator\HydratorOptionsInterface) {
+        if ((bool) $hydratorOptions && $hydrator instanceof Hydrator\HydratorOptionsInterface) {
             $hydrator->setOptions(options: Assert::isArray($hydratorOptions));
         }
 
@@ -518,7 +512,7 @@ class Factory
             throw new Exception\DomainException(message: sprintf(
                 '%s expects a valid extension of Jield\Form\Factory; received "%s"',
                 $method,
-                Value::scalar($factoryOrName),
+                $factoryOrName instanceof \Stringable ? $factoryOrName : Assert::nullOrScalar($factoryOrName),
             ));
         }
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Mvc\Navigation\View\Navigation;
 
 use ArrayIterator;
-use Jield\Stdlib\Value;
 use Laminas\Navigation\AbstractContainer;
 use Laminas\Navigation\Page\AbstractPage;
 use Laminas\Stdlib\ArrayUtils;
@@ -40,6 +39,8 @@ use const PHP_EOL;
 
 /**
  * Helper for printing <link> elements
+ *
+ * @method mixed getClosingBracket()
  */
 // Preserve the existing public API and the state and operations that implement it.
 // @mago-expect lint:cyclomatic-complexity(1)
@@ -256,11 +257,7 @@ class Links extends AbstractHelper
             'title' => $page->getLabel(),
         ];
 
-        return (
-            '<link'
-            . $this->htmlAttribs($attribs)
-            . Value::stringify(Value::call($this, 'getClosingBracket', [], scope: self::class))
-        );
+        return '<link' . $this->htmlAttribs($attribs) . (string) $this->getClosingBracket();
     }
 
     // Finder methods:
@@ -303,7 +300,7 @@ class Links extends AbstractHelper
         foreach (array_keys($result) as $rel) {
             $meth = 'getDefined' . ucfirst($rel);
             $types = array_merge($native, array_diff(
-                Value::strings(Assert::isArray(Value::call($page, $meth))),
+                array_map(Assert::string(...), Assert::isArray(Assert::isArray($page->$meth()))),
                 $native,
             ));
 
@@ -373,7 +370,7 @@ class Links extends AbstractHelper
     {
         $method = 'get' . ucfirst($rel);
         /** @mago-var mixed $result */
-        $result = Value::call($page, $method, [$type]);
+        $result = $page->$method($type);
         if ($result) {
             $result = $this->convertToPages($result);
             if ($result) {
@@ -413,7 +410,7 @@ class Links extends AbstractHelper
         $method = 'search' . ucfirst($rel) . ucfirst($type);
         if (method_exists($this, $method)) {
             /** @mago-var mixed $found */
-            $found = Value::call($this, $method, [$page], scope: self::class);
+            $found = $this->$method($page);
         }
 
         return $found instanceof AbstractPage ? $found : Assert::nullOrIsArray($found);
@@ -756,7 +753,11 @@ class Links extends AbstractHelper
             }
             // pass array to factory directly
             try {
-                return AbstractPage::factory(new ArrayIterator(Value::stringKeyedArray($mixed)));
+                $mixed = Assert::isArray($mixed);
+                return AbstractPage::factory(new ArrayIterator(array_combine(
+                    array_map(Assert::string(...), array_keys($mixed)),
+                    $mixed,
+                )));
             } catch (\Exception) {
                 // Invalid page specifications have no link target.
                 return null;

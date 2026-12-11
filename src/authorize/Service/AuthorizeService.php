@@ -20,12 +20,12 @@ use Jield\Authorize\Role\UserAsRole;
 use Jield\Authorize\RoleProviders;
 use Jield\Authorize\RuleProviders;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Cache\Storage\StorageInterface;
 use Laminas\Permissions\Acl\Acl;
 use Laminas\Permissions\Acl\Exception\InvalidArgumentException;
 use Laminas\Permissions\Acl\Resource\GenericResource;
 use Laminas\Permissions\Acl\Resource\ResourceInterface;
+use Laminas\Permissions\Acl\Role\RoleInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Traversable;
@@ -97,7 +97,7 @@ class AuthorizeService
 
     public function addRoleProvider(RoleProvider $provider): static
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         $this->roleProviders[] = $provider;
 
@@ -106,7 +106,7 @@ class AuthorizeService
 
     public function addResourceProvider(ResourceProvider $provider): static
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         $this->resourceProviders[] = $provider;
 
@@ -115,7 +115,7 @@ class AuthorizeService
 
     public function addRuleProvider(RuleProvider $provider): static
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         $this->ruleProviders[] = $provider;
 
@@ -124,7 +124,7 @@ class AuthorizeService
 
     public function setIdentityProvider(IdentityProvider $provider): static
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         $this->identityProvider = $provider;
 
@@ -133,14 +133,14 @@ class AuthorizeService
 
     public function getIdentityProvider(): IdentityProvider
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         return $this->identityProvider;
     }
 
     public function addGuard(GuardInterface $guard): static
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         $this->guards[] = $guard;
 
@@ -157,21 +157,21 @@ class AuthorizeService
 
     public function getGuards(): array
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         return $this->guards;
     }
 
     public function getAcl(): Acl
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         return Assert::isInstanceOf($this->acl, \Laminas\Permissions\Acl\Acl::class);
     }
 
     public function isAllowed(ResourceInterface|string $resource, ?string $privilege = null): bool
     {
-        $this->loaded && Value::truthy($this->loaded->__invoke());
+        $this->loaded?->__invoke();
 
         try {
             return Assert::notNull($this->acl)->isAllowed(
@@ -196,15 +196,25 @@ class AuthorizeService
 
         $this->loaded = null;
 
-        $aclKacheKey = sprintf('%s_acl', Value::scalar($this->config['cache_key']));
-        $rulesWithAssertions = sprintf('%s_rules_with_assertion', Value::scalar($this->config['cache_key']));
+        $aclKacheKey = sprintf(
+            '%s_acl',
+            $this->config['cache_key'] instanceof \Stringable
+                ? $this->config['cache_key']
+                : Assert::nullOrScalar($this->config['cache_key']),
+        );
+        $rulesWithAssertions = sprintf(
+            '%s_rules_with_assertion',
+            $this->config['cache_key'] instanceof \Stringable
+                ? $this->config['cache_key']
+                : Assert::nullOrScalar($this->config['cache_key']),
+        );
 
         $success = false;
         /** @mago-var mixed $cacheEnabled */
         $cacheEnabled = $this->config['cache_enabled'] ?? false;
         if ($cacheEnabled) {
             $this->rulesWithAssertions = Assert::isArray($this->cache->getItem($rulesWithAssertions, $success) ?? []);
-            $this->acl = Value::nullableInstance(
+            $this->acl = Assert::nullOrIsInstanceOf(
                 $this->cache->getItem($aclKacheKey, $success),
                 \Laminas\Permissions\Acl\Acl::class,
             );
@@ -259,6 +269,7 @@ class AuthorizeService
          * @mago-var mixed $key
          * @mago-var mixed $value
          */
+        Assert::true($parent === null || is_string($parent) || $parent instanceof ResourceInterface);
         foreach ($resources as $key => $value) {
             // These alternatives are mutually exclusive; the following code consumes the selected state.
             // @mago-expect lint:no-else-clause(2)
@@ -269,30 +280,16 @@ class AuthorizeService
             } elseif (is_int(value: $key)) {
                 $key = new GenericResource(resourceId: Assert::string($value));
             }
+            $key = Assert::isInstanceOf($key, ResourceInterface::class);
             if (is_iterable(value: $value)) {
-                Assert::notNull($this->acl)->addResource(
-                    resource: Value::instanceOrString($key, \Laminas\Permissions\Acl\Resource\ResourceInterface::class),
-                    parent: Value::nullableInstanceOrString(
-                        $parent,
-                        \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-                    ),
-                );
+                Assert::notNull($this->acl)->addResource(resource: $key, parent: $parent);
                 $this->loadResource(resources: $value, parent: $key);
                 continue;
             }
             if (
-                !Assert::notNull($this->acl)->hasResource(resource: Value::instanceOrString(
-                    $key,
-                    \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-                ))
+                !Assert::notNull($this->acl)->hasResource(resource: $key)
             ) {
-                Assert::notNull($this->acl)->addResource(
-                    resource: Value::instanceOrString($key, \Laminas\Permissions\Acl\Resource\ResourceInterface::class),
-                    parent: Value::nullableInstanceOrString(
-                        $parent,
-                        \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-                    ),
-                );
+                Assert::notNull($this->acl)->addResource(resource: $key, parent: $parent);
                 continue;
             }
         }
@@ -316,7 +313,7 @@ class AuthorizeService
              * @mago-var mixed $assertion
              */
             [$roles, $resources, $privileges, $assertion] = $rule;
-            $this->rulesWithAssertions[Value::key($resources)] = $assertion;
+            $this->rulesWithAssertions[Assert::validArrayKey($resources)] = $assertion;
         } elseif (3 === $ruleSize) {
             /**
              * @mago-var mixed $roles
@@ -336,12 +333,17 @@ class AuthorizeService
             );
         }
 
-        //We only do allow rules
-        Assert::notNull($this->acl)->allow(
-            Value::instanceOrArrayOrString($roles, \Laminas\Permissions\Acl\Role\RoleInterface::class),
-            Value::instanceOrArrayOrString($resources, \Laminas\Permissions\Acl\Resource\ResourceInterface::class),
-            Value::nullableArrayOrString($privileges),
+        Assert::true($roles === null || is_array($roles) || is_string($roles) || $roles instanceof RoleInterface);
+        Assert::true(
+            $resources === null
+            || is_array($resources)
+            || is_string($resources)
+            || $resources instanceof ResourceInterface,
         );
+        Assert::true($privileges === null || is_array($privileges) || is_string($privileges));
+
+        //We only do allow rules
+        Assert::notNull($this->acl)->allow($roles, $resources, $privileges);
     }
 
     public function getIdentityAsRole(): UserAsRole

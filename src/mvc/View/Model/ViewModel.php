@@ -10,13 +10,11 @@ use Laminas\View\Model\ClearableModelInterface;
 use Laminas\View\Model\ModelInterface;
 use Laminas\View\Model\RetrievableChildrenInterface;
 use Traversable;
+use Webmozart\Assert\Assert;
 
 use function array_key_exists;
-use function array_map;
 use function array_merge;
 use function count;
-use function is_array;
-use function iterator_to_array;
 
 /**
  * @psalm-no-seal-properties This object is a mixed property bag
@@ -57,7 +55,7 @@ class ViewModel implements ModelInterface, ClearableModelInterface, RetrievableC
     private bool $append = false;
 
     /**
-     * @param iterable<non-empty-string, mixed> $variables
+     * @param iterable<mixed, mixed> $variables
      * @param array<non-empty-string, ModelInterface> $children
      */
     public function __construct(
@@ -65,10 +63,7 @@ class ViewModel implements ModelInterface, ClearableModelInterface, RetrievableC
         private string $template = '',
         array $children = [],
     ) {
-        $this->variables = array_map(
-            static fn(mixed $value): mixed => $value,
-            is_array($variables) ? $variables : iterator_to_array($variables),
-        );
+        $this->variables = self::collectVariables($variables);
 
         foreach ($children as $captureTo => $child) {
             $this->addChild($child, $captureTo);
@@ -129,7 +124,7 @@ class ViewModel implements ModelInterface, ClearableModelInterface, RetrievableC
         return $this;
     }
 
-    /** @inheritDoc */
+    /** @param iterable<mixed, mixed> $variables */
     // Preserve the existing parameter contract used by callers and inherited interfaces.
     // @mago-expect lint:no-boolean-flag-parameter(1)
     public function setVariables(iterable $variables, bool $overwrite = false): static
@@ -138,15 +133,19 @@ class ViewModel implements ModelInterface, ClearableModelInterface, RetrievableC
             $this->variables = [];
         }
 
-        $this->variables = array_merge(
-            $this->variables,
-            array_map(
-                static fn(mixed $value): mixed => $value,
-                is_array($variables) ? $variables : iterator_to_array($variables),
-            ),
-        );
+        $this->variables = array_merge($this->variables, self::collectVariables($variables));
 
         return $this;
+    }
+
+    /** @return array<non-empty-string, mixed> */
+    private static function collectVariables(iterable $variables): array
+    {
+        $named = [];
+        foreach ($variables as $name => $value) {
+            $named[Assert::stringNotEmpty($name)] = $value;
+        }
+        return $named;
     }
 
     /** @inheritDoc */

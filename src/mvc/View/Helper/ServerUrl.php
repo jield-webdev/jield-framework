@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\View\Helper;
 
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function array_pop;
@@ -139,8 +138,9 @@ class ServerUrl extends AbstractHelper
                 $this->setPort(443);
                 return;
             }
+            /** @mago-var mixed $port */
             $port = $_SERVER['SERVER_PORT'];
-            $port = Value::numericPort($port);
+            Assert::true(is_int($port) || is_string($port) && is_numeric($port));
             $this->setPort($port);
         }
     }

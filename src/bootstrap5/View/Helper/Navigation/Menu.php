@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Bootstrap5\View\Helper\Navigation;
 
 use Closure;
-use Jield\Stdlib\Value;
 use Laminas\Navigation\AbstractContainer;
 use Laminas\Navigation\Page\AbstractPage;
 use Laminas\Translator\TranslatorInterface;
@@ -60,7 +59,7 @@ final class Menu
         $liActiveClass = $options['liActiveClass'] ?? 'active';
         $minDepth = max(0, Assert::integer($minDepth));
         $maxDepth = Assert::nullOrInteger($maxDepth);
-        $renderInvisible = Value::truthy($options['renderInvisible'] ?? false);
+        $renderInvisible = (bool) ($options['renderInvisible'] ?? false);
         $accept ??= static fn(AbstractPage $page): bool => $renderInvisible || $page->isVisible(true);
         $pages = $this->getRenderablePages($container, $minDepth, $maxDepth, $accept);
 
@@ -142,7 +141,7 @@ final class Menu
     private function listAttributes(int $depth, string $ulClass, ?string $dropdownId): string
     {
         return match ($depth) {
-            0 => $ulClass === '' ? '' : ' class="' . Value::stringify(($this->escapeHtmlAttr)($ulClass)) . '"',
+            0 => $ulClass === '' ? '' : ' class="' . (string) ($this->escapeHtmlAttr)($ulClass) . '"',
             1 => (string) ($this->htmlAttributes)(['class' => 'dropdown-menu', 'aria-labelledby' => $dropdownId]),
             default => ' class="list-unstyled ms-3"',
         };
@@ -178,7 +177,7 @@ final class Menu
 
         $label = $this->translate($page->getLabel(), $page->getTextDomain());
         if ($options['escapeLabels']) {
-            $label = Value::stringify(($this->escapeHtml)($label));
+            $label = (string) ($this->escapeHtml)($label);
         }
 
         return (
@@ -219,7 +218,10 @@ final class Menu
         }
 
         $attribs = array_filter(
-            Value::scalarMap($attribs),
+            array_map(
+                Assert::nullOrScalar(...),
+                array_combine(array_map(Assert::string(...), array_keys($attribs)), $attribs),
+            ),
             static fn($value): bool => $value !== null && $value !== '',
         );
         return '<' . $element . (string) ($this->htmlAttributes)($attribs) . '>' . $label . '</' . $element . '>';

@@ -6,7 +6,6 @@ namespace Jield\ApiTools\MvcAuth;
 
 use Jield\ApiTools\MvcAuth\Identity\IdentityInterface;
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\Result;
 use Laminas\EventManager\Event;
 
@@ -36,7 +35,7 @@ class MvcAuthEvent extends Event
     protected ?string $resource = null;
 
     /**
-     * @param mixed $authentication
+     * @param \Laminas\Authentication\AuthenticationServiceInterface $authentication
      * @param mixed $authorization
      */
     public function __construct(
@@ -46,6 +45,7 @@ class MvcAuthEvent extends Event
     ) {
     }
 
+    /** @return \Laminas\Authentication\AuthenticationServiceInterface */
     public function getAuthenticationService(): mixed
     {
         return $this->authentication;
@@ -77,20 +77,16 @@ class MvcAuthEvent extends Event
         return $this->mvcEvent;
     }
 
-    /**
-     * @throws \ReflectionException
-     */
     public function getIdentity(): mixed
     {
-        return Value::call($this->authentication, 'getIdentity');
+        return $this->authentication->getIdentity();
     }
 
-    /**
-     * @throws \ReflectionException
-     */
     public function setIdentity(IdentityInterface $identity): static
     {
-        Value::call(Value::call($this->authentication, 'getStorage'), 'write', [$identity]);
+        /** @var \Laminas\Authentication\AuthenticationService $authentication */
+        $authentication = $this->authentication;
+        $authentication->getStorage()->write($identity);
         return $this;
     }
 

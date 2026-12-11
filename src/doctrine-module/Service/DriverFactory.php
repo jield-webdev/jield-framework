@@ -10,7 +10,6 @@ use Doctrine\Persistence\Mapping\Driver\MappingDriver;
 use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
 use DoctrineModule\Options\Driver;
 use InvalidArgumentException;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Webmozart\Assert\Assert;
@@ -72,7 +71,10 @@ final class DriverFactory extends AbstractFactory
         // Not all drivers (DriverChain) require paths.
         $paths = $options->getPaths();
 
-        $driver = Value::instantiate($class, [$paths]);
+        $driverClass = new \ReflectionClass(Assert::objectish($class));
+        $driver = $driverClass->getConstructor() === null
+            ? $driverClass->newInstance()
+            : $driverClass->newInstance($paths);
 
         if ($options->getExtension() && $driver instanceof FileDriver) {
             $locator = $driver->getLocator();

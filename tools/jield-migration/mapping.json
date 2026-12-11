@@ -1107,7 +1107,6 @@
         "Jield\\Stdlib\\Json",
         "Jield\\Stdlib\\Service",
         "Jield\\Stdlib\\SplPriorityQueue",
-        "Jield\\Stdlib\\Value",
         "Jield\\Test\\PHPUnit\\Constraint\\HasRedirectConstraint",
         "Jield\\Test\\PHPUnit\\Constraint\\IsCurrentModuleNameConstraint",
         "Jield\\Test\\PHPUnit\\Constraint\\IsRedirectedRouteNameConstraint",

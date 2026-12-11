@@ -6,8 +6,8 @@ namespace Jield\Form\View\Helper;
 
 use Jield\Form\FieldsetInterface;
 use Jield\Form\FormInterface;
-use Jield\Stdlib\Value;
 use Laminas\View\Helper\Doctype;
+use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function array_merge;
@@ -70,10 +70,10 @@ class Form extends AbstractHelper
         $renderer = $this->getView();
         foreach ($form as $element) {
             if ($element instanceof FieldsetInterface) {
-                $formContent .= Value::stringify($renderer->formCollection($element));
+                $formContent .= Assert::string($renderer->formCollection($element));
                 continue;
             }
-            $formContent .= Value::stringify($renderer->formRow($element));
+            $formContent .= Assert::string($renderer->formRow($element));
         }
 
         return $this->openTag(form: $form) . $formContent . $this->closeTag();

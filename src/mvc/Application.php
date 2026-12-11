@@ -7,7 +7,6 @@ namespace Jield\Mvc;
 use Jield\ModuleManager\ModuleManager;
 use Jield\Mvc\Service\ServiceManagerConfig;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerAwareInterface;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\Router\RouteStackInterface;
@@ -101,7 +100,9 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
      */
     public function getConfig(): object|array
     {
-        return Value::arrayOrObject($this->serviceManager->get('config'));
+        $config = $this->serviceManager->get('config');
+        Assert::true(is_array($config) || is_object($config));
+        return $config;
     }
 
     /**
@@ -125,7 +126,9 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
 
         /** @mago-var mixed $listener */
         foreach ($listeners as $listener) {
-            Value::call($serviceManager->get(Assert::string($listener)), 'attach', [$events]);
+            /** @var \Laminas\EventManager\ListenerAggregateInterface $aggregate */
+            $aggregate = $serviceManager->get(Assert::string($listener));
+            $aggregate->attach($events);
         }
 
         // Setup MVC Event
@@ -248,11 +251,10 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
         ));
 
         return Assert::isInstanceOf(
-            Service::get(
-                $serviceManager,
-                \Jield\Mvc\ApplicationInterface::class,
-                'Application',
-            )->bootstrap(Value::strings($listeners)),
+            Service::get($serviceManager, \Jield\Mvc\ApplicationInterface::class, 'Application')->bootstrap(array_map(
+                Assert::string(...),
+                Assert::isArray($listeners),
+            )),
             \Jield\Mvc\Application::class,
         );
     }

@@ -40,7 +40,7 @@ final readonly class UpdateSearchEntitiesHandler
         /** @mago-var mixed $entityId */
         foreach ($entityIds as $entityId) {
             $entity = $this->entityManager
-                ->getRepository(className: \Jield\Stdlib\Value::classString($entityClassName))
+                ->getRepository(className: Assert::classExists($entityClassName))
                 ->find(id: $entityId);
 
             Assert::isInstanceOf(value: $entity, class: HasSearchInterface::class);

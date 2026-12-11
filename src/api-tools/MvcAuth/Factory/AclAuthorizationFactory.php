@@ -6,7 +6,6 @@ namespace Jield\ApiTools\MvcAuth\Factory;
 
 use Jield\ApiTools\MvcAuth\Authorization\AclAuthorization;
 use Jield\ApiTools\MvcAuth\Authorization\AclAuthorizationFactory as AclFactory;
-use Jield\Stdlib\Value;
 use Laminas\Http\Request;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Override;
@@ -61,7 +60,7 @@ class AclAuthorizationFactory implements FactoryInterface
         $denyByDefault = false;
 
         if (array_key_exists(key: 'deny_by_default', array: $config)) {
-            $aclConfig['deny_by_default'] = Value::truthy($config['deny_by_default']);
+            $aclConfig['deny_by_default'] = (bool) $config['deny_by_default'];
             $denyByDefault = $aclConfig['deny_by_default'];
             unset($config['deny_by_default']);
         }
@@ -142,7 +141,7 @@ class AclAuthorizationFactory implements FactoryInterface
     {
         $privileges = [];
 
-        if (($methods['default'] ?? null) !== null && Value::truthy($methods['default'])) {
+        if (($methods['default'] ?? null) !== null && (bool) $methods['default']) {
             $privileges = $this->httpMethods;
             unset($methods['default']);
         }
@@ -152,7 +151,7 @@ class AclAuthorizationFactory implements FactoryInterface
             // If the flag evaluates true and we're denying by default, OR
             // if the flag evaluates false and we're allowing by default,
             // THEN no rule needs to be added
-            if ($denyByDefault && Value::truthy($flag) || !$denyByDefault && !$flag) {
+            if ($denyByDefault && (bool) $flag || !$denyByDefault && !$flag) {
                 if (($privileges[$method] ?? null) !== null) {
                     unset($privileges[$method]);
                 }

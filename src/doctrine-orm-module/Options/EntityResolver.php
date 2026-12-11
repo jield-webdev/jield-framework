@@ -53,7 +53,7 @@ final class EntityResolver extends AbstractOptions
                 throw new InvalidArgumentException(message: sprintf(
                     '%s is resolved to the entity %s, which does not exist',
                     $old,
-                    \Jield\Stdlib\Value::scalar($new),
+                    $new,
                 ));
             }
 

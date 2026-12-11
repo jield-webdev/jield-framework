@@ -84,9 +84,9 @@ final class OAuth2ServerFactory
             )
         ) {
             return self::createStorageFromServices(
-                storage: \Jield\Stdlib\Value::stringsOrString(
-                    is_array($config['storage']) ? $config['storage'] : $config['storage'],
-                ),
+                storage: is_array($config['storage'])
+                    ? array_map(Assert::string(...), $config['storage'])
+                    : Assert::string($config['storage']),
                 container: $container,
             );
         }

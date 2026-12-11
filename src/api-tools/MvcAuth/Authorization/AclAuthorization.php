@@ -6,6 +6,7 @@ namespace Jield\ApiTools\MvcAuth\Authorization;
 
 use Jield\ApiTools\MvcAuth\Identity\IdentityInterface;
 use Laminas\Permissions\Acl\Acl;
+use Laminas\Permissions\Acl\Resource\ResourceInterface;
 use Override;
 use Webmozart\Assert\Assert;
 
@@ -22,30 +23,15 @@ class AclAuthorization extends Acl implements AuthorizationInterface
     #[Override]
     public function isAuthorized(IdentityInterface $identity, mixed $resource, mixed $privilege): bool
     {
-        if (
-            null !== $resource
-            && !$this->hasResource(\Jield\Stdlib\Value::instanceOrString(
-                $resource,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ))
-        ) {
-            $this->addResource(\Jield\Stdlib\Value::instanceOrString(
-                $resource,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ));
+        Assert::true($resource === null || is_string($resource) || $resource instanceof ResourceInterface);
+        if ($resource !== null && !$this->hasResource($resource)) {
+            $this->addResource($resource);
         }
 
         if (!$this->hasRole($identity)) {
             $this->addRole($identity);
         }
 
-        return $this->isAllowed(
-            $identity,
-            \Jield\Stdlib\Value::nullableInstanceOrString(
-                $resource,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ),
-            Assert::nullOrString($privilege),
-        );
+        return $this->isAllowed($identity, $resource, Assert::nullOrString($privilege));
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\ModuleManager\Listener;
 
 use Jield\ModuleManager\ModuleEvent;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\ServiceManager\AbstractPluginManager;
 use Laminas\ServiceManager\ServiceManager;
@@ -35,6 +34,13 @@ class ServiceListener implements ServiceListenerInterface
      */
     protected array $defaultServiceConfig = [];
 
+    /** @var array<string, array{
+     *     service_manager: ServiceManager|AbstractPluginManager|string,
+     *     config_key: string,
+     *     module_class_interface: string,
+     *     module_class_method: string,
+     *     configuration: array<string, array>,
+     * }> */
     protected array $serviceManagers = [];
 
     public function __construct(
@@ -130,15 +136,16 @@ class ServiceListener implements ServiceListenerInterface
         foreach ($this->serviceManagers as $key => $sm) {
             $sm = Assert::isArray($sm);
             $moduleClassInterface = Assert::string($sm['module_class_interface']);
+            $method = Assert::string($sm['module_class_method']);
             if (
                 !$module instanceof $moduleClassInterface
-                && !method_exists(object_or_class: $module, method: Assert::string($sm['module_class_method']))
+                && !method_exists($module, $method)
             ) {
                 continue;
             }
 
             /** @mago-var mixed $config */
-            $config = Value::call($module, Assert::string($sm['module_class_method']));
+            $config = $module->$method();
 
             if (is_object(value: $config)) {
                 // These alternatives are mutually exclusive; the following code consumes the selected state.
@@ -167,9 +174,9 @@ class ServiceListener implements ServiceListenerInterface
             // We are keeping track of which modules provided which configuration to which service managers.
             // The actual merging takes place later. Doing it this way will enable us to provide more powerful
             // debugging tools for showing which modules overrode what.
-            $fullname = $e->getModuleName() . '::' . Value::stringify($sm['module_class_method']) . '()';
+            $fullname = $e->getModuleName() . '::' . $sm['module_class_method'] . '()';
             /** @codingStandardsIgnoreLine */
-            Value::setPath($this->serviceManagers, [$key, 'configuration', $fullname], $config);
+            $this->serviceManagers[$key]['configuration'][$fullname] = $config;
         }
     }
 
@@ -214,7 +221,9 @@ class ServiceListener implements ServiceListenerInterface
             if (!$manager instanceof ServiceManager && !$manager instanceof AbstractPluginManager) {
                 throw new Exception\RuntimeException(message: sprintf(
                     'Could not find a valid ServiceManager for %s',
-                    Value::scalar($sm['service_manager']),
+                    $sm['service_manager'] instanceof \Stringable
+                        ? $sm['service_manager']
+                        : Assert::nullOrScalar($sm['service_manager']),
                 ));
             }
 
@@ -252,7 +261,7 @@ class ServiceListener implements ServiceListenerInterface
             ));
         }
 
-        $instance = Value::instantiate($className);
+        $instance = new \ReflectionClass(Assert::objectish($className))->newInstance();
 
         /** @mago-var mixed $config */
         $config = match (true) {
@@ -293,17 +302,13 @@ class ServiceListener implements ServiceListenerInterface
             && is_array(value: $config[$metadata['config_key']])
             && !!$config[$metadata['config_key']]
         ) {
-            Value::setPath(
-                $this->serviceManagers,
-                [$key, 'configuration', 'merged_config'],
-                $config[$metadata['config_key']],
-            );
+            $this->serviceManagers[$key]['configuration']['merged_config'] = $config[$metadata['config_key']];
         }
 
         // Merge all of the things!
         $serviceConfig = [];
         /** @mago-var mixed $configs */
-        foreach (Assert::isIterable(Value::accessible($this->serviceManagers[$key])['configuration']) as $configs) {
+        foreach ($this->serviceManagers[$key]['configuration'] as $configs) {
             if (($configs['configuration_classes'] ?? null) !== null) {
                 /** @mago-var mixed $class */
                 foreach (Assert::isIterable($configs['configuration_classes']) as $class) {

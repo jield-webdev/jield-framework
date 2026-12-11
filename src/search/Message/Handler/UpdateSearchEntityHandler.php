@@ -10,6 +10,7 @@ use Jield\Search\Message\UpdateSearchEntityMessage;
 use Jield\Search\Service\AbstractSearchService;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Webmozart\Assert\Assert;
 
 #[AsMessageHandler]
 final readonly class UpdateSearchEntityHandler
@@ -36,7 +37,7 @@ final readonly class UpdateSearchEntityHandler
         //Just use the entityManager to get the entity
         /** @var HasSearchInterface $entity */
         $entity = $this->entityManager
-            ->getRepository(className: \Jield\Stdlib\Value::classString($entityClassName))
+            ->getRepository(className: Assert::classExists($entityClassName))
             ->find(id: $entityId);
 
         /** @mago-var mixed $searchService */

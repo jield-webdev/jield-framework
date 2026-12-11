@@ -9,14 +9,18 @@ use Jield\Twig\ModuleOptions;
 use Jield\Twig\StackLoader;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 class StackLoaderFactory implements FactoryInterface
 {
     public function __invoke(ContainerInterface $container, string $requestedName, ?array $options = null): StackLoader
     {
+        if ($options !== null) {
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
         $moduleOptions = $options === null
             ? Service::get($container, ModuleOptions::class)
-            : new ModuleOptions(\Jield\Stdlib\Value::options($options));
+            : new ModuleOptions($options);
 
         $zfTemplateStack = Service::get(
             $container,

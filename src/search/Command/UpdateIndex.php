@@ -10,6 +10,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Webmozart\Assert\Assert;
 
 use function sprintf;
 
@@ -55,7 +56,7 @@ final class UpdateIndex extends Command
         $startMessage = sprintf(
             '<info>%s the index of %s</info>',
             $reset ? 'Reset' : 'Update',
-            \Jield\Stdlib\Value::scalar($index),
+            $index instanceof \Stringable ? $index : Assert::nullOrScalar($index),
         );
         $output->writeln(messages: $startMessage);
 
@@ -70,11 +71,7 @@ final class UpdateIndex extends Command
             shallow: \Webmozart\Assert\Assert::boolean($shallow),
         );
 
-        $endMessage = sprintf(
-            '<info>%s the index of %s completed</info>',
-            $reset ? 'Reset' : 'Update',
-            \Jield\Stdlib\Value::scalar($index),
-        );
+        $endMessage = sprintf('<info>%s the index of %s completed</info>', $reset ? 'Reset' : 'Update', $index);
         $output->writeln(messages: $endMessage);
 
         return Command::SUCCESS;

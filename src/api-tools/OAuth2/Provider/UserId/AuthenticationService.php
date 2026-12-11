@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\ApiTools\OAuth2\Provider\UserId;
 
-use Jield\Stdlib\Value;
 use Laminas\Authentication\AuthenticationServiceInterface;
 use Laminas\Stdlib\RequestInterface;
 use Override;
@@ -48,12 +47,12 @@ class AuthenticationService implements UserIdProviderInterface
 
         if (is_object(value: $identity)) {
             if (property_exists(object_or_class: $identity, property: $this->userId)) {
-                return Value::property($identity, $this->userId);
+                return $identity->{$this->userId};
             }
 
             $method = 'get' . ucfirst(string: $this->userId);
             if (method_exists(object_or_class: $identity, method: $method)) {
-                return Value::call($identity, $method);
+                return $identity->$method();
             }
 
             return null;

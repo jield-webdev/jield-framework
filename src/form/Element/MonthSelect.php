@@ -14,6 +14,7 @@ use Jield\Form\FormInterface;
 use Laminas\InputFilter\InputProviderInterface;
 use Laminas\Validator\Regex as RegexValidator;
 use Laminas\Validator\ValidatorInterface;
+use Webmozart\Assert\Assert;
 
 use function date;
 use function is_array;
@@ -93,13 +94,15 @@ class MonthSelect extends Element implements InputProviderInterface, ElementPrep
         parent::setOptions(options: $options);
 
         if (($this->options['month_attributes'] ?? null) !== null) {
-            $this->setMonthAttributes(monthAttributes: \Jield\Stdlib\Value::scalarMap(
+            $this->setMonthAttributes(monthAttributes: self::partAttributes(Assert::isArray(
                 $this->options['month_attributes'],
-            ));
+            )));
         }
 
         if (($this->options['year_attributes'] ?? null) !== null) {
-            $this->setYearAttributes(yearAttributes: \Jield\Stdlib\Value::scalarMap($this->options['year_attributes']));
+            $this->setYearAttributes(yearAttributes: self::partAttributes(Assert::isArray(
+                $this->options['year_attributes'],
+            )));
         }
 
         if (($this->options['min_year'] ?? null) !== null) {
@@ -143,6 +146,16 @@ class MonthSelect extends Element implements InputProviderInterface, ElementPrep
     public function getElements(): array
     {
         return [$this->monthElement, $this->yearElement];
+    }
+
+    /** @return array<string, scalar|null> */
+    protected static function partAttributes(array $attributes): array
+    {
+        $validated = [];
+        foreach ($attributes as $name => $value) {
+            $validated[Assert::string($name)] = Assert::nullOrScalar($value);
+        }
+        return $validated;
     }
 
     /**
@@ -282,7 +295,15 @@ class MonthSelect extends Element implements InputProviderInterface, ElementPrep
             return null;
         }
 
-        return sprintf('%04d-%02d', \Jield\Stdlib\Value::scalar($year), \Jield\Stdlib\Value::scalar($month));
+        return self::formatDateParts('%04d-%02d', $year, $month);
+    }
+
+    protected static function formatDateParts(string $format, mixed ...$parts): string
+    {
+        return sprintf($format, ...array_map(static fn(mixed $part): \Stringable|bool|float|int|string|null => $part
+            instanceof \Stringable
+                ? $part
+                : Assert::nullOrScalar($part), $parts));
     }
 
     /**

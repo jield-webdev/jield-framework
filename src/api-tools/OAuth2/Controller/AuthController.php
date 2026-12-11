@@ -10,7 +10,6 @@ use Jield\ApiTools\ApiProblem\Exception\ProblemExceptionInterface;
 use Jield\ApiTools\ContentNegotiation\ViewModel;
 use Jield\ApiTools\OAuth2\Provider\UserId\UserIdProviderInterface;
 use Jield\Mvc\Controller\AbstractActionController;
-use Jield\Stdlib\Value;
 use Laminas\Http\Header\HeaderInterface;
 use Laminas\Http\Headers;
 use Laminas\Http\PhpEnvironment\Request as PhpEnvironmentRequest;
@@ -254,8 +253,10 @@ final class AuthController extends AbstractActionController
      */
     public function receiveCodeAction(): ViewModel
     {
+        /** @var \Jield\Mvc\Controller\Plugin\Params $params */
+        $params = $this->params();
         /** @mago-var mixed $code */
-        $code = Value::call($this->params(), 'fromQuery', ['param' => 'code', 'default' => false]);
+        $code = $params->fromQuery(param: 'code', default: false);
         $view = new ViewModel(variables: [
             'code' => $code,
         ]);
@@ -287,7 +288,7 @@ final class AuthController extends AbstractActionController
 
         return new ApiProblemResponse(apiProblem: new ApiProblem(
             status: $response->getStatusCode(),
-            detail: Value::stringify($errorDescription),
+            detail: (string) $errorDescription,
             type: Assert::nullOrString($errorUri),
             title: Assert::nullOrString($error),
         ));
@@ -333,13 +334,14 @@ final class AuthController extends AbstractActionController
         // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(1)
         if ($laminasRequest instanceof PhpEnvironmentRequest) {
-            /** @mago-var mixed $server */
-            $server = Value::call($laminasRequest->getServer(), 'toArray');
+            /** @var \Laminas\Stdlib\ParametersInterface $serverParams */
+            $serverParams = $laminasRequest->getServer();
+            $server = $serverParams->toArray();
         } elseif ($_SERVER !== []) {
             $server = $_SERVER;
         }
 
-        Value::setPath($server, ['REQUEST_METHOD'], $laminasRequest->getMethod());
+        $server['REQUEST_METHOD'] = $laminasRequest->getMethod();
 
         // Seed headers with HTTP auth information
         $headers = Assert::isInstanceOf($headers, Headers::class)->toArray();

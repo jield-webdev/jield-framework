@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Authorize\Factory;
 
 use Jield\Authorize\Config;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 use Webmozart\Assert\Assert;
@@ -35,9 +34,16 @@ abstract class BaseProvidersServiceFactory implements FactoryInterface
          * @mago-var mixed $providerConfig
          */
         foreach (Assert::isIterable($config[static::PROVIDER_SETTING]) as $providerName => $providerConfig) {
-            $providers[] = $container->has(Assert::string($providerName))
-                ? $container->get($providerName)
-                : Value::instantiate($providerName, [$providerConfig, $container]);
+            $providerName = Assert::string($providerName);
+            if ($container->has($providerName)) {
+                $providers[] = $container->get($providerName);
+                continue;
+            }
+
+            $class = new \ReflectionClass(Assert::classExists($providerName));
+            $providers[] = $class->newInstanceArgs(
+                $class->getConstructor() === null ? [] : [$providerConfig, $container],
+            );
         }
 
         return $providers;

@@ -11,11 +11,11 @@ use Jield\Form\Exception\InvalidArgumentException;
 use Jield\Form\FormInterface;
 use Laminas\Validator\Date as DateValidator;
 use Laminas\Validator\ValidatorInterface;
+use Webmozart\Assert\Assert;
 
 use function array_merge;
 use function is_array;
 use function is_string;
-use function sprintf;
 
 // Preserve the existing public API and the state and operations that implement it.
 // @mago-expect lint:too-many-methods(1)
@@ -50,7 +50,9 @@ class DateSelect extends MonthSelect
         parent::setOptions(options: $options);
 
         if (($this->options['day_attributes'] ?? null) !== null) {
-            $this->setDayAttributes(dayAttributes: \Jield\Stdlib\Value::scalarMap($this->options['day_attributes']));
+            $this->setDayAttributes(dayAttributes: self::partAttributes(Assert::isArray(
+                $this->options['day_attributes'],
+            )));
         }
 
         return $this;
@@ -145,12 +147,7 @@ class DateSelect extends MonthSelect
             return null;
         }
 
-        return sprintf(
-            '%04d-%02d-%02d',
-            \Jield\Stdlib\Value::scalar($year),
-            \Jield\Stdlib\Value::scalar($month),
-            \Jield\Stdlib\Value::scalar($day),
-        );
+        return self::formatDateParts('%04d-%02d-%02d', $year, $month, $day);
     }
 
     /**

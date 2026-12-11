@@ -8,7 +8,6 @@ use Jield\ApiTools\Enum\RouteMethodEnum;
 use Jield\ApiTools\Enum\RouteTypeEnum;
 use Jield\ApiTools\Listener\AbstractRoutedListener;
 use Jield\ApiTools\ValueObject\ListenerValueObject;
-use Jield\Stdlib\Value;
 use Laminas\ConfigAggregator\GlobTrait;
 use ReflectionClass;
 use ReflectionIntersectionType;
@@ -25,6 +24,7 @@ final class ListenerConfigProvider
 {
     use GlobTrait;
 
+    /** @var list<ListenerValueObject> */
     private array $listeners = [];
 
     /**
@@ -125,12 +125,9 @@ final class ListenerConfigProvider
         );
     }
 
-    /**
-     * @throws \ReflectionException
-     */
     private function getReflectionClassFromClassName(string $className): ReflectionClass
     {
-        return new ReflectionClass(objectOrClass: Value::classString($className));
+        return new ReflectionClass(objectOrClass: Assert::classExists($className));
     }
 
     public function registerListener(ListenerValueObject $listenerValueObject): void
@@ -143,7 +140,7 @@ final class ListenerConfigProvider
      */
     private function getConstructorArguments(string $className): array
     {
-        $constructor = new ReflectionClass(Value::classString($className))->getConstructor();
+        $constructor = new ReflectionClass(Assert::classExists($className))->getConstructor();
         if ($constructor === null) {
             return [];
         }
@@ -175,9 +172,8 @@ final class ListenerConfigProvider
         //Return a merged array of all the listeners (with the toArray method called an all objects)
         $configuration = [];
 
-        /** @mago-var mixed $listener */
         foreach ($this->listeners as $listener) {
-            $configuration = array_merge_recursive($configuration, Assert::isArray(Value::call($listener, 'toArray')));
+            $configuration = array_merge_recursive($configuration, Assert::isArray($listener->toArray()));
         }
 
         return $configuration;

@@ -7,7 +7,6 @@ namespace Jield\ApiTools\OAuth2;
 use Firebase\JWT\JWT;
 use Jield\ApiTools\MvcAuth\Identity\AuthenticatedIdentity;
 use Jield\ApiTools\MvcAuth\MvcAuthEvent;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\Storage\NonPersistent;
 use Laminas\Http\Header\HeaderInterface;
 use Laminas\Http\Headers;
@@ -95,7 +94,9 @@ abstract class AbstractEntraBearerAuthenticationListener
         }
 
         // A bearer token must never populate the browser session.
-        Value::call($event->getAuthenticationService(), 'setStorage', [new NonPersistent()]);
+        /** @var \Laminas\Authentication\AuthenticationService $authentication */
+        $authentication = $event->getAuthenticationService();
+        $authentication->setStorage(new NonPersistent());
         $mvc->setParam(AuthenticatedIdentity::class, $identity);
         $mvc->setParam(static::class, true);
         return $identity;

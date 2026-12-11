@@ -32,14 +32,14 @@ class AuthenticationIdentityProvider implements ProviderInterface
         private readonly HasPermitInterface $permitService,
         array $authorizeConfig,
     ) {
-        $this->defaultRole = \Jield\Stdlib\Value::instanceOrString(
-            $authorizeConfig['default_role'] ?? self::ACCESS_PUBLIC,
-            \Laminas\Permissions\Acl\Role\RoleInterface::class,
-        );
-        $this->authenticatedRole = \Jield\Stdlib\Value::instanceOrString(
-            $authorizeConfig['authenticated_role'] ?? self::ACCESS_AUTHENTICATED,
-            \Laminas\Permissions\Acl\Role\RoleInterface::class,
-        );
+        $defaultRole = $authorizeConfig['default_role'] ?? self::ACCESS_PUBLIC;
+        $this->defaultRole = is_string($defaultRole)
+            ? $defaultRole
+            : Assert::isInstanceOf($defaultRole, RoleInterface::class);
+        $authenticatedRole = $authorizeConfig['authenticated_role'] ?? self::ACCESS_AUTHENTICATED;
+        $this->authenticatedRole = is_string($authenticatedRole)
+            ? $authenticatedRole
+            : Assert::isInstanceOf($authenticatedRole, RoleInterface::class);
     }
 
     public function getIdentityAsRole(): UserAsRole
@@ -92,7 +92,7 @@ class AuthenticationIdentityProvider implements ProviderInterface
             return null;
         }
 
-        return \Jield\Stdlib\Value::nullableInstance(
+        return Assert::nullOrIsInstanceOf(
             $this->authService->getIdentity(),
             \Jield\Authorize\Role\UserAsRoleInterface::class,
         );

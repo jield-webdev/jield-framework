@@ -46,9 +46,11 @@ class ContentNegotiationOptions extends AbstractOptions
     #[Override]
     public function setFromArray($options): AbstractOptions|ContentNegotiationOptions
     {
-        return parent::setFromArray(options: \Jield\Stdlib\Value::stringKeyedArray($this->normalizeOptions(config: Assert::isArray(
-            $options,
-        ))));
+        $normalized = $this->normalizeOptions(config: Assert::isArray($options));
+        return parent::setFromArray(array_combine(
+            array_map(Assert::string(...), array_keys($normalized)),
+            $normalized,
+        ));
     }
 
     /**

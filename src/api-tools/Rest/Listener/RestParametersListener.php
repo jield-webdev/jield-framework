@@ -11,6 +11,7 @@ use Laminas\EventManager\ListenerAggregateInterface;
 use Laminas\EventManager\ListenerAggregateTrait;
 use Laminas\EventManager\SharedEventManagerInterface;
 use Override;
+use Webmozart\Assert\Assert;
 
 use function method_exists;
 
@@ -73,10 +74,7 @@ class RestParametersListener implements ListenerAggregateInterface
         $query = $request->getQuery();
         $matches = $e->getRouteMatch();
         $resource = $controller->getResource();
-        $resource->setQueryParams(params: \Jield\Stdlib\Value::nullableInstance(
-            $query,
-            \Laminas\Stdlib\Parameters::class,
-        ));
+        $resource->setQueryParams(params: Assert::nullOrIsInstanceOf($query, \Laminas\Stdlib\Parameters::class));
         $resource->setRouteMatch(matches: $matches);
     }
 }

@@ -7,7 +7,6 @@ namespace DoctrineModule\Authentication\Adapter;
 use Doctrine\Inflector\Inflector;
 use Doctrine\Inflector\InflectorFactory;
 use DoctrineModule\Options\Authentication as AuthenticationOptions;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\Adapter\AbstractAdapter;
 use Laminas\Authentication\Adapter\Exception;
 use Laminas\Authentication\Result as AuthenticationResult;
@@ -25,9 +24,7 @@ class ObjectRepository extends AbstractAdapter
 {
     protected AuthenticationOptions $options;
 
-    /**
-     * Authentication result fields (code, identity, and messages), initialized by setup().
-     */
+    /** @var array{code?: int, identity?: mixed, messages?: list<string>}|null */
     protected ?array $authenticationResultInfo = null;
 
     protected Inflector $inflector;
@@ -41,7 +38,8 @@ class ObjectRepository extends AbstractAdapter
     public function setOptions(array|AuthenticationOptions $options): self
     {
         if (!$options instanceof AuthenticationOptions) {
-            $options = new AuthenticationOptions(options: Value::options($options));
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+            $options = new AuthenticationOptions(options: $options);
         }
 
         $this->options = $options;
@@ -69,11 +67,7 @@ class ObjectRepository extends AbstractAdapter
 
         if (!$identity) {
             $this->authenticationResultInfo['code'] = AuthenticationResult::FAILURE_IDENTITY_NOT_FOUND;
-            Value::setPath(
-                $this->authenticationResultInfo,
-                ['messages', null],
-                'A record with the supplied identity could not be found.',
-            );
+            $this->authenticationResultInfo['messages'][] = 'A record with the supplied identity could not be found.';
 
             return $this->createAuthenticationResult();
         }
@@ -97,10 +91,10 @@ class ObjectRepository extends AbstractAdapter
         // @mago-expect lint:no-else-clause(2)
         if (method_exists(object_or_class: $identity, method: $getter)) {
             /** @mago-var mixed $documentCredential */
-            $documentCredential = Value::call($identity, $getter);
+            $documentCredential = $identity->$getter();
         } elseif (property_exists(object_or_class: $identity, property: $credentialProperty)) {
             /** @mago-var mixed $documentCredential */
-            $documentCredential = Value::property($identity, $credentialProperty);
+            $documentCredential = $identity->{$credentialProperty};
         } else {
             throw new Exception\UnexpectedValueException(message: sprintf(
                 'Property (%s) in (%s) is not accessible. You should implement %s::%s()',
@@ -123,14 +117,14 @@ class ObjectRepository extends AbstractAdapter
 
         if ($credentialValue !== true && $credentialValue !== $documentCredential) {
             $this->authenticationResultInfo['code'] = AuthenticationResult::FAILURE_CREDENTIAL_INVALID;
-            Value::setPath($this->authenticationResultInfo, ['messages', null], 'Supplied credential is invalid.');
+            $this->authenticationResultInfo['messages'][] = 'Supplied credential is invalid.';
 
             return $this->createAuthenticationResult();
         }
 
         $this->authenticationResultInfo['code'] = AuthenticationResult::SUCCESS;
         $this->authenticationResultInfo['identity'] = $identity;
-        Value::setPath($this->authenticationResultInfo, ['messages', null], 'Authentication successful.');
+        $this->authenticationResultInfo['messages'][] = 'Authentication successful.';
 
         return $this->createAuthenticationResult();
     }

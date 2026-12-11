@@ -7,7 +7,6 @@ namespace Jield\ApiTools\Rpc\Factory;
 use Jield\ApiTools\Rpc\RpcController;
 use Jield\Mvc\Controller\ControllerManager;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Laminas\ServiceManager\Factory\AbstractFactoryInterface;
 use Override;
@@ -74,7 +73,8 @@ class RpcControllerFactory implements AbstractFactoryInterface
         /** @mago-var mixed $config */
         $config = $container->get('config');
         /** @mago-var mixed $callable */
-        $callable = Value::path($config, ['api-tools-rpc', $requestedName, 'callable']);
+        $rpcConfig = Assert::isArrayAccessible(Assert::isArrayAccessible($config)['api-tools-rpc']);
+        $callable = Assert::isArrayAccessible($rpcConfig[$requestedName])['callable'];
 
         if (!is_string(value: $callable) && !is_callable(value: $callable)) {
             throw new ServiceNotCreatedException(
@@ -94,15 +94,15 @@ class RpcControllerFactory implements AbstractFactoryInterface
     /**
      * Marshal an instance method callback from a given string.
      *
-     * @param mixed $string String of the form class::method
+     * @param string $string String of the form class::method
      * @return callable
      * @throws \Psr\Container\ContainerExceptionInterface
      * @throws \ReflectionException
      */
-    private function marshalCallable(mixed $string, ContainerInterface $container): callable|array
+    private function marshalCallable(string $string, ContainerInterface $container): callable|array
     {
         $callable = false;
-        [$class, $method] = explode(separator: '::', string: (string) $string, limit: 2);
+        [$class, $method] = explode(separator: '::', string: $string, limit: 2);
 
         if ($container->has('ControllerManager') && $this->lastRequestedControllerService !== $class) {
             $this->lastRequestedControllerService = $class;
@@ -126,12 +126,12 @@ class RpcControllerFactory implements AbstractFactoryInterface
         if (!class_exists(class: $class)) {
             throw new ServiceNotCreatedException(message: sprintf(
                 'Cannot create callback %s as class %s does not exist',
-                Value::scalar($string),
+                $string,
                 $class,
             ));
         }
 
-        return Assert::isCallable([Value::instantiate($class), $method]);
+        return Assert::isCallable([new \ReflectionClass($class)->newInstance(), $method]);
     }
 
     /**

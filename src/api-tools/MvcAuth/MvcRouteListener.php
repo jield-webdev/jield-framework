@@ -217,6 +217,6 @@ class MvcRouteListener extends AbstractListenerAggregate
             event: $mvcAuthEvent,
         );
 
-        return \Jield\Stdlib\Value::nullableInstance($responses->last(), \Laminas\Stdlib\ResponseInterface::class);
+        return Assert::nullOrIsInstanceOf($responses->last(), \Laminas\Stdlib\ResponseInterface::class);
     }
 }

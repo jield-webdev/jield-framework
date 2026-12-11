@@ -11,7 +11,6 @@ use Doctrine\Inflector\InflectorFactory;
 use Doctrine\Persistence\ObjectManager;
 use DoctrineModule\Form\Element\Exception\InvalidRepositoryResultException;
 use DoctrineModule\Persistence\ObjectManagerAwareInterface;
-use Jield\Stdlib\Value;
 use Laminas\Stdlib\ArrayUtils;
 use Laminas\Stdlib\Guard\ArrayOrTraversableGuardTrait;
 use ReflectionMethod;
@@ -19,7 +18,6 @@ use RuntimeException;
 use Traversable;
 use Webmozart\Assert\Assert;
 
-use function array_change_key_case;
 use function array_key_exists;
 use function array_shift;
 use function call_user_func;
@@ -252,7 +250,7 @@ class Proxy implements ObjectManagerAwareInterface
             throw new RuntimeException(message: 'No target class was set');
         }
 
-        return Value::classString($this->targetClass);
+        return Assert::classExists($this->targetClass);
     }
 
     /**
@@ -344,7 +342,7 @@ class Proxy implements ObjectManagerAwareInterface
             return null;
         }
 
-        return Value::nullableString($labelGenerator($targetEntity));
+        return Assert::nullOrString($labelGenerator($targetEntity));
     }
 
     /**
@@ -414,15 +412,16 @@ class Proxy implements ObjectManagerAwareInterface
 
             /** @mago-var mixed $findMethodName */
             $findMethodName = $findMethod['name'];
-            $findMethodParams = ($findMethod['params'] ?? null) !== null
-                ? array_change_key_case(array: Value::stringKeyedArray($findMethod['params']))
-                : [];
+            $findMethodParams = [];
+            foreach (Assert::isArray($findMethod['params'] ?? []) as $parameter => $value) {
+                $findMethodParams[strtolower(Assert::string($parameter))] = $value;
+            }
             $repository = Assert::notNull($this->objectManager)->getRepository(className: $this->getTargetClass());
 
             if (!method_exists(object_or_class: $repository, method: Assert::string($findMethodName))) {
                 throw new RuntimeException(message: sprintf(
                     'Method "%s" could not be found in repository "%s"',
-                    Value::scalar($findMethodName),
+                    $findMethodName,
                     $repository::class,
                 ));
             }
@@ -440,7 +439,7 @@ class Proxy implements ObjectManagerAwareInterface
                         'Required parameter "%s" with no default value for method "%s" in repository "%s"'
                         . ' was not provided',
                         $param->getName(),
-                        Value::scalar($findMethodName),
+                        $findMethodName,
                         $repository::class,
                     ));
                 }
@@ -451,7 +450,7 @@ class Proxy implements ObjectManagerAwareInterface
 
         $this->guardForArrayOrTraversable(
             data: $objects,
-            dataName: sprintf('%s::%s() return value', $repository::class, Value::scalar($findMethodName)),
+            dataName: sprintf('%s::%s() return value', $repository::class, $findMethodName),
             exceptionClass: InvalidRepositoryResultException::class,
         );
 
@@ -503,7 +502,7 @@ class Proxy implements ObjectManagerAwareInterface
                 ) {
                     throw new RuntimeException(message: sprintf(
                         'Property "%s" could not be found in object "%s"',
-                        Value::scalar($property),
+                        $property,
                         $this->getTargetClass(),
                     ));
                 }
@@ -519,7 +518,7 @@ class Proxy implements ObjectManagerAwareInterface
                 }
 
                 /** @mago-var mixed $label */
-                $label = Value::call($object, $getter);
+                $label = Assert::object($object)->$getter();
             } else {
                 if (!is_callable(value: [$object, '__toString'])) {
                     throw new RuntimeException(message: sprintf(
@@ -580,7 +579,7 @@ class Proxy implements ObjectManagerAwareInterface
             }
 
             /** @mago-var mixed $optgroup */
-            $optgroup = Value::call($object, $optgroupGetter);
+            $optgroup = Assert::object($object)->$optgroupGetter();
 
             // optgroup_identifier contains a valid group-name. Handle default grouping.
             if ($optgroup !== null && trim(string: Assert::string($optgroup)) !== '') {

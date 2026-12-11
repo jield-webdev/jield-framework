@@ -9,7 +9,6 @@ use Jield\Authorize\Service\AuthorizeService;
 use Jield\Mvc\ApplicationInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\Http\Request as HttpRequest;
 use Webmozart\Assert\Assert;
@@ -28,10 +27,10 @@ final class Controller extends AbstractGuard
     protected function extractResourcesFromRule(array $rule): array
     {
         $results = [];
-        $rule['action'] = ($rule['action'] ?? null) !== null ? Value::toArray($rule['action']) : [null];
+        $rule['action'] = ($rule['action'] ?? null) !== null ? (array) $rule['action'] : [null];
 
         /** @mago-var mixed $controller */
-        foreach (Value::toArray($rule['controller']) as $controller) {
+        foreach ((array) $rule['controller'] as $controller) {
             /** @mago-var mixed $action */
             foreach ($rule['action'] as $action) {
                 $results[] = $this->getResourceName(
@@ -97,8 +96,8 @@ final class Controller extends AbstractGuard
 
         $errorMessage = sprintf(
             'You are not authorized to access %s:%s',
-            Value::scalar($controller),
-            Value::scalar($action),
+            $controller instanceof \Stringable ? $controller : Assert::nullOrScalar($controller),
+            $action instanceof \Stringable ? $action : Assert::nullOrScalar($action),
         );
         $event->setParam(name: 'exception', value: new UnAuthorizedException(message: $errorMessage));
 

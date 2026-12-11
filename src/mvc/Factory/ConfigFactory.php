@@ -7,7 +7,6 @@ namespace Jield\Mvc\Factory;
 // phpcs:ignore
 use Jield\ModuleManager\ModuleManager;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 
@@ -24,10 +23,8 @@ class ConfigFactory implements FactoryInterface
         $moduleManager = Service::get($container, ModuleManager::class, 'ModuleManager');
         $moduleManager->loadModules();
         $moduleParams = $moduleManager->getEvent()->getParams();
-        return \Webmozart\Assert\Assert::isArray(Value::call(
-            $moduleParams['configListener'],
-            'getMergedConfig',
-            [false],
-        ));
+        /** @var \Jield\ModuleManager\Listener\ConfigMergerInterface $configListener */
+        $configListener = $moduleParams['configListener'];
+        return \Webmozart\Assert\Assert::isArray($configListener->getMergedConfig(false));
     }
 }

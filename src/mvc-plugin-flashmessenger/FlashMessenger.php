@@ -8,7 +8,6 @@ use ArrayIterator;
 use Countable;
 use IteratorAggregate;
 use Jield\Mvc\Controller\Plugin\AbstractPlugin;
-use Jield\Stdlib\Value;
 use Laminas\Session\Container;
 use Laminas\Session\ManagerInterface as Manager;
 use Laminas\Stdlib\SplQueue;
@@ -415,7 +414,9 @@ class FlashMessenger extends AbstractPlugin implements IteratorAggregate, Counta
 
         if ($this->hasCurrentMessages(namespace: $namespace)) {
             $container = $this->getContainer();
-            return Value::strings(Value::call($container[$namespace], 'toArray'));
+            /** @var SplQueue $messages */
+            $messages = $container[$namespace];
+            return array_map(Assert::string(...), Assert::isArray($messages->toArray()));
         }
 
         return [];

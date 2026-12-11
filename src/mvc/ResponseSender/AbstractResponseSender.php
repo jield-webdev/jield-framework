@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\ResponseSender;
 
-use Jield\Stdlib\Value;
 use Laminas\Http\Header\MultipleHeaderInterface;
 use Laminas\Http\Response;
 use Webmozart\Assert\Assert;
@@ -29,12 +28,13 @@ abstract class AbstractResponseSender implements ResponseSenderInterface
 
         $headers = $response->getHeaders();
 
+        /** @var \Laminas\Http\Header\HeaderInterface $header */
         foreach ($headers as $header) {
             if ($header instanceof MultipleHeaderInterface) {
                 header($header->toString(), false);
                 continue;
             }
-            header(Assert::string(Value::call($header, 'toString')));
+            header(Assert::string($header->toString()));
         }
 
         $status = $response->renderStatusLine();

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Mvc\View\Http;
 
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManagerInterface as Events;
 use Laminas\Stdlib\StringUtils;
@@ -85,7 +84,7 @@ class InjectTemplateListener extends AbstractListenerAggregate
 
         /** @mago-var mixed $routeMatchController */
         $routeMatchController = Assert::notNull($routeMatch)->getParam('controller', '');
-        if (!$controller || $this->preferRouteMatchController && Value::truthy($routeMatchController)) {
+        if (!$controller || $this->preferRouteMatchController && (bool) $routeMatchController) {
             /** @mago-var mixed $controller */
             $controller = $routeMatchController;
         }

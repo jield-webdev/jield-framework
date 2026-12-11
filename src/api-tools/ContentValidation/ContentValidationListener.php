@@ -11,7 +11,6 @@ use Jield\Form\InputFilterFactory;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Router\RouteMatch;
 use Jield\Stdlib\InputFilterValidator;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManager;
 use Laminas\EventManager\EventManagerAwareInterface;
 use Laminas\EventManager\EventManagerInterface;
@@ -487,7 +486,10 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
         bool $isCollection,
     ): false|string {
         if ($isCollection && ($this->config[$controllerService][$method . '_COLLECTION'] ?? null) !== null) {
-            return Assert::string(Value::path($this->config, [$controllerService, $method . '_COLLECTION']));
+            return Assert::string(
+                Assert::isArrayAccessible(Assert::isArrayAccessible($this->config)[$controllerService])[$method
+                    . '_COLLECTION'],
+            );
         }
 
         if (($this->config[$controllerService][$method] ?? null) !== null) {
@@ -498,7 +500,8 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
             return false;
         }
 
-        return Value::stringOrFalse($this->config[$controllerService]['input_filter'] ?? false);
+        $service = $this->config[$controllerService]['input_filter'] ?? false;
+        return $service === false ? false : Assert::string($service);
     }
 
     /**

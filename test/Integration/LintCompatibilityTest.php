@@ -12,26 +12,13 @@ use Jield\ApiTools\ValueObject\ListenerValueObject;
 use Jield\AssetManager\Cache\FilePathCache;
 use Jield\AssetManager\Exception\RuntimeException;
 use Jield\Mvc\Navigation\View\Navigation\Menu;
-use Jield\Stdlib\Value;
 use Laminas\Permissions\Acl\Role\GenericRole;
 use Laminas\View\Exception\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
-use SimpleXMLElement;
 use stdClass;
 
 final class LintCompatibilityTest extends TestCase
 {
-    public function testDynamicValuesKeepTheirFalsySemantics(): void
-    {
-        foreach ([null, false, 0, 0.0, '', '0', [], new SimpleXMLElement('<root/>')] as $value) {
-            self::assertFalse(Value::truthy($value));
-        }
-
-        foreach ([true, -1, 0.1, '00', [0], new stdClass()] as $value) {
-            self::assertTrue(Value::truthy($value));
-        }
-    }
-
     public function testRoutePrivilegesPreserveOverridesAndMethodDefaults(): void
     {
         foreach ([RouteMethodEnum::GET, RouteMethodEnum::POST] as $method) {
@@ -88,7 +75,7 @@ final class LintCompatibilityTest extends TestCase
         $directory = sys_get_temp_dir() . '/jield-cache-' . bin2hex(random_bytes(8));
         $temporaryPath = $directory . '/AssetManagerFilePathCache_asset.txt';
         mkdir($temporaryPath, 0700, true);
-        $handler = static fn (): bool => true;
+        $handler = static fn(): bool => true;
         set_error_handler($handler);
 
         try {
@@ -100,7 +87,7 @@ final class LintCompatibilityTest extends TestCase
                 self::assertStringContainsString('Unable to write file', $exception->getMessage());
             }
 
-            $previous = set_error_handler(static fn (): bool => false);
+            $previous = set_error_handler(static fn(): bool => false);
             restore_error_handler();
             self::assertSame($handler, $previous);
         } finally {

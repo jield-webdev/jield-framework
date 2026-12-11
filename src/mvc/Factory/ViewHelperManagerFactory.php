@@ -13,7 +13,6 @@ use Jield\Mvc\View\Helper\Translate;
 use Jield\Mvc\View\Helper\Url;
 use Jield\Mvc\View\Renderer\PhpRenderer;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Authentication\AuthenticationService;
 use Laminas\Stdlib\RequestInterface;
 use Laminas\Translator\TranslatorInterface;
@@ -53,21 +52,17 @@ class ViewHelperManagerFactory extends AbstractPluginManagerFactory
     ): HelperPluginManager {
         $options ??= [];
         $options['factories'] ??= [];
-        Value::setPath(
-            $options,
-            ['initializers', null],
-            /** @throws \Psr\Container\ContainerExceptionInterface|\ReflectionException */ static function (
-                ContainerInterface $pluginContainer,
-                mixed $helper,
-            ) use ($container): void {
-                if (method_exists(Value::objectOrString($helper), 'setView')) {
-                    Value::call($helper, 'setView', [Service::get($container, PhpRenderer::class)]);
-                }
-                if (method_exists(Value::objectOrString($helper), 'setTranslator')) {
-                    Value::call($helper, 'setTranslator', [Service::get($container, TranslatorInterface::class)]);
-                }
-            },
-        );
+        $initializers = Assert::isArrayAccessible($options['initializers'] ?? []);
+        $initializers[] = static function (ContainerInterface $pluginContainer, mixed $helper) use ($container): void {
+            $helper = Assert::object($helper);
+            if (method_exists($helper, 'setView')) {
+                $helper->setView(Service::get($container, PhpRenderer::class));
+            }
+            if (method_exists($helper, 'setTranslator')) {
+                $helper->setTranslator(Service::get($container, TranslatorInterface::class));
+            }
+        };
+        $options['initializers'] = $initializers;
         $plugins = parent::__invoke($container, $requestedName, $options);
 
         // Override plugin factories
@@ -175,7 +170,8 @@ class ViewHelperManagerFactory extends AbstractPluginManagerFactory
 
             $request = Service::get($services, RequestInterface::class, 'Request');
             if (is_callable([$request, 'getBasePath'])) {
-                $helper->setBasePath(Assert::string(Value::call($request, 'getBasePath')));
+                /** @var \Laminas\Http\PhpEnvironment\Request $request */
+                $helper->setBasePath(Assert::string($request->getBasePath()));
             }
             return $helper;
         };
@@ -198,7 +194,7 @@ class ViewHelperManagerFactory extends AbstractPluginManagerFactory
             /** @mago-var mixed $doctype */
             $doctype = $config['view_helper_config']['doctype'] ?? $doctype;
 
-            return new ViewHelper\Doctype(Value::key($doctype));
+            return new ViewHelper\Doctype(Assert::validArrayKey($doctype));
         };
     }
 }

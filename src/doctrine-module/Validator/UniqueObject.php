@@ -7,7 +7,6 @@ namespace DoctrineModule\Validator;
 use Doctrine\Persistence\ObjectManager;
 use DoctrineModule\Persistence\ObjectManagerAwareInterface;
 use DoctrineModule\Persistence\ProvidesObjectManager;
-use Jield\Stdlib\Value;
 use Laminas\Validator\Exception;
 use Override;
 use Webmozart\Assert\Assert;
@@ -59,7 +58,7 @@ class UniqueObject extends ObjectExists implements ObjectManagerAwareInterface
         }
 
         $this->objectManager = $options['object_manager'];
-        $this->useContext = ($options['use_context'] ?? null) !== null ? Value::truthy($options['use_context']) : false;
+        $this->useContext = ($options['use_context'] ?? null) !== null ? (bool) $options['use_context'] : false;
     }
 
     /**
@@ -69,17 +68,22 @@ class UniqueObject extends ObjectExists implements ObjectManagerAwareInterface
     public function isValid(mixed $value, mixed $context = null): bool
     {
         if (!$this->useContext) {
-            $context = Value::toArray($value);
+            $context = (array) $value;
         }
 
         $cleanedValue = $this->cleanSearchValue(value: $value);
-        $match = $this->objectRepository->findOneBy(criteria: Value::stringKeyedArray($cleanedValue));
+        $cleanedValue = Assert::isArray($cleanedValue);
+        $match = $this->objectRepository->findOneBy(criteria: array_combine(
+            array_map(Assert::string(...), array_keys($cleanedValue)),
+            $cleanedValue,
+        ));
 
         if (!is_object(value: $match)) {
             return true;
         }
 
-        $expectedIdentifiers = $this->getExpectedIdentifiers(context: Value::nullableArrayOrObject($context));
+        Assert::true($context === null || is_array($context) || is_object($context));
+        $expectedIdentifiers = $this->getExpectedIdentifiers(context: $context);
         $foundIdentifiers = $this->getFoundIdentifiers(match: $match);
 
         if (array_diff_assoc($expectedIdentifiers, $foundIdentifiers) === []) {
@@ -130,11 +134,11 @@ class UniqueObject extends ObjectExists implements ObjectManagerAwareInterface
             if (!array_key_exists(key: Assert::scalar($identifierField), array: Assert::isArray($context))) {
                 throw new Exception\RuntimeException(message: sprintf(
                     'Expected context to contain %s',
-                    Value::scalar($identifierField),
+                    $identifierField,
                 ));
             }
 
-            $result[\Jield\Stdlib\Value::key($identifierField)] = $context[$identifierField];
+            $result[Assert::validArrayKey($identifierField)] = $context[$identifierField];
         }
 
         return $result;

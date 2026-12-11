@@ -10,7 +10,6 @@ use Jield\Form\Fieldset;
 use Jield\Form\FieldsetInterface;
 use Jield\Form\FormInterface;
 use Jield\Form\InputFilterProviderFieldset;
-use Jield\Stdlib\Value;
 use Laminas\Stdlib\ArrayUtils;
 use Laminas\Stdlib\Exception\InvalidArgumentException;
 use Traversable;
@@ -252,7 +251,7 @@ class Collection extends Fieldset implements CollectionInterface
             }
 
             if ($elementOrFieldset !== null) {
-                $elementOrFieldset->setAttribute(key: 'value', value: Value::plainScalar($value));
+                $elementOrFieldset->setAttribute(key: 'value', value: Assert::nullOrScalar($value));
             }
         }
 
@@ -538,7 +537,7 @@ class Collection extends Fieldset implements CollectionInterface
                 assertion: is_string(value: $type) && class_exists(class: $type),
                 description: 'Expected is_string($type) && class_exists($type).',
             );
-            $this->targetElement->setObject(object: Value::instantiate($type));
+            $this->targetElement->setObject(object: new \ReflectionClass(Assert::objectish($type))->newInstance());
         }
         return clone $this->targetElement;
     }

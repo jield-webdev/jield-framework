@@ -8,6 +8,7 @@ use Jield\Validator\Each;
 use Laminas\Validator\InArray as InArrayValidator;
 use Laminas\Validator\ValidatorInterface;
 use Stringable;
+use Webmozart\Assert\Assert;
 
 use function is_array;
 use function is_iterable;
@@ -120,7 +121,7 @@ class MultiCheckbox extends Checkbox
             $this->setValueOptions(options: $value);
             return $this;
         }
-        return parent::setAttribute(key: $key, value: \Jield\Stdlib\Value::plainScalar($value));
+        return parent::setAttribute(key: $key, value: Assert::nullOrScalar($value));
     }
 
     /**

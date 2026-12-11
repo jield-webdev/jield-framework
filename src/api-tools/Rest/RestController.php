@@ -18,7 +18,6 @@ use Jield\ApiTools\MvcAuth\Identity\IdentityInterface;
 use Jield\Mvc\Controller\AbstractRestfulController;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\Router\RouteMatch;
-use Jield\Stdlib\Value;
 use Laminas\Http\Header\Allow;
 use Laminas\Http\Request;
 use Laminas\Http\Response;
@@ -326,7 +325,8 @@ final class RestController extends AbstractRestfulController
 
         try {
             /** @mago-var mixed $value */
-            $value = $this->getResource()->create(data: Value::arrayOrObject($data));
+            Assert::true(is_array($data) || is_object($data));
+            $value = $this->getResource()->create(data: $data);
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
         }
@@ -351,13 +351,14 @@ final class RestController extends AbstractRestfulController
         $halEntity = $this->createHalEntity(entity: $value);
 
         if ($halEntity->getLinks()->has(relation: 'self')) {
-            /** @mago-var mixed $plugin */
+            /** @var \Jield\ApiTools\Hal\Plugin\Hal $plugin */
             $plugin = $this->plugin(name: 'Hal');
+            /** @var \Jield\ApiTools\Hal\Link\Link $link */
             $link = $halEntity->getLinks()->get(relation: 'self');
             /** @mago-var mixed $self */
-            $self = Value::call($plugin, 'fromLink', [$link]);
+            $self = $plugin->fromLink($link);
             /** @mago-var mixed $url */
-            $url = Value::accessible($self)['href'];
+            $url = Assert::isArrayAccessible($self)['href'];
 
             /** @var Response $response */
             $response = $this->getResponse();
@@ -392,7 +393,7 @@ final class RestController extends AbstractRestfulController
 
         try {
             /** @mago-var mixed $result */
-            $result = $this->getResource()->delete(id: Value::key($id));
+            $result = $this->getResource()->delete(id: Assert::validArrayKey($id));
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
         }
@@ -462,7 +463,7 @@ final class RestController extends AbstractRestfulController
 
         try {
             /** @mago-var mixed $entity */
-            $entity = $this->getResource()->fetch(id: Value::key($id));
+            $entity = $this->getResource()->fetch(id: Assert::validArrayKey($id));
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
         }
@@ -623,7 +624,9 @@ final class RestController extends AbstractRestfulController
 
         try {
             /** @mago-var mixed $entity */
-            $entity = $this->getResource()->patch(id: (int) $id, data: Value::arrayOrObject($data ? $data : []));
+            $data = $data ? $data : [];
+            Assert::true(is_array($data) || is_object($data));
+            $entity = $this->getResource()->patch(id: (int) $id, data: $data);
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
         }
@@ -660,7 +663,8 @@ final class RestController extends AbstractRestfulController
 
         try {
             /** @mago-var mixed $entity */
-            $entity = $this->getResource()->update(id: Value::key($id), data: Value::arrayOrObject($data));
+            Assert::true(is_array($data) || is_object($data));
+            $entity = $this->getResource()->update(id: Assert::validArrayKey($id), data: $data);
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
         }
@@ -844,7 +848,7 @@ final class RestController extends AbstractRestfulController
             return;
         }
 
-        Assert::notNull($this->resource)->setInputFilter(inputFilter: Value::nullableInstance(
+        Assert::notNull($this->resource)->setInputFilter(inputFilter: Assert::nullOrIsInstanceOf(
             $inputFilter,
             \Laminas\InputFilter\InputFilterInterface::class,
         ));
@@ -873,10 +877,11 @@ final class RestController extends AbstractRestfulController
     protected function createHalCollection(mixed $collection): HalCollection|ApiProblem
     {
         if (!$collection instanceof HalCollection) {
-            /** @mago-var mixed $halPlugin */
+            /** @var \Jield\ApiTools\Hal\Plugin\Hal $halPlugin */
             $halPlugin = $this->plugin(name: 'Hal');
-            /** @mago-var mixed $collection */
-            $collection = Value::call($halPlugin, 'createCollection', [$collection, $this->route]);
+            /** @var iterable $items */
+            $items = $collection;
+            $collection = $halPlugin->createCollection($items, $this->route);
         }
 
         return $this->prepareHalCollection(collection: Assert::isInstanceOf(
@@ -894,9 +899,11 @@ final class RestController extends AbstractRestfulController
     protected function prepareHalCollection(HalCollection $collection): HalCollection|ApiProblem
     {
         if (!$collection->getLinks()->has(relation: 'self')) {
-            /** @mago-var mixed $plugin */
+            /** @var \Jield\ApiTools\Hal\Plugin\Hal $plugin */
             $plugin = $this->plugin(name: 'Hal');
-            Value::call($plugin, 'injectSelfLink', [$collection, $this->route]);
+            /** @var string $route */
+            $route = $this->route;
+            $plugin->injectSelfLink($collection, $route);
         }
 
         $collection->setCollectionRoute(route: Assert::string($this->route));
@@ -931,13 +938,14 @@ final class RestController extends AbstractRestfulController
             return $entity;
         }
 
-        /** @mago-var mixed $plugin */
+        /** @var \Jield\ApiTools\Hal\Plugin\Hal $plugin */
         $plugin = $this->plugin(name: 'Hal');
 
-        return Assert::isInstanceOf(Value::call($plugin, 'createEntity', [
-            $entity,
-            $this->route,
-            $this->getRouteIdentifierName(),
-        ]), \Jield\ApiTools\Hal\Entity::class);
+        /** @var string $route */
+        $route = $this->route;
+        return Assert::isInstanceOf(
+            $plugin->createEntity($entity, $route, $this->getRouteIdentifierName()),
+            \Jield\ApiTools\Hal\Entity::class,
+        );
     }
 }

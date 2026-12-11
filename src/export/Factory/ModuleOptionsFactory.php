@@ -7,6 +7,7 @@ namespace Jield\Export\Factory;
 use Jield\Export\Options\ModuleOptions;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 final class ModuleOptionsFactory implements FactoryInterface
 {
@@ -15,6 +16,11 @@ final class ModuleOptionsFactory implements FactoryInterface
         /** @mago-var mixed $config */
         $config = $container->get('Config');
 
-        return new ModuleOptions(options: \Jield\Stdlib\Value::options($config['jield_export'] ?? []));
+        $options = $config['jield_export'] ?? [];
+        if (!$options instanceof \Laminas\Stdlib\AbstractOptions) {
+            $options = iterator_to_array(Assert::isIterable($options));
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
+        return new ModuleOptions(options: $options);
     }
 }

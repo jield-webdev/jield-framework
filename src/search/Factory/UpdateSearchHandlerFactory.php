@@ -6,9 +6,9 @@ namespace Jield\Search\Factory;
 
 use Doctrine\ORM\EntityManager;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 final class UpdateSearchHandlerFactory implements FactoryInterface
 {
@@ -18,9 +18,14 @@ final class UpdateSearchHandlerFactory implements FactoryInterface
      */
     public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): mixed
     {
-        return Value::instantiate($requestedName, [
-            'container' => $container,
-            'entityManager' => Service::get($container, EntityManager::class),
-        ]);
+        $class = new \ReflectionClass(Assert::objectish($requestedName));
+        return $class->newInstanceArgs(
+            $class->getConstructor() === null
+                ? []
+                : [
+                    'container' => $container,
+                    'entityManager' => Service::get($container, EntityManager::class),
+                ],
+        );
     }
 }

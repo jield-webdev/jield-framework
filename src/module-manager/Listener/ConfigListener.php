@@ -6,7 +6,6 @@ namespace Jield\ModuleManager\Listener;
 
 use Jield\ModuleManager\Feature\ConfigProviderInterface;
 use Jield\ModuleManager\ModuleEvent;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\EventManager\ListenerAggregateTrait;
 use Laminas\Stdlib\ArrayUtils;
@@ -107,9 +106,9 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
 
         // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(2)
-        if ($module instanceof ConfigProviderInterface || is_callable(value: [$module, 'getConfig'])) {
+        if ($module instanceof ConfigProviderInterface || $module !== null && is_callable([$module, 'getConfig'])) {
             /** @mago-var mixed $config */
-            $config = Value::call($module, 'getConfig');
+            $config = $module->getConfig();
         } elseif (is_callable(value: $module)) {
             /** @mago-var mixed $config */
             $config = $this->getConfigFromProvider($module);
@@ -141,7 +140,7 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
             return null;
         }
 
-        return Value::instantiate($configProviderClass);
+        return new \ReflectionClass(Assert::objectish($configProviderClass))->newInstance();
     }
 
     /**
@@ -154,11 +153,11 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
         }
 
         if (is_callable(value: [$provider, 'getConfig'])) {
-            return Value::call($provider, 'getConfig');
+            return $provider->getConfig();
         }
 
         if (is_callable(value: [$provider, 'toArray'])) {
-            return Value::call($provider, 'toArray');
+            return $provider->toArray();
         }
 
         return null;
@@ -207,7 +206,9 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
         // modified before it is cached (In particular, allows the removal of config keys)
         $originalEventName = $e->getName();
         $e->setName(name: ModuleEvent::EVENT_MERGE_CONFIG);
-        Value::call(Value::call(Assert::object($e->getTarget()), 'getEventManager'), 'triggerEvent', [$e]);
+        /** @var \Laminas\EventManager\EventsCapableInterface $moduleManager */
+        $moduleManager = $e->getTarget();
+        $moduleManager->getEventManager()->triggerEvent($e);
 
         // Reset event name
         $e->setName(name: Assert::string($originalEventName));

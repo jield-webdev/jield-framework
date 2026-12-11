@@ -15,7 +15,6 @@ use Doctrine\ORM\Query\AST\Functions\FunctionNode;
 use Doctrine\ORM\Query\Filter\SQLFilter;
 use DoctrineORMModule\Options\Configuration as DoctrineORMModuleConfiguration;
 use DoctrineORMModule\Service\DBALConfigurationFactory as DoctrineConfigurationFactory;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Exception\InvalidArgumentException;
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Psr\Cache\CacheItemPoolInterface;
@@ -72,7 +71,11 @@ final class ConfigurationFactory extends DoctrineConfigurationFactory
         $config->setProxyDir(dir: $options->getProxyDir());
         $config->setProxyNamespace(ns: $options->getProxyNamespace());
 
-        $config->setEntityNamespaces(entityNamespaces: Value::stringMap($options->getEntityNamespaces()));
+        $namespaces = [];
+        foreach ($options->getEntityNamespaces() as $alias => $namespace) {
+            $namespaces[Assert::string($alias)] = Assert::string($namespace);
+        }
+        $config->setEntityNamespaces(entityNamespaces: $namespaces);
 
         $config->setCustomDatetimeFunctions(functions: $this->dqlFunctions($options->getDatetimeFunctions()));
         $config->setCustomStringFunctions(functions: $this->dqlFunctions($options->getStringFunctions()));
@@ -81,7 +84,7 @@ final class ConfigurationFactory extends DoctrineConfigurationFactory
         }
 
         if ($options->getClassMetadataFactoryName() !== null) {
-            $config->setClassMetadataFactoryName(Value::classString($options->getClassMetadataFactoryName()));
+            $config->setClassMetadataFactoryName(Assert::classExists($options->getClassMetadataFactoryName()));
         }
 
         if ($options->getNamedQueries() !== [] || $options->getNamedNativeQueries() !== []) {

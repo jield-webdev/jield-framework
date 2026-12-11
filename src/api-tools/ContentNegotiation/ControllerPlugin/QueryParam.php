@@ -7,7 +7,6 @@ namespace Jield\ApiTools\ContentNegotiation\ControllerPlugin;
 use Jield\ApiTools\ContentNegotiation\ParameterDataContainer;
 use Jield\Mvc\Controller\AbstractController;
 use Jield\Mvc\Controller\Plugin\AbstractPlugin;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 class QueryParam extends AbstractPlugin
@@ -19,7 +18,7 @@ class QueryParam extends AbstractPlugin
      */
     public function __invoke(?string $param = null, mixed $default = null): mixed
     {
-        $controller = $this->getController();
+        $controller = Assert::object($this->getController());
         if ($controller instanceof AbstractController) {
             /** @mago-var mixed $parameterData */
             $parameterData = $controller->getEvent()->getParam(name: 'LaminasContentNegotiationParameterData');
@@ -28,16 +27,15 @@ class QueryParam extends AbstractPlugin
             }
         }
 
-        if (!method_exists(object_or_class: Value::objectOrString($controller), method: 'getRequest')) {
+        if (!method_exists($controller, 'getRequest')) {
             return $default;
         }
 
-        /** @mago-var mixed $request */
-        $request = Value::call($controller, 'getRequest');
-        if (!method_exists(object_or_class: Value::objectOrString($request), method: 'getQuery')) {
+        $request = Assert::objectish($controller->getRequest());
+        if (!method_exists($request, 'getQuery')) {
             return $default;
         }
 
-        return Value::call($request, 'getQuery', [$param, $default]);
+        return Assert::object($request)->getQuery($param, $default);
     }
 }

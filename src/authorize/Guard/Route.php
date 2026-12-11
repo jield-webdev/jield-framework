@@ -9,7 +9,6 @@ use Jield\Authorize\Service\AuthorizeService;
 use Jield\Mvc\Application;
 use Jield\Mvc\MvcEvent;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\Http\Response;
 use Webmozart\Assert\Assert;
@@ -30,7 +29,7 @@ class Route extends AbstractGuard
      */
     protected function extractResourcesFromRule(array $rule): array
     {
-        return ['route/' . Value::stringify($rule['route'])];
+        return ['route/' . (string) $rule['route']];
     }
 
     /**

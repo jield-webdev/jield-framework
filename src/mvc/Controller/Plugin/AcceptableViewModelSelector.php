@@ -9,7 +9,6 @@ use Jield\Mvc\Exception\InvalidArgumentException;
 use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\View\Model\ViewModel;
-use Jield\Stdlib\Value;
 use Laminas\Http\Header\Accept;
 use Laminas\Http\Header\Accept\FieldValuePart\AbstractFieldValuePart;
 use Laminas\Http\Headers;
@@ -85,7 +84,10 @@ class AcceptableViewModelSelector extends AbstractPlugin
             throw new InvalidArgumentException('The supplied View Model could not be found');
         }
 
-        return Assert::isInstanceOf(Value::instantiate($name), ModelInterface::class);
+        return Assert::isInstanceOf(
+            new \ReflectionClass(Assert::objectish($name))->newInstance(),
+            ModelInterface::class,
+        );
     }
 
     /**
@@ -143,7 +145,7 @@ class AcceptableViewModelSelector extends AbstractPlugin
         /** @mago-var mixed $modelStrings */
         foreach ($matchAgainst as $modelName => $modelStrings) {
             /** @mago-var mixed $modelString */
-            foreach (Value::toArray($modelStrings) as $modelString) {
+            foreach ((array) $modelStrings as $modelString) {
                 $matchAgainstString .= $this->injectViewModelName(
                     Assert::string($modelString),
                     Assert::string($modelName),
@@ -207,7 +209,7 @@ class AcceptableViewModelSelector extends AbstractPlugin
         $modelName = str_replace('\\', '|', $modelName);
 
         $modelAcceptString = is_array($modelAcceptString)
-            ? implode(', ', Value::scalars($modelAcceptString))
+            ? implode(', ', array_map(Assert::nullOrScalar(...), $modelAcceptString))
             : $modelAcceptString;
 
         return $modelAcceptString . '; ' . self::INJECT_VIEWMODEL_NAME . '="' . $modelName . '", ';

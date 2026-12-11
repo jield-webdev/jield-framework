@@ -48,7 +48,7 @@ class RulesWithAssertion extends Route
             if (!$this->container->has(Assert::string($assertionClass))) {
                 throw new InvalidArgumentException(message: sprintf(
                     'Assertion class %s cannot be found',
-                    \Jield\Stdlib\Value::scalar($assertionClass),
+                    $assertionClass,
                 ));
             }
             /** @mago-var mixed $assert */
@@ -60,10 +60,7 @@ class RulesWithAssertion extends Route
             //Do not specify any roles, we do that in the assertion, giving a role would lead to ignorance of the assertion
             $acl->allow(
                 roles: null,
-                resources: \Jield\Stdlib\Value::instanceOrArrayOrString(
-                    $resource,
-                    \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-                ),
+                resources: Assert::string($resource),
                 assert: Assert::isInstanceOf($assert, AssertionInterface::class),
             );
         }

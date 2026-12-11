@@ -7,6 +7,7 @@ namespace Jield\Twig\Factory;
 use Jield\Twig\ModuleOptions;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 class ModuleOptionsFactory implements FactoryInterface
 {
@@ -18,6 +19,11 @@ class ModuleOptionsFactory implements FactoryInterface
         /** @mago-var mixed $config */
         $config = $container->get('config');
 
-        return new ModuleOptions(\Jield\Stdlib\Value::options($config['jield_twig'] ?? []));
+        $options = $config['jield_twig'] ?? [];
+        if (!$options instanceof \Laminas\Stdlib\AbstractOptions) {
+            $options = iterator_to_array(Assert::isIterable($options));
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
+        return new ModuleOptions($options);
     }
 }

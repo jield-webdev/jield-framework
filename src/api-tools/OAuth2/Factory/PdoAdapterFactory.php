@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Jield\ApiTools\OAuth2\Factory;
 
 use Jield\ApiTools\OAuth2\Adapter\PdoAdapter;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Override;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function is_array;
 use function sprintf;
@@ -18,36 +18,26 @@ final class PdoAdapterFactory implements FactoryInterface
     #[Override]
     public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): PdoAdapter
     {
-        /** @mago-var mixed $config */
-        $config = $container->get('config');
+        $config = Assert::isArrayAccessible($container->get('config'));
 
         /** @mago-var mixed $oauthConfig */
-        $oauthConfig = Value::accessible($config)['api-tools-oauth2'];
+        $oauthConfig = $config['api-tools-oauth2'];
 
-        //Grab the params directly from the Doctrine Params
+        $doctrine = Assert::isArrayAccessible($config['doctrine']);
+        $connections = Assert::isArrayAccessible($doctrine['connection']);
+        $connection = Assert::isArrayAccessible($connections['orm_default']);
+        $params = Assert::isArrayAccessible($connection['params']);
         /** @mago-var mixed $username */
-        $username = $config['doctrine']['connection']['orm_default']['params']['user'] ?? null;
+        $username = $params['user'] ?? null;
         /** @mago-var mixed $password */
-        $password = $config['doctrine']['connection']['orm_default']['params']['password'] ?? null;
+        $password = $params['password'] ?? null;
         /** @mago-var mixed $options */
-        $options = $config['doctrine']['connection']['orm_default']['params']['driverOptions'] ?? [];
+        $options = $params['driverOptions'] ?? [];
 
         $dsn = sprintf(
             'mysql:dbname=%s;host=%s',
-            Value::scalar(Value::path($config, [
-                'doctrine',
-                'connection',
-                'orm_default',
-                'params',
-                'dbname',
-            ])),
-            Value::scalar(Value::path($config, [
-                'doctrine',
-                'connection',
-                'orm_default',
-                'params',
-                'host',
-            ])),
+            Assert::nullOrScalar($params['dbname']),
+            Assert::nullOrScalar($params['host']),
         );
 
         $oauth2ServerConfig = [];

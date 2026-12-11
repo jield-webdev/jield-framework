@@ -9,7 +9,6 @@ use Jield\ModuleManager\Feature\BootstrapListenerInterface;
 use Jield\ModuleManager\Feature\ConfigProviderInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface;
 use Twig\Environment;
 use Webmozart\Assert\Assert;
@@ -47,7 +46,7 @@ class Module implements BootstrapListenerInterface, ConfigProviderInterface
                 /** @mago-var mixed $extension */
                 $extension = $serviceManager->has($extension)
                     ? $serviceManager->get($extension)
-                    : Value::instantiate($extension);
+                    : new \ReflectionClass(Assert::objectish($extension))->newInstance();
             } elseif (!is_object($extension)) {
                 throw new InvalidArgumentException('Extensions should be a string or object.');
             }

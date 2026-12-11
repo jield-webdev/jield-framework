@@ -6,7 +6,6 @@ namespace Jield\Search\Service;
 
 use InvalidArgumentException;
 use Jield\Search\Entity\HasSearchInterface;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Webmozart\Assert\Assert;
@@ -28,7 +27,7 @@ class ConsoleService
         private readonly ContainerInterface $container,
     ) {
         /** @mago-var mixed $services */
-        $services = Value::path($container->get('config'), ['search', 'cores']);
+        $services = Assert::isArrayAccessible(Assert::isArrayAccessible($container->get('config'))['search'])['cores'];
 
         //Do an init check
         /**
@@ -42,9 +41,12 @@ class ConsoleService
                 throw new InvalidArgumentException(message: sprintf('Service %s not found', $serviceName));
             }
 
-            Assert::isInstanceOf(value: Value::instantiate($service['entity']), class: HasSearchInterface::class);
+            Assert::isInstanceOf(
+                value: new \ReflectionClass(Assert::objectish($service['entity']))->newInstance(),
+                class: HasSearchInterface::class,
+            );
 
-            $this->services[Value::key($key)] = $service;
+            $this->services[Assert::validArrayKey($key)] = $service;
         }
     }
 
@@ -65,7 +67,7 @@ class ConsoleService
                 /** @var AbstractSearchService $serviceInstance */
                 $serviceInstance = $this->container->get(Assert::string($service['service']));
                 /** @var HasSearchInterface $entity */
-                $entity = Value::instantiate($service['entity']);
+                $entity = new \ReflectionClass(Assert::objectish($service['entity']))->newInstance();
 
                 /** @mago-var mixed $limit */
                 $limit = $service['limit'] ?? 50;
@@ -94,9 +96,13 @@ class ConsoleService
 
         //We have the service, so get it
         /** @var AbstractSearchService $serviceInstance */
-        $serviceInstance = $this->container->get(Assert::string(Value::accessible($this->services[$index])['service']));
+        $serviceInstance = $this->container->get(Assert::string(
+            Assert::isArrayAccessible($this->services[$index])['service'],
+        ));
         /** @var HasSearchInterface $entity */
-        $entity = Value::instantiate(Value::accessible($this->services[$index])['entity']);
+        $entity = new \ReflectionClass(Assert::objectish(
+            Assert::isArrayAccessible($this->services[$index])['entity'],
+        ))->newInstance();
 
         /** @mago-var mixed $limit */
         $limit = $this->services[$index]['limit'] ?? 50;
@@ -126,7 +132,9 @@ class ConsoleService
                 $output->writeln(messages: '');
                 $output->writeln(messages: sprintf(
                     '<comment>Skipping sync for %s</comment>',
-                    Value::scalar($service['service']),
+                    $service['service'] instanceof \Stringable
+                        ? $service['service']
+                        : Assert::nullOrScalar($service['service']),
                 ));
                 continue;
             }
@@ -134,7 +142,7 @@ class ConsoleService
             /** @var AbstractSearchService $serviceInstance */
             $serviceInstance = $this->container->get(Assert::string($service['service']));
             /** @var HasSearchInterface $entity */
-            $entity = Value::instantiate($service['entity']);
+            $entity = new \ReflectionClass(Assert::objectish($service['entity']))->newInstance();
             /** @mago-var mixed $criteria */
             $criteria = $service['criteria'] ?? [];
 
@@ -155,7 +163,7 @@ class ConsoleService
             /** @var AbstractSearchService $serviceInstance */
             $serviceInstance = $this->container->get(Assert::string($service['service']));
             /** @var HasSearchInterface $entity */
-            $entity = Value::instantiate($service['entity']);
+            $entity = new \ReflectionClass(Assert::objectish($service['entity']))->newInstance();
 
             $serviceInstance->testIndex(output: $output, entity: $entity, clearIndex: $clearIndex);
         }

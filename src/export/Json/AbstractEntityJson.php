@@ -6,9 +6,9 @@ namespace Jield\Export\Json;
 
 use Doctrine\ORM\EntityManager;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use JsonException;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 abstract class AbstractEntityJson
 {
@@ -35,7 +35,7 @@ abstract class AbstractEntityJson
     /** @param array<string, mixed> $criteria Field names and values to match. */
     protected function findCount(array $criteria): int
     {
-        return $this->entityManager->getRepository(Value::classString($this->entity))->count(criteria: $criteria);
+        return $this->entityManager->getRepository(Assert::classExists($this->entity))->count(criteria: $criteria);
     }
 
     /**
@@ -45,7 +45,7 @@ abstract class AbstractEntityJson
      */
     protected function findSliced(int $offset, array $criteria = []): array
     {
-        return $this->entityManager->getRepository(Value::classString($this->entity))->findBy(
+        return $this->entityManager->getRepository(Assert::classExists($this->entity))->findBy(
             criteria: $criteria,
             orderBy: [],
             limit: $this->chunkSize,
@@ -74,7 +74,9 @@ abstract class AbstractEntityJson
 
             /** @mago-var mixed $element */
             foreach ($elements as $element) {
-                $jsonData[] = Value::call($this->providerInstance, 'generateArray', [$element]);
+                /** @var \Jield\ApiTools\Provider\ProviderInterface $provider */
+                $provider = $this->providerInstance;
+                $jsonData[] = $provider->generateArray($element);
             }
 
             //clear the entity manager to prevent piling up entities

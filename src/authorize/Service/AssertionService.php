@@ -31,38 +31,25 @@ class AssertionService
     /**
      * @throws ContainerExceptionInterface
      */
-    public function addResource($entity, string $assertion): void
-    {
-        if (
-            !$this->acl->hasResource(\Jield\Stdlib\Value::instanceOrString(
-                $entity,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ))
-        ) {
-            $this->acl->addResource(\Jield\Stdlib\Value::instanceOrString(
-                $entity,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ));
+    public function addResource(
+        \Laminas\Permissions\Acl\Resource\ResourceInterface|string $entity,
+        string $assertion,
+    ): void {
+        if (!$this->acl->hasResource($entity)) {
+            $this->acl->addResource($entity);
             $this->acl->allow(
                 [],
-                \Jield\Stdlib\Value::instanceOrArrayOrString(
-                    $entity,
-                    \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-                ),
+                $entity,
                 [],
                 Assert::isInstanceOf($this->container->build(name: $assertion), AssertionInterface::class),
             );
         }
     }
 
-    public function isUserAllowed($entity, string $privilege): bool
-    {
-        return $this->authorizeService->isAllowed(
-            resource: \Jield\Stdlib\Value::instanceOrString(
-                $entity,
-                \Laminas\Permissions\Acl\Resource\ResourceInterface::class,
-            ),
-            privilege: $privilege,
-        );
+    public function isUserAllowed(
+        \Laminas\Permissions\Acl\Resource\ResourceInterface|string $entity,
+        string $privilege,
+    ): bool {
+        return $this->authorizeService->isAllowed(resource: $entity, privilege: $privilege);
     }
 }

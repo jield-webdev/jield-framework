@@ -116,10 +116,10 @@ class OptionsListener implements ListenerAggregateInterface
     protected function createAllowHeader(array $options, Response $response): void
     {
         $headers = $response->getHeaders();
-        $headers->addHeaderLine(headerFieldNameOrLine: 'Allow', fieldValue: implode(
-            separator: ',',
-            array: \Jield\Stdlib\Value::scalars($options),
-        ));
+        $headers->addHeaderLine(headerFieldNameOrLine: 'Allow', fieldValue: implode(separator: ',', array: array_map(
+            Assert::nullOrScalar(...),
+            $options,
+        )));
     }
 
     /**

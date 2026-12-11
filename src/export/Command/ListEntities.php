@@ -32,7 +32,10 @@ final class ListEntities extends Command
                 'Entity for %s (%s) is active: (%s)',
                 $key,
                 key(Assert::isArray($entityInfo)),
-                implode(', ', \Jield\Stdlib\Value::scalars($entityInfo)),
+                implode(', ', array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value
+                    instanceof \Stringable
+                        ? $value
+                        : Assert::nullOrScalar($value), $entityInfo)),
             ));
         }
 

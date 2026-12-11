@@ -10,7 +10,6 @@ use Jield\ApiTools\Rest\AbstractResourceListener;
 use Jield\ApiTools\Rest\Resource;
 use Jield\ApiTools\Rest\RestController;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\InputFilter\InputFilter;
@@ -107,24 +106,25 @@ class RestControllerFactory implements AbstractFactoryInterface
     ): RestController {
         /** @mago-var mixed $config */
         $config = $container->get('config');
-        $config = Assert::isArray(Value::path($config, ['api-tools-rest', $requestedName]));
+        $restConfig = Assert::isArrayAccessible(Assert::isArrayAccessible($config)['api-tools-rest']);
+        $config = Assert::isArray($restConfig[$requestedName]);
 
         /** @var AbstractResourceListener $listener */
         $listener = $container->has(Assert::string($config['listener']))
             ? $container->get($config['listener'])
-            : Value::instantiate($config['listener']);
+            : new \ReflectionClass(Assert::objectish($config['listener']))->newInstance();
 
         $resourceIdentifiers = [$listener::class];
         if (($config['resource_identifiers'] ?? null) !== null) {
             if (!is_array(value: $config['resource_identifiers'])) {
-                $config['resource_identifiers'] = Value::toArray($config['resource_identifiers']);
+                $config['resource_identifiers'] = (array) $config['resource_identifiers'];
             }
 
             $resourceIdentifiers = array_merge($resourceIdentifiers, $config['resource_identifiers']);
         }
 
         $events = Service::get($container, EventManagerInterface::class, 'EventManager');
-        $events->setIdentifiers(Value::strings($resourceIdentifiers));
+        $events->setIdentifiers(array_map(Assert::string(...), Assert::isArray($resourceIdentifiers)));
 
         $listener->attach(events: $events);
 
@@ -139,12 +139,12 @@ class RestControllerFactory implements AbstractFactoryInterface
 
         /** @mago-var mixed $controllerClass */
         $controllerClass = $config['controller_class'] ?? RestController::class;
-        $controller = Value::instantiate($controllerClass, [$identifier]);
+        $controller = new \ReflectionClass(Assert::objectish($controllerClass))->newInstance($identifier);
 
         if (!$controller instanceof RestController) {
             throw new ServiceNotCreatedException(message: sprintf(
                 '"%s" must be an implementation of Jield\ApiTools\Rest\RestController',
-                Value::scalar($controllerClass),
+                $controllerClass instanceof \Stringable ? $controllerClass : Assert::nullOrScalar($controllerClass),
             ));
         }
 
@@ -240,7 +240,7 @@ class RestControllerFactory implements AbstractFactoryInterface
                                 continue;
                             }
 
-                            $params->set(name: Value::key($key), value: $value);
+                            $params->set(name: Assert::validArrayKey($key), value: $value);
                         }
 
                         $resource->setQueryParams(params: $params);

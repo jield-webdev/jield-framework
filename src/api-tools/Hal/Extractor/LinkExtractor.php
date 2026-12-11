@@ -7,7 +7,6 @@ namespace Jield\ApiTools\Hal\Extractor;
 use Jield\ApiTools\ApiProblem\Exception\DomainException;
 use Jield\ApiTools\Hal\Link\Link;
 use Jield\ApiTools\Hal\Link\LinkUrlBuilder;
-use Jield\Stdlib\Value;
 use Override;
 use Webmozart\Assert\Assert;
 
@@ -46,7 +45,7 @@ class LinkExtractor implements LinkExtractorInterface
         $reuseMatchedParams = true;
         $options = $link->getRouteOptions();
         if (($options['reuse_matched_params'] ?? null) !== null) {
-            $reuseMatchedParams = Value::truthy($options['reuse_matched_params']);
+            $reuseMatchedParams = (bool) $options['reuse_matched_params'];
             unset($options['reuse_matched_params']);
         }
 

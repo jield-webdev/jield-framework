@@ -6,7 +6,6 @@ namespace Jield\Mvc\Plugin\FlashMessenger\View\Helper;
 
 use Jield\Mvc\Plugin\FlashMessenger\FlashMessenger as PluginFlashMessenger;
 use Jield\Mvc\View\Helper\AbstractTranslatorHelper;
-use Jield\Stdlib\Value;
 use Laminas\View\Exception\InvalidArgumentException;
 use Laminas\View\Helper\EscapeHtml;
 use Webmozart\Assert\Assert;
@@ -205,8 +204,7 @@ class FlashMessenger extends AbstractTranslatorHelper
                 $translatorTextDomain,
             ): void {
                 if ($translator !== null) {
-                    /** @mago-var mixed $item */
-                    $item = Value::call($translator, 'translate', [$item, $translatorTextDomain]);
+                    $item = $translator->translate(Assert::string($item), $translatorTextDomain);
                 }
 
                 if ($autoEscape) {
@@ -226,7 +224,9 @@ class FlashMessenger extends AbstractTranslatorHelper
         $markup = sprintf($this->getMessageOpenFormat($namespace), ' class="' . implode(' ', $classes) . '"');
         $markup .= implode(
             sprintf($this->getMessageSeparatorString($namespace), ' class="' . implode(' ', $classes) . '"'),
-            Value::scalars($messagesToPrint),
+            array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value), $messagesToPrint),
         );
         $markup .= $this->getMessageCloseString($namespace);
         return $markup;
@@ -379,7 +379,12 @@ class FlashMessenger extends AbstractTranslatorHelper
     {
         $flashMessenger = $this->getPluginFlashMessenger();
         $messages = $flashMessenger->getCurrentMessagesFromNamespace($namespace);
-        return $this->renderMessages($namespace, $messages, Value::strings($classes), $autoEscape);
+        return $this->renderMessages(
+            $namespace,
+            $messages,
+            array_map(Assert::string(...), Assert::isArray($classes)),
+            $autoEscape,
+        );
     }
 
     /**

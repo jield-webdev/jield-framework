@@ -8,7 +8,6 @@ use ArrayAccess;
 use Jield\Form\Element\Collection;
 use Jield\Form\Fieldset;
 use Jield\Form\InputFilterProviderFieldset;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventInterface;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\InputFilter\InputFilter;
@@ -93,9 +92,8 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        Value::setPath($inputSpec, ['allow_empty'], true);
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $inputSpec['allow_empty'] = true;
     }
 
     /**
@@ -111,17 +109,10 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
-        if (($elementSpec['spec']['attributes'] ?? null) !== null) {
-            $elementSpec['spec']['attributes'] = array_merge(
-                Assert::isArray($elementSpec['spec']['attributes']),
-                $annotation->getAttributes(),
-            );
-            return;
-        }
-
-        Value::setPath($elementSpec, ['spec', 'attributes'], $annotation->getAttributes());
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
+        $spec['attributes'] = array_merge(Assert::isArray($spec['attributes'] ?? []), $annotation->getAttributes());
+        $elementSpec['spec'] = $spec;
     }
 
     /**
@@ -138,87 +129,74 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
         }
 
         $class = $annotation->getComposedObject();
-        $annotationManager = $e->getTarget();
-        $specification = ArrayUtils::iteratorToArray(Assert::isIterable(Value::call(
-            Assert::object($annotationManager),
-            'getFormSpecification',
-            [$class],
+        $annotationManager = Assert::object($e->getTarget());
+        $specification = ArrayUtils::iteratorToArray(Assert::isIterable($annotationManager->getFormSpecification(
+            $class,
         )));
 
         /** @mago-var mixed $name */
         $name = $e->getParam('name');
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
         if ($annotation->isCollection()) {
             // Compose specification as a fieldset into parent form/fieldset
             if (($specification['type'] ?? null) === null) {
                 //use input filter provider fieldset so we can compose the input filter into the fieldset
                 //it is assumed that if someone uses a custom fieldset, they will take care of the input
                 //filtering themselves or consume the input_filter_spec option.
-                Value::setPath($specification, ['type'], InputFilterProviderFieldset::class);
+                $specification['type'] = InputFilterProviderFieldset::class;
             }
-            /** @mago-var mixed $inputFilter */
-            $inputFilter = $specification['input_filter'];
+            $inputFilter = Assert::isArrayAccessible($specification['input_filter'] ?? []);
             if (($inputFilter['type'] ?? null) === null) {
-                Value::setPath($inputFilter, ['type'], InputFilter::class);
+                $inputFilter['type'] = InputFilter::class;
             }
             unset($specification['input_filter']);
-            Value::setPath($elementSpec, ['spec', 'type'], Collection::class);
-            Value::setPath($elementSpec, ['spec', 'name'], $name);
+            $spec['type'] = Collection::class;
+            $spec['name'] = $name;
             /** @mago-var mixed $targetElementOptions */
             $targetElementOptions = $specification['options'] ?? [];
             assert(is_array($targetElementOptions), 'Expected is_array($targetElementOptions).');
             $targetElementOptions['input_filter_spec'] = $inputFilter;
             $targetElementOptions['target_type'] = $class;
-            Value::setPath($specification, ['options'], $targetElementOptions);
-            Value::setPath(
-                $elementSpec,
-                ['spec', 'options'],
-                new ArrayObject($this->mergeOptions($elementSpec, $annotation)),
-            );
-            Value::setPath($elementSpec, ['spec', 'options', 'target_element'], $specification);
+            $specification['options'] = $targetElementOptions;
+            $options = new ArrayObject($this->mergeOptions($spec, $annotation));
+            $options['target_element'] = $specification;
+            $spec['options'] = $options;
             if (($specification['hydrator'] ?? null) !== null) {
-                Value::setPath($elementSpec, ['spec', 'hydrator'], $specification['hydrator']);
+                $spec['hydrator'] = $specification['hydrator'];
             }
+            $elementSpec['spec'] = $spec;
             return;
         }
         // Compose input filter into parent input filter
-        /** @mago-var mixed $composedInputFilter */
-        $composedInputFilter = $specification['input_filter'];
+        $composedInputFilter = Assert::isArrayAccessible($specification['input_filter'] ?? []);
         if (($composedInputFilter['type'] ?? null) === null) {
-            Value::setPath($composedInputFilter, ['type'], InputFilter::class);
+            $composedInputFilter['type'] = InputFilter::class;
         }
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        Value::call($inputSpec, 'exchangeArray', [
-            $composedInputFilter instanceof \ArrayObject
-                ? $composedInputFilter->getArrayCopy()
-                : Value::toArray($composedInputFilter),
-        ]);
+        $inputSpec = Assert::isInstanceOf($e->getParam('inputSpec'), \ArrayObject::class);
+        $inputSpec->exchangeArray(match (true) {
+            is_array($composedInputFilter) => $composedInputFilter,
+            $composedInputFilter instanceof \ArrayObject,
+            $composedInputFilter instanceof \ArrayIterator,
+                => $composedInputFilter->getArrayCopy(),
+            default => get_mangled_object_vars($composedInputFilter),
+        });
         unset($specification['input_filter']);
         // Compose specification as a fieldset into parent form/fieldset
         if (($specification['type'] ?? null) === null) {
-            Value::setPath($specification, ['type'], Fieldset::class);
+            $specification['type'] = Fieldset::class;
         }
-        if (($elementSpec['spec']['options'] ?? null) !== null) {
+        if (($spec['options'] ?? null) !== null) {
             $specification['options'] ??= [];
-            Value::setPath(
-                $specification,
-                ['options'],
-                array_merge(
-                    Assert::isArray($elementSpec['spec']['options']),
-                    Assert::isArray($specification['options']),
-                ),
+            $specification['options'] = array_merge(
+                Assert::isArray($spec['options']),
+                Assert::isArray($specification['options']),
             );
         }
         // Add element spec:
-        Value::setPath($elementSpec, ['spec'], $specification);
-        Value::setPath($elementSpec, ['spec', 'name'], $name);
-        Value::setPath(
-            $elementSpec,
-            ['spec', 'options'],
-            new ArrayObject($this->mergeOptions($elementSpec, $annotation)),
-        );
+        $specification['name'] = $name;
+        $specification['options'] = new ArrayObject($this->mergeOptions($specification, $annotation));
+        $elementSpec['spec'] = $specification;
     }
 
     /**
@@ -234,9 +212,8 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        Value::setPath($inputSpec, ['continue_if_empty'], true);
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $inputSpec['continue_if_empty'] = true;
     }
 
     /**
@@ -252,9 +229,8 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        Value::setPath($inputSpec, ['error_message'], $annotation->getMessage());
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $inputSpec['error_message'] = $annotation->getMessage();
     }
 
     /**
@@ -285,12 +261,10 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        if (($inputSpec['filters'] ?? null) === null) {
-            Value::setPath($inputSpec, ['filters'], []);
-        }
-        Value::setPath($inputSpec, ['filters', null], $annotation->getFilterSpecification());
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $filters = Assert::isArrayAccessible($inputSpec['filters'] ?? []);
+        $filters[] = $annotation->getFilterSpecification();
+        $inputSpec['filters'] = $filters;
     }
 
     /**
@@ -307,9 +281,8 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
-        Value::setPath($elementSpec, ['flags'], $annotation->getFlags());
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $elementSpec['flags'] = $annotation->getFlags();
     }
 
     /**
@@ -325,9 +298,10 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
-        Value::setPath($elementSpec, ['spec', 'hydrator'], $annotation->getHydratorSpecification());
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
+        $spec['hydrator'] = $annotation->getHydratorSpecification();
+        $elementSpec['spec'] = $spec;
     }
 
     /**
@@ -344,9 +318,8 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        Value::setPath($inputSpec, ['type'], $annotation->getInput());
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $inputSpec['type'] = $annotation->getInput();
     }
 
     /**
@@ -362,9 +335,10 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
-        Value::setPath($elementSpec, ['spec', 'object'], $annotation->getInstance());
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
+        $spec['object'] = $annotation->getInstance();
+        $elementSpec['spec'] = $spec;
     }
 
     /**
@@ -380,13 +354,10 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
-        Value::setPath(
-            $elementSpec,
-            ['spec', 'options'],
-            $this->mergeOptions(Value::accessible($elementSpec), $annotation),
-        );
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
+        $spec['options'] = $this->mergeOptions($spec, $annotation);
+        $elementSpec['spec'] = $spec;
     }
 
     /**
@@ -403,18 +374,16 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
         }
 
         $required = $annotation->getRequired();
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        Value::setPath($inputSpec, ['required'], $required);
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $inputSpec['required'] = $required;
 
         if ($required) {
-            /** @mago-var mixed $elementSpec */
-            $elementSpec = $e->getParam('elementSpec');
-            if (($elementSpec['spec']['attributes'] ?? null) === null) {
-                Value::setPath($elementSpec, ['spec', 'attributes'], []);
-            }
-
-            Value::setPath($elementSpec, ['spec', 'attributes', 'required'], 'required');
+            $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+            $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
+            $attributes = Assert::isArrayAccessible($spec['attributes'] ?? []);
+            $attributes['required'] = 'required';
+            $spec['attributes'] = $attributes;
+            $elementSpec['spec'] = $spec;
         }
     }
 
@@ -431,9 +400,10 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $elementSpec */
-        $elementSpec = $e->getParam('elementSpec');
-        Value::setPath($elementSpec, ['spec', 'type'], $annotation->getType());
+        $elementSpec = Assert::isArrayAccessible($e->getParam('elementSpec') ?? []);
+        $spec = Assert::isArrayAccessible($elementSpec['spec'] ?? []);
+        $spec['type'] = $annotation->getType();
+        $elementSpec['spec'] = $spec;
     }
 
     /**
@@ -449,30 +419,19 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        /** @mago-var mixed $inputSpec */
-        $inputSpec = $e->getParam('inputSpec');
-        if (($inputSpec['validators'] ?? null) === null) {
-            Value::setPath($inputSpec, ['validators'], []);
-        }
-        Value::setPath($inputSpec, ['validators', null], $annotation->getValidatorSpecification());
+        $inputSpec = Assert::isArrayAccessible($e->getParam('inputSpec') ?? []);
+        $validators = Assert::isArrayAccessible($inputSpec['validators'] ?? []);
+        $validators[] = $annotation->getValidatorSpecification();
+        $inputSpec['validators'] = $validators;
     }
 
-    /**
-     * @param array|ArrayAccess      $elementSpec
-     * @param ComposedObject|Options $annotation
-     */
-    private function mergeOptions($elementSpec, $annotation): array
+    private function mergeOptions(array|ArrayAccess $spec, ComposedObject|Options $annotation): array
     {
-        if (($elementSpec['spec']['options'] ?? null) !== null) {
-            if (is_array($elementSpec['spec']['options'])) {
-                return array_merge($elementSpec['spec']['options'], $annotation->getOptions());
-            }
-
-            if ($elementSpec['spec']['options'] instanceof ArrayObject) {
-                return array_merge($elementSpec['spec']['options']->getArrayCopy(), $annotation->getOptions());
-            }
+        $options = $spec['options'] ?? null;
+        if ($options instanceof ArrayObject) {
+            $options = $options->getArrayCopy();
         }
 
-        return $annotation->getOptions();
+        return is_array($options) ? array_merge($options, $annotation->getOptions()) : $annotation->getOptions();
     }
 }

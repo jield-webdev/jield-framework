@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\ApiTools\ApiProblem\Factory;
 
 use Jield\ApiTools\ApiProblem\Listener\RenderErrorListener;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 
 class RenderErrorListenerFactory
@@ -20,7 +19,7 @@ class RenderErrorListenerFactory
         $displayExceptions = false;
 
         if (($config['view_manager']['display_exceptions'] ?? null) !== null) {
-            $displayExceptions = Value::truthy($config['view_manager']['display_exceptions']);
+            $displayExceptions = (bool) $config['view_manager']['display_exceptions'];
         }
 
         $listener = new RenderErrorListener();

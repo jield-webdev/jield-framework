@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\ApiTools\MvcAuth\Identity;
 
-use Jield\Stdlib\Value;
 use Laminas\Permissions\Rbac\Role;
 use Override;
 
@@ -14,9 +13,7 @@ class AuthenticatedIdentity extends Role implements IdentityInterface
         protected mixed $identity,
     ) {
         parent::__construct(
-            is_array($identity) && ($identity['id'] ?? null) !== null
-                ? Value::stringify($identity['id'])
-                : 'authenticated',
+            is_array($identity) && ($identity['id'] ?? null) !== null ? (string) $identity['id'] : 'authenticated',
         );
     }
 

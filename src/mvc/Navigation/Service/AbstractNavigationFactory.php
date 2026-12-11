@@ -9,7 +9,6 @@ use Jield\Mvc\ApplicationInterface;
 use Jield\Mvc\Navigation\MvcPage;
 use Jield\Mvc\Router\RouteMatch;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\Http\Request;
 use Laminas\Navigation\Exception;
 use Laminas\Navigation\Exception\InvalidArgumentException;
@@ -21,6 +20,7 @@ use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\Stdlib\ArrayUtils;
 use Psr\Container\ContainerInterface;
 use Traversable;
+use Webmozart\Assert\Assert;
 
 use function assert;
 use function is_array;
@@ -79,7 +79,7 @@ abstract class AbstractNavigationFactory implements FactoryInterface
             /** @mago-var mixed $configuration */
             $configuration = $configuration['navigation'];
             /** @mago-var mixed $navigation */
-            $navigation = \Jield\Stdlib\Value::accessible($configuration)[$this->getName()];
+            $navigation = Assert::isArrayAccessible($configuration)[$this->getName()];
             $pages = $this->getPagesFromConfig($navigation);
             $this->pages = $this->preparePages($container, $pages);
         }
@@ -118,12 +118,17 @@ abstract class AbstractNavigationFactory implements FactoryInterface
     {
         if ($config instanceof Traversable) {
             $config = ArrayUtils::iteratorToArray($config);
-            return Value::maps($config);
         }
         if (!is_array($config)) {
             throw new Exception\InvalidArgumentException('Invalid input, expected array or Traversable object');
         }
-        return Value::maps($config);
+
+        $pages = [];
+        foreach ($config as $key => $page) {
+            $page = Assert::isArray($page);
+            $pages[$key] = array_combine(array_map(Assert::string(...), array_keys($page)), $page);
+        }
+        return $pages;
     }
 
     /**
@@ -156,7 +161,7 @@ abstract class AbstractNavigationFactory implements FactoryInterface
 
             if (($page['pages'] ?? null) !== null) {
                 $page['pages'] = $this->injectComponents(
-                    \Jield\Stdlib\Value::maps($page['pages']),
+                    $this->getPagesFromConfig($page['pages']),
                     $routeMatch,
                     $router,
                     $request,

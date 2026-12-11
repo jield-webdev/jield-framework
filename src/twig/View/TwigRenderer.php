@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Twig\View;
 
-use Jield\Stdlib\Value;
 use Laminas\View\Exception;
 use Laminas\View\HelperPluginManagerInterface;
 use Laminas\View\Model\ModelInterface;
@@ -154,9 +153,7 @@ class TwigRenderer implements RendererInterface
                 $content = $this->canRender($child->getTemplate())
                     ? $this->render($child)
                     : $this->view->render($child, enableLayout: false);
-                $values[$capture] = $child->isAppend()
-                    ? Value::stringify($values[$capture] ?? '') . $content
-                    : $content;
+                $values[$capture] = $child->isAppend() ? (string) ($values[$capture] ?? '') . $content : $content;
             }
             $templateNameOrModel = $model->getTemplate();
         }

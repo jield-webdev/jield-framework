@@ -8,7 +8,6 @@ use Doctrine\ORM\EntityManager;
 use Jield\Search\Entity\HasSearchInterface;
 use Jield\Search\Message\UpdateSearchIndexMessage;
 use Jield\Search\Service\AbstractSearchService;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -43,7 +42,7 @@ final readonly class UpdateSearchIndexHandler
             /** @var AbstractSearchService $searchServiceInstance */
             $searchServiceInstance = $this->container->get(Assert::string($searchService));
             $searchServiceInstance->updateCollection(output: $output, entity: Assert::isInstanceOf(
-                Value::instantiate($entityClassName),
+                new \ReflectionClass(Assert::objectish($entityClassName))->newInstance(),
                 HasSearchInterface::class,
             ));
         }

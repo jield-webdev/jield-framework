@@ -11,7 +11,6 @@ use Jield\Mvc\Factory\EventManagerFactory;
 use Jield\Mvc\Factory\ModuleManagerFactory;
 use Jield\Mvc\Factory\ServiceListenerFactory;
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManager;
 use Laminas\EventManager\EventManagerAwareInterface;
 use Laminas\EventManager\EventManagerInterface;
@@ -20,6 +19,7 @@ use Laminas\EventManager\SharedEventManagerInterface;
 use Laminas\ServiceManager\ServiceManager;
 use Laminas\Stdlib\ArrayUtils;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 /** @psalm-import-type ServiceManagerConfiguration from \Laminas\ServiceManager\ServiceManager */
 class ServiceManagerConfig
@@ -65,25 +65,19 @@ class ServiceManagerConfig
      */
     public function __construct(array $config = [])
     {
-        Value::setPath(
-            $this->config,
-            ['factories', 'ServiceManager'],
-            static fn(
-                ContainerInterface $container,
-                string $requestedName,
-                ?array $options = null,
-            ): ContainerInterface => $container,
-        );
+        $factories = Assert::isArrayAccessible($this->config['factories'] ?? []);
+        $factories['ServiceManager'] = static fn(
+            ContainerInterface $container,
+            string $requestedName,
+            ?array $options = null,
+        ): ContainerInterface => $container;
 
-        Value::setPath(
-            $this->config,
-            ['factories', 'SharedEventManager'],
-            static fn(
-                ContainerInterface $container,
-                string $requestedName,
-                ?array $options = null,
-            ): SharedEventManager => new SharedEventManager(),
-        );
+        $factories['SharedEventManager'] = static fn(
+            ContainerInterface $container,
+            string $requestedName,
+            ?array $options = null,
+        ): SharedEventManager => new SharedEventManager();
+        $this->config['factories'] = $factories;
 
         $this->config['initializers'] = ArrayUtils::merge(
             \Webmozart\Assert\Assert::isArray($this->config['initializers']),
@@ -128,7 +122,9 @@ class ServiceManagerConfig
      */
     public function configureServiceManager(ServiceManager $services): ServiceManager
     {
-        Value::setPath($this->config, ['services', ServiceManager::class], $services);
+        $configuredServices = Assert::isArrayAccessible($this->config['services'] ?? []);
+        $configuredServices[ServiceManager::class] = $services;
+        $this->config['services'] = $configuredServices;
 
         // This is invoked as part of the bootstrapping process, and requires
         // the ability to override services.

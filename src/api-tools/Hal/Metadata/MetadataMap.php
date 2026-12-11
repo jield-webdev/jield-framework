@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Jield\ApiTools\Hal\Metadata;
 
 use Jield\ApiTools\Hal\Exception;
-use Jield\Stdlib\Value;
 use Laminas\Hydrator\HydratorPluginManager;
 use Laminas\Hydrator\HydratorPluginManagerInterface;
 use Laminas\ServiceManager\ServiceManager;
+use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function get_debug_type;
@@ -83,9 +83,13 @@ class MetadataMap
                 ));
             }
 
-            $this->map[Value::classString($class)] = $metadata instanceof Metadata
-                ? $metadata
-                : Value::stringKeyedArray($metadata);
+            $class = Assert::string($class);
+            Assert::true(class_exists($class) || interface_exists($class));
+            if (is_array($metadata)) {
+                $metadata = array_combine(array_map(Assert::string(...), array_keys($metadata)), $metadata);
+            }
+
+            $this->map[$class] = $metadata;
         }
 
         return $this;

@@ -6,12 +6,12 @@ namespace Jield\Mvc;
 
 use Jield\Mvc\Router\RouteMatch;
 use Jield\Mvc\View\Model\ViewModel;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\Router\RouteStackInterface;
 use Laminas\Stdlib\RequestInterface as Request;
 use Laminas\Stdlib\ResponseInterface as Response;
 use Laminas\View\Model\ModelInterface as Model;
+use Webmozart\Assert\Assert;
 
 /**
  * @extends \Laminas\EventManager\Event<object|string|null, array<string, mixed>>
@@ -173,7 +173,7 @@ class MvcEvent extends Event
      */
     public function isError(): bool
     {
-        return Value::truthy($this->getParam('error', false));
+        return (bool) $this->getParam('error', false);
     }
 
     /**
@@ -198,7 +198,7 @@ class MvcEvent extends Event
      */
     public function getController(): ?string
     {
-        return Value::nullableString($this->getParam('controller'));
+        return Assert::nullOrString($this->getParam('controller'));
     }
 
     /**
@@ -215,7 +215,7 @@ class MvcEvent extends Event
      */
     public function getControllerClass(): ?string
     {
-        return Value::nullableString($this->getParam('controller-class'));
+        return Assert::nullOrString($this->getParam('controller-class'));
     }
 
     /**

@@ -131,7 +131,7 @@ class DBALConfigurationFactory implements FactoryInterface
         /** @mago-var mixed $options */
         $options = $container->get('config');
         /** @mago-var mixed $options */
-        $options = \Jield\Stdlib\Value::accessible($options)['doctrine'];
+        $options = Assert::isArrayAccessible($options)['doctrine'];
         /** @mago-var mixed $options */
         $options = $options['configuration'][$this->name] ?? null;
 
@@ -144,7 +144,11 @@ class DBALConfigurationFactory implements FactoryInterface
 
         $optionsClass = $this->getOptionsClass();
 
-        return new $optionsClass(\Jield\Stdlib\Value::options($options));
+        if (!$options instanceof \Laminas\Stdlib\AbstractOptions) {
+            $options = iterator_to_array(Assert::isIterable($options));
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
+        return new $optionsClass($options);
     }
 
     /** @return class-string<DoctrineORMModuleConfiguration> */

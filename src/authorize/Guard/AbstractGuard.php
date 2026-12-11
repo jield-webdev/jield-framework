@@ -30,23 +30,17 @@ abstract class AbstractGuard extends AbstractListenerAggregate implements
         $this->container = $container;
         /** @mago-var mixed $rule */
         foreach ($rules as $rule) {
-            \Jield\Stdlib\Value::setPath(
-                $rule,
-                ['roles'],
-                \Jield\Stdlib\Value::toArray(\Jield\Stdlib\Value::accessible($rule)['roles']),
-            );
-            \Jield\Stdlib\Value::setPath(
-                $rule,
-                ['action'],
-                ($rule['action'] ?? null) !== null ? \Jield\Stdlib\Value::toArray($rule['action']) : [null],
-            );
+            $rule = Assert::isArrayAccessible($rule);
+            $roles = (array) $rule['roles'];
+            $rule['roles'] = $roles;
+            $rule['action'] = ($rule['action'] ?? null) !== null ? (array) $rule['action'] : [null];
             /** @mago-var mixed $resource */
             foreach (Assert::isIterable($this->extractResourcesFromRule(Assert::isArray($rule))) as $resource) {
-                $this->rules[\Jield\Stdlib\Value::key($resource)] = [
-                    'roles' => \Jield\Stdlib\Value::toArray($rule['roles']),
+                $this->rules[Assert::validArrayKey($resource)] = [
+                    'roles' => $roles,
                 ];
                 if (($rule['assertion'] ?? null) !== null) {
-                    $this->rules[\Jield\Stdlib\Value::key($resource)]['assertion'] = $rule['assertion'];
+                    $this->rules[Assert::validArrayKey($resource)]['assertion'] = $rule['assertion'];
                 }
             }
         }

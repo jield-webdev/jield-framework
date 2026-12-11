@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\Navigation\View\Navigation;
 
-use Jield\Stdlib\Value;
 use Laminas\Navigation\AbstractContainer;
 use Laminas\Navigation\Page\AbstractPage;
 use Laminas\View\Exception;
@@ -163,7 +162,7 @@ class Menu extends AbstractHelper
         }
 
         $escaper = $this->getView()->plugin('escapeHtmlAttr', \Laminas\View\Helper\EscapeHtmlAttr::class);
-        $ulClass = $ulClass ? ' class="' . Value::stringify($escaper($ulClass)) . '"' : '';
+        $ulClass = $ulClass ? ' class="' . (string) $escaper($ulClass) . '"' : '';
         $html = $indent . '<ul' . $ulClass . '>' . PHP_EOL;
 
         foreach ($active['page'] ?? [] as $subPage) {
@@ -184,7 +183,7 @@ class Menu extends AbstractHelper
                 $liClasses[] = $subPage->getClass();
             }
 
-            $liClass = $liClasses === [] ? '' : ' class="' . Value::stringify($escaper(implode(' ', $liClasses))) . '"';
+            $liClass = $liClasses === [] ? '' : ' class="' . (string) $escaper(implode(' ', $liClasses)) . '"';
             $html .= $indent . '    <li' . $liClass . '>' . PHP_EOL;
             $html .= $indent . '        ' . $this->htmlify($subPage, $escapeLabels, $addClassToListItem) . PHP_EOL;
             $html .= $indent . '    </li>' . PHP_EOL;
@@ -216,7 +215,7 @@ class Menu extends AbstractHelper
         $container ??= $this->getContainer();
 
         $options = $this->normalizeOptions($options);
-        if (Value::truthy($options['onlyActiveBranch']) && !$options['renderParents']) {
+        if ((bool) $options['onlyActiveBranch'] && !$options['renderParents']) {
             return $this->renderDeepestMenu(
                 $container,
                 Assert::string($options['ulClass']),
@@ -340,7 +339,7 @@ class Menu extends AbstractHelper
             // @mago-expect lint:no-else-clause(2)
             if ($depth > $prevDepth) {
                 // start new ul tag
-                $ulClass = $ulClass && $depth === 0 ? ' class="' . Value::stringify($escaper($ulClass)) . '"' : '';
+                $ulClass = $ulClass && $depth === 0 ? ' class="' . (string) $escaper($ulClass) . '"' : '';
                 $html .= $myIndent . '<ul' . $ulClass . '>' . PHP_EOL;
             } elseif ($prevDepth > $depth) {
                 // close li/ul tags until we're at current depth
@@ -368,7 +367,7 @@ class Menu extends AbstractHelper
             if ($addClassToListItem && $page->getClass()) {
                 $liClasses[] = $page->getClass();
             }
-            $liClass = $liClasses === [] ? '' : ' class="' . Value::stringify($escaper(implode(' ', $liClasses))) . '"';
+            $liClass = $liClasses === [] ? '' : ' class="' . (string) $escaper(implode(' ', $liClasses)) . '"';
             $html .=
                 $myIndent
                 . '    <li'
@@ -541,7 +540,7 @@ class Menu extends AbstractHelper
         // @mago-expect lint:no-else-clause(1)
         if ($escapeLabel === true) {
             $escaper = $this->getView()->plugin('escapeHtml', \Laminas\View\Helper\EscapeHtml::class);
-            $html .= Value::stringify($escaper($label));
+            $html .= (string) $escaper($label);
         } else {
             $html .= $label;
         }
@@ -561,7 +560,7 @@ class Menu extends AbstractHelper
     protected function normalizeOptions(array $options = [])
     {
         $options['indent'] = ($options['indent'] ?? null) !== null
-            ? $this->getWhitespace(Value::key($options['indent']))
+            ? $this->getWhitespace(Assert::validArrayKey($options['indent']))
             : $this->getIndent();
 
         $options['ulClass'] = ($options['ulClass'] ?? null) !== null

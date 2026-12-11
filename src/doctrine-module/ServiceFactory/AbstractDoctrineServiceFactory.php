@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace DoctrineModule\ServiceFactory;
 
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Exception\ServiceNotFoundException;
 use Laminas\ServiceManager\Factory\AbstractFactoryInterface;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 use function preg_match;
 
@@ -41,11 +41,9 @@ final class AbstractDoctrineServiceFactory implements AbstractFactoryInterface
 
         /** @mago-var mixed $factoryClass */
         $factoryClass = $mappings['factoryClass'];
-        return Value::call(
-            Value::instantiate($factoryClass, [$mappings['serviceName']]),
-            '__invoke',
-            [$container, $requestedName],
-        );
+        $class = new \ReflectionClass(Assert::objectish($factoryClass));
+        $factory = $class->newInstanceArgs($class->getConstructor() === null ? [] : [$mappings['serviceName']]);
+        return Assert::isCallable($factory)($container, $requestedName);
     }
 
     /**

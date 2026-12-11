@@ -7,7 +7,6 @@ namespace Jield\ApiTools\ContentNegotiation;
 use Jield\ApiTools\ApiProblem\ApiProblem;
 use Jield\ApiTools\ApiProblem\ApiProblemResponse;
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\Http\Header\ContentType;
@@ -77,9 +76,9 @@ class ContentTypeFilterListener extends AbstractListenerAggregate
             return null;
         }
 
-        /** @mago-var mixed $headers */
+        /** @var \Laminas\Http\Headers $headers */
         $headers = $request->getHeaders();
-        if (!Value::call($headers, 'has', ['content-type'])) {
+        if (!$headers->has('content-type')) {
             return new ApiProblemResponse(apiProblem: new ApiProblem(
                 status: 415,
                 detail: 'Invalid content-type specified',
@@ -87,7 +86,7 @@ class ContentTypeFilterListener extends AbstractListenerAggregate
         }
 
         /** @mago-var mixed $contentTypeHeader */
-        $contentTypeHeader = Value::call($headers, 'get', ['content-type']);
+        $contentTypeHeader = $headers->get('content-type');
         if (!$contentTypeHeader instanceof ContentType) {
             return new ApiProblemResponse(apiProblem: new ApiProblem(
                 status: 415,
@@ -95,7 +94,9 @@ class ContentTypeFilterListener extends AbstractListenerAggregate
             ));
         }
 
-        $matched = $contentTypeHeader->match(Value::arrayOrString($this->config[$controllerName]));
+        $types = $this->config[$controllerName];
+        Assert::true(is_array($types) || is_string($types));
+        $matched = $contentTypeHeader->match($types);
 
         if (false === $matched) {
             return new ApiProblemResponse(apiProblem: new ApiProblem(

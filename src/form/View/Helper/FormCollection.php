@@ -7,7 +7,6 @@ namespace Jield\Form\View\Helper;
 use Jield\Form\Element\Collection as CollectionElement;
 use Jield\Form\ElementInterface;
 use Jield\Form\FieldsetInterface;
-use Jield\Stdlib\Value;
 use Laminas\View\Helper\HelperInterface;
 use RuntimeException;
 use Webmozart\Assert\Assert;
@@ -110,10 +109,10 @@ class FormCollection extends AbstractHelper
         $element = Assert::isInstanceOf($element, FieldsetInterface::class);
         foreach ($element->getIterator() as $elementOrFieldset) {
             if ($elementOrFieldset instanceof FieldsetInterface) {
-                $markup .= Value::stringify($fieldsetHelper($elementOrFieldset, $this->shouldWrap()));
+                $markup .= (string) $fieldsetHelper($elementOrFieldset, $this->shouldWrap());
                 continue;
             }
-            $markup .= Value::stringify($elementHelper($elementOrFieldset));
+            $markup .= (string) $elementHelper($elementOrFieldset);
         }
 
         if (!$this->shouldWrap) {
@@ -159,12 +158,18 @@ class FormCollection extends AbstractHelper
 
         $elementOrFieldset = $collection->getTemplateElement();
         if ($elementOrFieldset instanceof FieldsetInterface) {
-            $templateMarkup .= Value::stringify($fieldsetHelper($elementOrFieldset, $this->shouldWrap()));
-            return sprintf($this->getTemplateWrapper(), Value::scalar($escapeHtmlAttribHelper(value: $templateMarkup)));
+            $templateMarkup .= (string) $fieldsetHelper($elementOrFieldset, $this->shouldWrap());
+            return sprintf(
+                $this->getTemplateWrapper(),
+                Assert::nullOrScalar($escapeHtmlAttribHelper(value: $templateMarkup)),
+            );
         }
-        $templateMarkup .= Value::stringify($elementHelper($elementOrFieldset));
+        $templateMarkup .= (string) $elementHelper($elementOrFieldset);
 
-        return sprintf($this->getTemplateWrapper(), Value::scalar($escapeHtmlAttribHelper(value: $templateMarkup)));
+        return sprintf(
+            $this->getTemplateWrapper(),
+            Assert::nullOrScalar($escapeHtmlAttribHelper(value: $templateMarkup)),
+        );
     }
 
     /**

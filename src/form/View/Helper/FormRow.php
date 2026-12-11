@@ -9,7 +9,6 @@ use Jield\Form\Element\MonthSelect;
 use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
 use Jield\Form\LabelAwareInterface;
-use Jield\Stdlib\Value;
 
 use function in_array;
 use function sprintf;
@@ -200,7 +199,7 @@ class FormRow extends AbstractHelper
             $label !== ''
             && !$element->hasAttribute(key: 'id')
             || $element instanceof LabelAwareInterface
-            && Value::truthy($element->getLabelOption(key: 'always_wrap'))
+            && (bool) $element->getLabelOption(key: 'always_wrap')
         ) {
             $label = '<span>' . $label . '</span>';
         }
@@ -212,7 +211,7 @@ class FormRow extends AbstractHelper
             $labelOpen = $labelClose;
         }
 
-        if ($element instanceof LabelAwareInterface && Value::truthy($element->getLabelOption(key: 'label_position'))) {
+        if ($element instanceof LabelAwareInterface && (bool) $element->getLabelOption(key: 'label_position')) {
             /** @mago-var mixed $labelPosition */
             $labelPosition = $element->getLabelOption(key: 'label_position');
         }

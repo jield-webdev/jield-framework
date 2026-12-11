@@ -88,10 +88,12 @@ class FormElementErrors extends AbstractHelper
 
         // Generate markup
         $markup = sprintf($this->getMessageOpenFormat(), $attributes);
-        $markup .= implode(
-            separator: $this->getMessageSeparatorString(),
-            array: \Jield\Stdlib\Value::scalars($messages),
-        );
+        $markup .= implode(separator: $this->getMessageSeparatorString(), array: array_map(
+            static fn(mixed $value): \Stringable|bool|float|int|string|null => $value instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value),
+            $messages,
+        ));
         $markup .= $this->getMessageCloseString();
 
         return $markup;

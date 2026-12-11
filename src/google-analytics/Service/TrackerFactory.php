@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\GoogleAnalytics\Service;
 
 use Jield\GoogleAnalytics\Analytics\Tracker;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -19,7 +18,7 @@ final class TrackerFactory implements FactoryInterface
         $config = $container->get('config');
         $gaConfig = $config['google_analytics'];
 
-        $id = Value::stringify($gaConfig['id'] ?? '');
+        $id = (string) ($gaConfig['id'] ?? '');
         return new Tracker(id: $id, enableTracking: $gaConfig['enable'] && $id !== '');
     }
 }

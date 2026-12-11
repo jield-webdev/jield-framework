@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jield\Mvc\Navigation\View\Navigation;
 
-use Jield\Stdlib\Value;
 use Laminas\Navigation;
 use Laminas\Navigation\AbstractContainer;
 use Laminas\Navigation\Page\AbstractPage;
@@ -131,7 +130,7 @@ class Breadcrumbs extends AbstractHelper
             $attribs = [
                 'aria-current' => 'page',
             ];
-            $html = '<span' . $this->htmlAttribs($attribs) . '>' . Value::stringify($label) . '</span>';
+            $html = '<span' . $this->htmlAttribs($attribs) . '>' . (string) $label . '</span>';
         }
 
         $parent = $active->getParent();

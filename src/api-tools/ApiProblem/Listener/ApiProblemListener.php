@@ -8,7 +8,7 @@ use Jield\ApiTools\ApiProblem\ApiProblem;
 use Jield\ApiTools\ApiProblem\ApiProblemResponse;
 use Jield\ApiTools\ApiProblem\View\ApiProblemModel;
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
+use Jield\Stdlib\Service;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\Http\Header\Accept as AcceptHeader;
@@ -110,7 +110,7 @@ class ApiProblemListener extends AbstractListenerAggregate
 
         $apiProblem = $exception instanceof Throwable
             ? new ApiProblem(status: $status, detail: $exception)
-            : new ApiProblem(status: $status, detail: Value::stringify($model->getVariable(name: 'message')));
+            : new ApiProblem(status: $status, detail: (string) $model->getVariable(name: 'message'));
 
         // Create a new model with the API-Problem payload, and reset
         // the result and view model in the event using it.
@@ -149,7 +149,7 @@ class ApiProblemListener extends AbstractListenerAggregate
 
         // Attach the ApiProblem render.error listener
         $events = Assert::notNull($app)->getEventManager();
-        Value::call($services->get('Jield\ApiTools\ApiProblem\RenderErrorListener'), 'attach', [$events]);
+        Service::get($services, RenderErrorListener::class)->attach($events);
     }
 
     /**
@@ -219,7 +219,8 @@ class ApiProblemListener extends AbstractListenerAggregate
     {
         /** @mago-var mixed $type */
         foreach ($this->acceptFilters as $type) {
-            $match = $accept->match(matchAgainst: Value::arrayOrString($type));
+            Assert::true(is_array($type) || is_string($type));
+            $match = $accept->match(matchAgainst: $type);
             if ($match instanceof AcceptFieldValuePart && $match->getTypeString() !== '*/*') {
                 return true;
             }

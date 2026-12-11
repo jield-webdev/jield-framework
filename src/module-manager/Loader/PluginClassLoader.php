@@ -8,7 +8,6 @@ namespace Jield\ModuleManager\Loader;
 
 use ArrayIterator;
 use IteratorAggregate;
-use Jield\Stdlib\Value;
 use ReturnTypeWillChange;
 use Traversable;
 use Webmozart\Assert\Assert;
@@ -84,7 +83,7 @@ class PluginClassLoader implements PluginClassLocator
          * @mago-var mixed $value
          */
         foreach ($map as $key => $value) {
-            static::$staticMap[Value::key($key)] = $value;
+            static::$staticMap[Assert::validArrayKey($key)] = $value;
         }
     }
 
@@ -124,7 +123,7 @@ class PluginClassLoader implements PluginClassLocator
             if (!class_exists($map)) {
                 throw new Exception\InvalidArgumentException('Map class provided is invalid');
             }
-            $map = Value::instantiate($map);
+            $map = new \ReflectionClass(Assert::objectish($map))->newInstance();
         }
         if (is_array($map)) {
             $map = new ArrayIterator($map);
@@ -145,7 +144,7 @@ class PluginClassLoader implements PluginClassLocator
         foreach ($map as $name => $class) {
             if (is_int($name) || is_numeric($name)) {
                 if (!is_object($class) && class_exists(Assert::string($class))) {
-                    $class = Value::instantiate($class);
+                    $class = new \ReflectionClass(Assert::objectish($class))->newInstance();
                 }
 
                 if ($class instanceof Traversable) {

@@ -9,6 +9,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Webmozart\Assert\Assert;
 
 #[AsCommand(name: 'search:list-cores', description: 'List all cores in index')]
 final class ListCores extends Command
@@ -29,7 +30,7 @@ final class ListCores extends Command
             $output->writeln(messages: sprintf(
                 'Core for %s with service %s',
                 $key,
-                \Jield\Stdlib\Value::scalar(\Jield\Stdlib\Value::accessible($core)['service']),
+                Assert::nullOrScalar(Assert::isArrayAccessible($core)['service']),
             ));
         }
 

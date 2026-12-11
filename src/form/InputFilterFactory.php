@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Jield\Form;
 
-use Jield\Stdlib\Value;
 use Laminas\InputFilter\Factory;
 use Laminas\ServiceManager\ServiceManager;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 /** @psalm-import-type ServiceManagerConfiguration from \Laminas\ServiceManager\ServiceManager */
 final class InputFilterFactory
@@ -20,11 +20,11 @@ final class InputFilterFactory
                 new \Laminas\Validator\ConfigProvider()->getDependencyConfig(),
                 new \Laminas\InputFilter\ConfigProvider()->getDependencyConfig(),
             );
-            Value::setPath(
-                $dependencies,
-                ['services', 'config', 'validators'],
-                new \DoctrineModule\ConfigProvider()->getValidatorConfig(),
-            );
+            $services = Assert::isArrayAccessible($dependencies['services'] ?? []);
+            $config = Assert::isArrayAccessible($services['config'] ?? []);
+            $config['validators'] = new \DoctrineModule\ConfigProvider()->getValidatorConfig();
+            $services['config'] = $config;
+            $dependencies['services'] = $services;
             /** @var ServiceManagerConfiguration $managerConfiguration */
             $managerConfiguration = $dependencies;
             $container = new ServiceManager($managerConfiguration);

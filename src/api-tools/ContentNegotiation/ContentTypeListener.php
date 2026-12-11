@@ -7,7 +7,6 @@ namespace Jield\ApiTools\ContentNegotiation;
 use Jield\ApiTools\ApiProblem\ApiProblem;
 use Jield\ApiTools\ApiProblem\ApiProblemResponse;
 use Jield\Mvc\MvcEvent;
-use Jield\Stdlib\Value;
 use Laminas\Http\Header\ContentType;
 use Laminas\Http\PhpEnvironment\Request;
 use Webmozart\Assert\Assert;
@@ -216,7 +215,7 @@ class ContentTypeListener
              * @mago-var mixed $value
              */
             foreach (Assert::isIterable($data['_embedded']) as $key => $value) {
-                $data[Value::key($key)] = $value;
+                $data[Assert::validArrayKey($key)] = $value;
             }
 
             unset($data['_embedded']);
@@ -238,7 +237,7 @@ class ContentTypeListener
 
         return new ApiProblemResponse(apiProblem: new ApiProblem(status: 400, detail: sprintf(
             'JSON decoding error: %s',
-            Value::scalar($message),
+            $message instanceof \Stringable ? $message : Assert::nullOrScalar($message),
         )));
     }
 
@@ -260,8 +259,8 @@ class ContentTypeListener
         }
 
         $this->uploadTmpDir = $uploadTmpDir;
-        /** @mago-var mixed $events */
+        /** @var \Laminas\EventManager\EventManagerInterface $events */
         $events = $target->getEventManager();
-        Value::call($events, 'attach', ['finish', $this->onFinish(...), 1000]);
+        $events->attach('finish', $this->onFinish(...), 1000);
     }
 }

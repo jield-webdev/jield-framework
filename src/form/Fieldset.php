@@ -98,9 +98,9 @@ class Fieldset extends Element implements FieldsetInterface
         }
 
         if (($this->options['allowed_object_binding_class'] ?? null) !== null) {
-            $this->setAllowedObjectBindingClass(allowObjectBindingClass: \Jield\Stdlib\Value::classString(
-                $this->options['allowed_object_binding_class'],
-            ));
+            $class = Assert::string($this->options['allowed_object_binding_class']);
+            Assert::true(class_exists($class) || interface_exists($class));
+            $this->setAllowedObjectBindingClass(allowObjectBindingClass: $class);
         }
 
         return $this;
@@ -238,7 +238,7 @@ class Fieldset extends Element implements FieldsetInterface
          */
         foreach ($messages as $key => $messageSet) {
             if (!$this->has(elementOrFieldset: (string) $key)) {
-                $this->messages[\Jield\Stdlib\Value::key($key)] = $messageSet;
+                $this->messages[Assert::validArrayKey($key)] = $messageSet;
                 continue;
             }
 
@@ -521,9 +521,7 @@ class Fieldset extends Element implements FieldsetInterface
                 /** @mago-var mixed $value */
                 $value = $element->bindValues(
                     Assert::isArray($value),
-                    \Jield\Stdlib\Value::nullableArray(
-                        !($validationGroup[$name] ?? null) ? null : $validationGroup[$name],
-                    ),
+                    Assert::nullOrIsArray(!($validationGroup[$name] ?? null) ? null : $validationGroup[$name]),
                 );
             }
             // skip post values for disabled elements, get old value from object
@@ -584,7 +582,11 @@ class Fieldset extends Element implements FieldsetInterface
 
                 if (
                     $fieldset instanceof Fieldset
-                    && $fieldset->allowObjectBinding(object: \Jield\Stdlib\Value::arrayOrObject($object))
+                    && (
+                        is_array($object)
+                        || is_object($object)
+                    )
+                    && $fieldset->allowObjectBinding(object: $object)
                 ) {
                     $fieldset->setObject(object: $object);
                     $values[$name] = $fieldset->extract();

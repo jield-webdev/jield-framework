@@ -133,7 +133,8 @@ class ClassMapAutoloader implements SplAutoloader
         }
         /** @mago-var mixed $location */
         foreach ($locations as $location) {
-            $this->registerAutoloadMap(\Jield\Stdlib\Value::arrayOrString($location));
+            Assert::true(is_array($location) || is_string($location));
+            $this->registerAutoloadMap($location);
         }
         return $this;
     }
@@ -237,7 +238,7 @@ class ClassMapAutoloader implements SplAutoloader
 
         if (
             file_exists(
-                $realPath = str_pad('phar:', $prefixLength, '/') . implode('/', \Jield\Stdlib\Value::scalars($parts)),
+                $realPath = str_pad('phar:', $prefixLength, '/') . implode('/', array_map(Assert::string(...), $parts)),
             )
         ) {
             return $realPath;

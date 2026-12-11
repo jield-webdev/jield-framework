@@ -8,7 +8,7 @@ use IntlDateFormatter;
 use Jield\Form\Element\MonthSelect as MonthSelectElement;
 use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
-use Jield\Stdlib\Value;
+use Webmozart\Assert\Assert;
 
 use function is_numeric;
 use function sprintf;
@@ -88,14 +88,14 @@ class FormMonthSelect extends AbstractFormDateSelect
 
         $data = [];
         $data[$pattern['month']] = $selectHelper->render(element: $monthElement);
-        $data[Value::key($pattern['year'])] = $selectHelper->render(element: $yearElement);
+        $data[Assert::validArrayKey($pattern['year'])] = $selectHelper->render(element: $yearElement);
 
         $markup = '';
         /** @mago-var mixed $value */
         foreach ($pattern as $key => $value) {
             // Delimiter
             if (is_numeric(value: $key)) {
-                $markup .= Value::stringify($value);
+                $markup .= (string) $value;
                 continue;
             }
             $markup .= $data[$value];

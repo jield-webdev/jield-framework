@@ -11,7 +11,6 @@ use Jield\Search\Entity\HasSearchInterface;
 use Jield\Search\Message\UpdateSearchEntitiesMessage;
 use Jield\Search\Message\UpdateSearchEntityMessage;
 use Jield\Search\Message\UpdateSearchIndexMessage;
-use Jield\Stdlib\Value;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Webmozart\Assert\Assert;
@@ -88,14 +87,14 @@ class SearchUpdateService
             return;
         }
 
-        $firstEntity = Value::object(reset($entities));
+        $firstEntity = Assert::object(reset($entities));
         $entityClassName = self::entityClassName($firstEntity::class);
 
         //We only push the ID's and the classname and the service into the job
         $entityIds = [];
         /** @mago-var mixed $updateAbleEntity */
         foreach ($entities as $updateAbleEntity) {
-            $updateAbleEntity = Value::object($updateAbleEntity);
+            $updateAbleEntity = Assert::object($updateAbleEntity);
             $actualClassName = self::entityClassName($updateAbleEntity::class);
             if ($actualClassName !== $entityClassName) {
                 throw new InvalidArgumentException(
@@ -106,7 +105,7 @@ class SearchUpdateService
                 );
             }
 
-            $entityIds[] = Value::call($updateAbleEntity, 'getId');
+            $entityIds[] = $updateAbleEntity->getId();
         }
 
         $this->bus->dispatch(new UpdateSearchEntitiesMessage(
@@ -122,10 +121,13 @@ class SearchUpdateService
      */
     public function updateIndex(string $entityClassName): void
     {
-        $entityClassName = Value::classString(self::entityClassName($entityClassName));
+        $entityClassName = Assert::classExists(self::entityClassName($entityClassName));
 
         //Only entity classnames which implement interface can be used
-        Assert::isInstanceOf(value: Value::instantiate($entityClassName), class: HasSearchInterface::class);
+        Assert::isInstanceOf(
+            value: new \ReflectionClass(Assert::objectish($entityClassName))->newInstance(),
+            class: HasSearchInterface::class,
+        );
 
         $this->bus->dispatch(new UpdateSearchIndexMessage(
             entityClassName: $entityClassName,

@@ -25,7 +25,6 @@ use Jield\ApiTools\Hal\Metadata\MetadataMap;
 use Jield\ApiTools\Hal\ResourceFactory;
 use Jield\Mvc\Controller\Plugin\PluginInterface as ControllerPluginInterface;
 use Jield\Mvc\View\Helper\AbstractHelper;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\Event;
 use Laminas\EventManager\EventInterface;
 use Laminas\EventManager\EventManagerAwareInterface;
@@ -518,7 +517,7 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
             'collection' => $halCollection,
         ]);
 
-        return Value::toArray($payload);
+        return $payload->getArrayCopy();
     }
 
     /**
@@ -660,11 +659,12 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
             ));
         } elseif (!$entity instanceof \Jield\ApiTools\Hal\Entity) {
             /** @mago-var mixed $id */
-            $id = $this->getIdFromEntity(Value::arrayOrObject($entity));
+            Assert::true(is_array($entity) || is_object($entity));
+            $id = $this->getIdFromEntity($entity);
             if (!$id) {
                 $id = null;
             }
-            $halEntity = new Entity(Value::arrayOrObject($entity), $id);
+            $halEntity = new Entity($entity, $id);
         } else {
             $halEntity = $entity;
         }
@@ -774,9 +774,9 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
         // No need to increment depth for this call
         $rendered = $this->renderEntity(halEntity: $entity, renderEntity: true, depth: $depth, maxDepth: $maxDepth);
 
-        $parent['_embedded'] ??= [];
-
-        Value::setPath($parent, ['_embedded', $key], $rendered);
+        $embedded = Assert::isArrayAccessible($parent['_embedded'] ?? []);
+        $embedded[$key] = $rendered;
+        $parent['_embedded'] = $embedded;
         unset($parent[$key]);
     }
 
@@ -800,9 +800,9 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
     ): void {
         $rendered = $this->extractCollection(halCollection: $collection, depth: $depth + 1, maxDepth: $maxDepth);
 
-        $parent['_embedded'] ??= [];
-
-        Value::setPath($parent, ['_embedded', $key], $rendered);
+        $embedded = Assert::isArrayAccessible($parent['_embedded'] ?? []);
+        $embedded[$key] = $rendered;
+        $parent['_embedded'] = $embedded;
         unset($parent[$key]);
     }
 
@@ -926,7 +926,7 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
             $routeOptions = $eventParams['routeOptions'] ?? null;
             $selfLink->setRoute(
                 route: (string) $eventParams['route'],
-                params: array_merge(Value::toArray($eventParams['routeParams']), [
+                params: array_merge((array) $eventParams['routeParams'], [
                     $routeIdentifierName => $id,
                 ]),
                 options: $routeOptions,

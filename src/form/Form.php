@@ -340,16 +340,17 @@ class Form extends Fieldset implements FormInterface
         // If there is a base fieldset, only hydrate beginning from the base fieldset
         if ($this->baseFieldset !== null) {
             $name = Assert::string($this->baseFieldset->getName());
-            $this->object = \Jield\Stdlib\Value::nullableArrayOrObject($this->baseFieldset->bindValues(
+            $object = $this->baseFieldset->bindValues(
                 Assert::isArray($data[$name] ?? []),
-                \Jield\Stdlib\Value::nullableArray($validationGroup[$name] ?? []),
-            ));
+                Assert::nullOrIsArray($validationGroup[$name] ?? []),
+            );
+            Assert::true($object === null || is_array($object) || is_object($object));
+            $this->object = $object;
             return null;
         }
-        $this->object = \Jield\Stdlib\Value::nullableArrayOrObject(parent::bindValues(
-            values: $data,
-            validationGroup: $validationGroup,
-        ));
+        $object = parent::bindValues(values: $data, validationGroup: $validationGroup);
+        Assert::true($object === null || is_array($object) || is_object($object));
+        $this->object = $object;
         return null;
     }
 

@@ -5,61 +5,51 @@ declare(strict_types=1);
 namespace JieldTest\Stdlib;
 
 use ArrayObject;
-use Jield\Stdlib\Value;
+use Jield\Form\Annotation\ElementAnnotationsListener;
+use Jield\Form\Annotation\Filter;
+use Jield\Form\Annotation\Required;
+use Laminas\EventManager\Event;
+use Laminas\Stdlib\ArrayObject as SpecArrayObject;
 use PHPUnit\Framework\TestCase;
 
 final class NestedValuesTest extends TestCase
 {
-    public function testNestedUpdatesPreserveSiblingsAndAppendInOrder(): void
+    public function testFilterAnnotationsPreserveSiblingsAndAppendInOrder(): void
     {
-        $values = ['field' => ['label' => 'Name']];
-        Value::setPath($values, ['field', 'rules', null], 'required');
-        Value::setPath($values, ['field', 'rules', null], 'trim');
-        self::assertSame(['field' => ['label' => 'Name', 'rules' => ['required', 'trim']]], $values);
+        $inputSpec = new ArrayObject(['name' => 'field']);
+        $listener = new ElementAnnotationsListener();
+
+        foreach (['StringTrim', 'StripTags'] as $name) {
+            $event = new Event(params: ['inputSpec' => $inputSpec, 'annotation' => new Filter($name)]);
+            $listener->handleFilterAnnotation($event);
+        }
+
+        self::assertSame(
+            [
+                'name' => 'field',
+                'filters' => [['name' => 'StringTrim'], ['name' => 'StripTags']],
+            ],
+            $inputSpec->getArrayCopy(),
+        );
     }
 
-    public function testNestedUpdatesKeepArrayAccessObjects(): void
+    public function testRequiredAnnotationKeepsArrayAccessSpecifications(): void
     {
-        $values = new ArrayObject(['field' => new ArrayObject(['label' => 'Name'])]);
-        $child = $values['field'];
-        Value::setPath($values, ['field', 'required'], true);
-        self::assertSame($child, $values['field']);
-        self::assertSame(['label' => 'Name', 'required' => true], $child->getArrayCopy());
-    }
+        $attributes = new SpecArrayObject(['class' => 'input']);
+        $spec = new SpecArrayObject(['name' => 'field', 'attributes' => $attributes]);
+        $elementSpec = new SpecArrayObject(['spec' => $spec]);
+        $inputSpec = new ArrayObject();
+        $event = new Event(params: [
+            'annotation' => new Required(),
+            'elementSpec' => $elementSpec,
+            'inputSpec' => $inputSpec,
+        ]);
 
-    public function testCheckedCallsPreserveNamedArguments(): void
-    {
-        $object = new class {
-            public function combine(string $first, string $second): string
-            {
-                return $first . $second;
-            }
-        };
-        self::assertSame('AB', Value::call($object, 'combine', ['second' => 'B', 'first' => 'A']));
-    }
+        new ElementAnnotationsListener()->handleRequiredAnnotation($event);
 
-    public function testInternalCallsKeepTheirOriginalVisibilityScope(): void
-    {
-        $object = new class {
-            public function dispatch(): string
-            {
-                return Value::call($this, 'hidden', ['value' => 'ok'], scope: self::class);
-            }
-
-            protected function hidden(string $value): string
-            {
-                return $value;
-            }
-        };
-        self::assertSame('ok', $object->dispatch());
-        $this->expectException(\TypeError::class);
-        Value::call($object, 'hidden', ['value' => 'outside']);
-    }
-
-    public function testNestedReadsAndArrayCastsPreserveArrayObjectStorage(): void
-    {
-        $value = new ArrayObject(['nested' => new ArrayObject(['value' => 3])]);
-        self::assertSame(3, Value::path($value, ['nested', 'value']));
-        self::assertSame($value->getArrayCopy(), Value::toArray($value));
+        self::assertTrue($inputSpec['required']);
+        self::assertSame($spec, $elementSpec['spec']);
+        self::assertSame($attributes, $spec['attributes']);
+        self::assertSame(['class' => 'input', 'required' => 'required'], $attributes->getArrayCopy());
     }
 }

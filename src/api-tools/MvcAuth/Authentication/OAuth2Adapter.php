@@ -6,7 +6,6 @@ namespace Jield\ApiTools\MvcAuth\Authentication;
 
 use Jield\ApiTools\MvcAuth\Identity;
 use Jield\ApiTools\MvcAuth\MvcAuthEvent;
-use Jield\Stdlib\Value;
 use Laminas\Http\Header\ContentType as ContentTypeHeader;
 use Laminas\Http\Header\Cookie;
 use Laminas\Http\Headers;
@@ -100,7 +99,7 @@ class OAuth2Adapter extends AbstractAdapter
             !in_array(needle: $request->getMethod(), haystack: $this->requestsWithoutBodies, strict: true)
             && $contentTypeHeader instanceof ContentTypeHeader
             && $contentTypeHeader->match('application/x-www-form-urlencoded')
-            && Value::truthy($request->getPost(name: 'access_token'))
+            && (bool) $request->getPost(name: 'access_token')
         ) {
             return 'oauth2';
         }
@@ -135,17 +134,20 @@ class OAuth2Adapter extends AbstractAdapter
         Response $response,
         MvcAuthEvent $mvcAuthEvent,
     ): Identity\IdentityInterface|Response {
+        $server = $_SERVER;
+        if (method_exists($request, 'getServer')) {
+            /** @var \Laminas\Stdlib\ParametersInterface $serverParams */
+            $serverParams = $request->getServer();
+            $server = $serverParams->toArray();
+        }
+
         $oauth2request = new OAuth2Request(
             query: Assert::isArray($request->getQuery()->toArray()),
             request: Assert::isArray($request->getPost()->toArray()),
             attributes: [],
             cookies: ($cookie = $request->getCookie()) instanceof Cookie ? $cookie->getArrayCopy() : [],
             files: Assert::isArray($request->getFiles()->toArray()),
-            server: Assert::isArray(
-                method_exists(object_or_class: $request, method: 'getServer')
-                    ? Value::call($request->getServer(), 'toArray')
-                    : $_SERVER,
-            ),
+            server: Assert::isArray($server),
             content: Assert::nullOrString($request->getContent()),
             headers: Assert::isInstanceOf($request->getHeaders(), Headers::class)->toArray(),
         );
@@ -177,7 +179,7 @@ class OAuth2Adapter extends AbstractAdapter
         }
 
         $identity = new Identity\AuthenticatedIdentity(identity: Assert::isArray($token));
-        $identity->setName(name: 'user_' . Value::stringify($token['user_id']));
+        $identity->setName(name: 'user_' . (string) $token['user_id']);
 
         return $identity;
     }
@@ -189,15 +191,15 @@ class OAuth2Adapter extends AbstractAdapter
      */
     private function processInvalidToken(Response $response): Response|Identity\GuestIdentity
     {
-        /** @mago-var mixed $oauth2Response */
+        /** @var OAuth2Response $oauth2Response */
         $oauth2Response = $this->oauth2Server->getResponse();
         /** @mago-var mixed $status */
-        $status = Value::call($oauth2Response, 'getStatusCode');
+        $status = $oauth2Response->getStatusCode();
 
         // 401 or 403 mean invalid credentials or unauthorized scopes; report those.
         if (
             in_array(needle: $status, haystack: [401, 403], strict: true)
-            && null !== Value::call($oauth2Response, 'getParameter', ['name' => 'error'])
+            && null !== $oauth2Response->getParameter(name: 'error')
         ) {
             return $this->mergeOAuth2Response(
                 status: $status,
@@ -209,7 +211,7 @@ class OAuth2Adapter extends AbstractAdapter
         // Merge in any headers; typically sets a WWW-Authenticate header.
         $this->mergeOAuth2ResponseHeaders(
             response: $response,
-            oauth2Headers: Assert::isArray(Value::call($oauth2Response, 'getHttpHeaders')),
+            oauth2Headers: Assert::isArray($oauth2Response->getHttpHeaders()),
         );
 
         // Otherwise, no credentials were present at all, so we just return a guest identity.

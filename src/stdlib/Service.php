@@ -6,6 +6,7 @@ namespace Jield\Stdlib;
 
 use Laminas\ServiceManager\Exception\ServiceNotCreatedException;
 use Psr\Container\ContainerInterface;
+use Webmozart\Assert\Assert;
 
 /** Resolve services with an explicit contract at the container boundary. */
 final class Service
@@ -16,7 +17,7 @@ final class Service
      */
     public static function config(ContainerInterface $container, string $id = 'config'): array
     {
-        return Value::array($container->get($id));
+        return Assert::isArray($container->get($id));
     }
 
     /**
@@ -31,7 +32,7 @@ final class Service
         /** @mago-var mixed $service */
         $service = $container->get($id ?? $type);
 
-        return $service === false ? false : Value::instance($service, $type);
+        return $service === false ? false : Assert::isInstanceOf($service, $type);
     }
 
     /**

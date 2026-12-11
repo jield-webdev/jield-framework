@@ -6,7 +6,6 @@ namespace Jield\ApiTools\Rest;
 
 use Jield\ApiTools\ApiProblem\ApiProblem;
 use Jield\ApiTools\MvcAuth\Identity\IdentityInterface;
-use Jield\Stdlib\Value;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\EventManager\ListenerAggregateInterface;
 use Laminas\EventManager\ListenerAggregateTrait;
@@ -139,14 +138,14 @@ abstract class AbstractResourceListener implements ListenerAggregateInterface
             case 'create':
                 /** @mago-var mixed $data */
                 $data = $event->getParam(name: 'data', default: []);
-                return $this->create(data: new Parameters(Value::toArray($data)));
+                return $this->create(data: new Parameters((array) $data));
             case 'delete':
                 $id = (int) $event->getParam(name: 'id');
                 return $this->delete(id: $id);
             case 'deleteList':
                 /** @mago-var mixed $data */
                 $data = $event->getParam(name: 'data', default: []);
-                return $this->deleteList(data: new Parameters(Value::toArray($data)));
+                return $this->deleteList(data: new Parameters((array) $data));
             case 'fetch':
                 /** @mago-var mixed $id */
                 $id = $event->getParam(name: 'id');
@@ -158,20 +157,20 @@ abstract class AbstractResourceListener implements ListenerAggregateInterface
                 $id = (int) $event->getParam(name: 'id');
                 /** @mago-var mixed $data */
                 $data = $event->getParam(name: 'data', default: []);
-                return $this->patch(id: $id, data: new Parameters(Value::toArray($data)));
+                return $this->patch(id: $id, data: new Parameters((array) $data));
             case 'patchList':
                 /** @mago-var mixed $data */
                 $data = $event->getParam(name: 'data', default: []);
-                return $this->patchList(data: new Parameters(Value::toArray($data)));
+                return $this->patchList(data: new Parameters((array) $data));
             case 'replaceList':
                 /** @mago-var mixed $data */
                 $data = $event->getParam(name: 'data', default: []);
-                return $this->replaceList(data: new Parameters(Value::toArray($data)));
+                return $this->replaceList(data: new Parameters((array) $data));
             case 'update':
                 $id = (int) $event->getParam(name: 'id');
                 /** @mago-var mixed $data */
                 $data = $event->getParam(name: 'data', default: []);
-                return $this->update(id: $id, data: new Parameters(Value::toArray($data)));
+                return $this->update(id: $id, data: new Parameters((array) $data));
             default:
                 throw new Exception\RuntimeException(message: sprintf(
                     '%s has not been setup to handle the event "%s"',

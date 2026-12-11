@@ -9,7 +9,6 @@ use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Tools\Console\Command\DoctrineCommand;
 use InvalidArgumentException;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -92,7 +91,10 @@ final class MigrationsCommandFactory implements FactoryInterface
         }
 
         $dependencyFactory = DependencyFactory::fromEntityManager(
-            new ConfigurationArray(Value::stringKeyedArray($migrationConfig)),
+            new ConfigurationArray(array_combine(
+                array_map(Assert::string(...), array_keys($migrationConfig)),
+                $migrationConfig,
+            )),
             new ExistingEntityManager(Assert::isInstanceOf(
                 $container->get($objectManagerName),
                 \Doctrine\ORM\EntityManagerInterface::class,
@@ -113,7 +115,7 @@ final class MigrationsCommandFactory implements FactoryInterface
         // An object manager may not have a migrations configuration and that's OK.
         // Use default values in that case.
         return Assert::isInstanceOf(
-            Value::instantiate($commandClassName, [$dependencyFactory]),
+            new \ReflectionClass(Assert::objectish($commandClassName))->newInstance($dependencyFactory),
             \Doctrine\Migrations\Tools\Console\Command\DoctrineCommand::class,
         );
     }

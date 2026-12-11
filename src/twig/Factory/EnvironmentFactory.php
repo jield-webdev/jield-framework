@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Twig\Factory;
 
 use Jield\Stdlib\Service;
-use Jield\Stdlib\Value;
 use Jield\Twig\ModuleOptions;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\View\HelperPluginManager;
@@ -27,9 +26,12 @@ class EnvironmentFactory implements FactoryInterface
      */
     public function __invoke(ContainerInterface $container, string $requestedName, ?array $options = null): Environment
     {
+        if ($options !== null) {
+            $options = array_combine(array_map(Assert::string(...), array_keys($options)), $options);
+        }
         $moduleOptions = $options === null
             ? Service::get($container, ModuleOptions::class)
-            : new ModuleOptions(Value::options($options));
+            : new ModuleOptions($options);
 
         $envClass = $moduleOptions->getEnvironmentClass();
         $envClass = $envClass ? $envClass : Environment::class;
@@ -41,10 +43,13 @@ class EnvironmentFactory implements FactoryInterface
             ));
         }
 
-        $env = Assert::isInstanceOf(Value::instantiate($envClass, [
-            Assert::isInstanceOf($container->get($moduleOptions->getEnvironmentLoader()), LoaderInterface::class),
-            $moduleOptions->getEnvironmentOptions(),
-        ]), Environment::class);
+        $env = Assert::isInstanceOf(
+            new $envClass(
+                Assert::isInstanceOf($container->get($moduleOptions->getEnvironmentLoader()), LoaderInterface::class),
+                $moduleOptions->getEnvironmentOptions(),
+            ),
+            Environment::class,
+        );
 
         if ($moduleOptions->enableFallbackFunctions()) {
             $helperPluginManager = Service::get($container, HelperPluginManager::class, 'ViewHelperManager');

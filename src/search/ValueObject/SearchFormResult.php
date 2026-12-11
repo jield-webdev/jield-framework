@@ -6,7 +6,6 @@ namespace Jield\Search\ValueObject;
 
 use Doctrine\Common\Collections\Order;
 use Exception;
-use Jield\Stdlib\Value;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
@@ -60,16 +59,16 @@ final class SearchFormResult
     public function updateFromEncodedFilter(string $encodedFilter): SearchFormResult
     {
         try {
-            $filter = Value::toArray(json_decode(
+            $filter = (array) json_decode(
                 json: Assert::string(base64_decode(string: $encodedFilter, strict: true)),
                 associative: true,
-            ));
+            );
         } catch (Exception) {
             $filter = [];
         }
 
-        $this->filter = Value::toArray($filter['filter'] ?? []);
-        $this->facet = Value::toArray($filter['facet'] ?? []);
+        $this->filter = (array) ($filter['filter'] ?? []);
+        $this->facet = (array) ($filter['facet'] ?? []);
         $this->dateInterval = DateInterval::fromValue(value: Assert::string($filter['dateInterval'] ?? ''));
         $this->query = Assert::nullOrString($filter['query'] ?? null);
 
@@ -133,7 +132,9 @@ final class SearchFormResult
     {
         //Only set the value when we force it or when it does not exist
         if ($force || !array_key_exists(key: $key, array: $this->facet)) {
-            Value::setPath($this->facet, [$key, 'values'], $value);
+            $facet = Assert::isArrayAccessible($this->facet[$key] ?? []);
+            $facet['values'] = $value;
+            $this->facet[$key] = $facet;
         }
 
         return $this;

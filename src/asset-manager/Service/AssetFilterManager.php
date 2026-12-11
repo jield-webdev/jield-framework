@@ -8,7 +8,6 @@ use Assetic\Contracts\Asset\AssetInterface;
 use Assetic\Contracts\Filter\FilterInterface;
 use Jield\AssetManager\Exception;
 use Jield\AssetManager\Resolver\MimeResolverAwareInterface;
-use Jield\Stdlib\Value;
 use Override;
 use Psr\Container\ContainerInterface;
 use Webmozart\Assert\Assert;
@@ -78,15 +77,17 @@ class AssetFilterManager implements MimeResolverAwareInterface
             if (is_null(value: $filter)) {
                 continue;
             }
-            if (!!($filter['filter'] ?? null)) {
-                $this->ensureByFilter(asset: $asset, filter: Value::instanceOrString(
-                    $filter['filter'] ?? null,
-                    \Assetic\Contracts\Filter\FilterInterface::class,
-                ));
+            $configuredFilter = $filter['filter'] ?? null;
+            if ($configuredFilter) {
+                Assert::true(is_string($configuredFilter) || $configuredFilter instanceof FilterInterface);
+                $this->ensureByFilter(asset: $asset, filter: $configuredFilter);
                 continue;
             }
             if (!!($filter['service'] ?? null)) {
-                $this->ensureByService(asset: $asset, service: Assert::string(Value::accessible($filter)['service']));
+                $this->ensureByService(
+                    asset: $asset,
+                    service: Assert::string(Assert::isArrayAccessible($filter)['service']),
+                );
                 continue;
             }
             throw new Exception\RuntimeException(message: 'Invalid filter supplied. Expected Filter or Service.');
@@ -103,10 +104,9 @@ class AssetFilterManager implements MimeResolverAwareInterface
      */
     protected function ensureByService(AssetInterface $asset, string $service): void
     {
-        $this->ensureByFilter(asset: $asset, filter: Value::instanceOrString(
-            $this->container->get($service),
-            \Assetic\Contracts\Filter\FilterInterface::class,
-        ));
+        $filter = $this->container->get($service);
+        Assert::true(is_string($filter) || $filter instanceof FilterInterface);
+        $this->ensureByFilter(asset: $asset, filter: $filter);
     }
 
     /**
@@ -137,7 +137,7 @@ class AssetFilterManager implements MimeResolverAwareInterface
         }
 
         $this->filterInstances[$filterClass] ??= Assert::isInstanceOf(
-            Value::instantiate($filterClass),
+            new \ReflectionClass(Assert::objectish($filterClass))->newInstance(),
             FilterInterface::class,
         );
 

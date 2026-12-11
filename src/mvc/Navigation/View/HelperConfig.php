@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jield\Mvc\Navigation\View;
 
 use Jield\Mvc\Navigation\View\Navigation as NavigationHelper;
-use Jield\Stdlib\Value;
 use Laminas\ServiceManager\Factory\InvokableFactory;
 use Laminas\ServiceManager\ServiceManager;
 use Laminas\Stdlib\ArrayUtils;
@@ -81,8 +80,10 @@ class HelperConfig
         if ($appContainer->has('config')) {
             /** @mago-var mixed $config */
             $config = $appContainer->get('config');
-            $this->mergeHelpersFromConfiguration(Value::stringKeyedArray(
-                $config instanceof Traversable ? iterator_to_array($config) : $config,
+            $config = iterator_to_array(Assert::isIterable($config));
+            $this->mergeHelpersFromConfiguration(array_combine(
+                array_map(Assert::string(...), array_keys($config)),
+                $config,
             ));
         }
 
@@ -103,7 +104,7 @@ class HelperConfig
     private function mergeConfig(array $config): void
     {
         if (($config['invokables'] ?? null) !== null) {
-            $config = $this->processInvokables(Value::stringMap($config['invokables']), $config);
+            $config = $this->processInvokables(Assert::isArray($config['invokables']), $config);
         }
 
         /** @mago-var mixed $services */
@@ -126,7 +127,7 @@ class HelperConfig
     private function mergeHelpersFromConfiguration(array|Traversable $config): void
     {
         if ($config instanceof Traversable) {
-            $config = iterator_to_array($config);
+            $config = iterator_to_array(Assert::isIterable($config));
         }
 
         if (
@@ -142,32 +143,40 @@ class HelperConfig
             $navigationHelpers = iterator_to_array($navigationHelpers);
         }
 
-        $this->mergeConfig(Value::stringKeyedArray($navigationHelpers));
+        $navigationHelpers = Assert::isArray($navigationHelpers);
+        $this->mergeConfig(array_combine(
+            array_map(Assert::string(...), array_keys($navigationHelpers)),
+            $navigationHelpers,
+        ));
     }
 
     /**
      * Process invokables in order to seed aliases and factories.
      *
-     * @param array<string, string> $invokables Array of invokables defined.
+     * @param array<array-key, mixed> $invokables Array of invokables defined.
      * @param array<string, mixed> $config All service configuration.
      * @return array<string, mixed> Array of all service configuration.
      */
     private function processInvokables(array $invokables, array $config): array
     {
-        $config['aliases'] ??= [];
-        $config['factories'] ??= [];
+        $aliases = Assert::isArrayAccessible($config['aliases'] ?? []);
+        $factories = Assert::isArrayAccessible($config['factories'] ?? []);
 
         foreach ($invokables as $name => $class) {
-            Value::setPath($config, ['factories', $class], InvokableFactory::class);
+            $name = Assert::string($name);
+            $class = Assert::string($class);
+            $factories[$class] = InvokableFactory::class;
 
             if ($name !== $class) {
-                Value::setPath($config, ['aliases', $name], $class);
+                $aliases[$name] = $class;
             }
         }
 
+        $config['aliases'] = $aliases;
+        $config['factories'] = $factories;
         unset($config['invokables']);
 
-        return Value::stringKeyedArray($config);
+        return $config;
     }
 
     /**
@@ -186,8 +195,11 @@ class HelperConfig
         }
 
         $delegators = Assert::isArray($this->config['delegators'] ?? []);
-        Value::setPath($delegators, [NavigationHelper::class, null], $factory);
-        Value::setPath($delegators, ['laminasviewhelpernavigation', null], $factory);
+        foreach ([NavigationHelper::class, 'laminasviewhelpernavigation'] as $name) {
+            $factories = Assert::isArrayAccessible($delegators[$name] ?? []);
+            $factories[] = $factory;
+            $delegators[$name] = $factories;
+        }
         $this->config['delegators'] = $delegators;
     }
 
@@ -203,6 +215,7 @@ class HelperConfig
             return $this->navigationDelegatorFactory;
         }
 
+        /** @var ServiceManagerConfiguration $config */
         $config = $this->config;
 
         $this->navigationDelegatorFactory = /** @throws \ReflectionException */ static function (
@@ -211,12 +224,12 @@ class HelperConfig
             callable $callback,
             ?array $options = null,
         ) use ($config): object {
-            /** @mago-var mixed $helper */
+            /** @var NavigationHelper $helper */
             $helper = $callback();
 
             // Seed the proxy helper's sub-helper plugin manager with the same
             // configuration, so custom navigation helpers propagate to it.
-            Value::call(Value::call($helper, 'getPluginManager'), 'configure', [$config]);
+            $helper->getPluginManager()->configure($config);
 
             return Assert::object($helper);
         };
