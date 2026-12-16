@@ -10,6 +10,7 @@ use Jield\ApiTools\Hal\Link\LinkUrlBuilder;
 use Override;
 use Webmozart\Assert\Assert;
 
+use function boolval;
 use function sprintf;
 
 class LinkExtractor implements LinkExtractorInterface
@@ -45,7 +46,7 @@ class LinkExtractor implements LinkExtractorInterface
         $reuseMatchedParams = true;
         $options = $link->getRouteOptions();
         if (($options['reuse_matched_params'] ?? null) !== null) {
-            $reuseMatchedParams = (bool) $options['reuse_matched_params'];
+            $reuseMatchedParams = boolval($options['reuse_matched_params']);
             unset($options['reuse_matched_params']);
         }
 

@@ -124,6 +124,7 @@ abstract class AbstractNavigationFactory implements FactoryInterface
         }
 
         $pages = [];
+        /** @mago-var mixed $page */
         foreach ($config as $key => $page) {
             $page = Assert::isArray($page);
             $pages[$key] = array_combine(array_map(Assert::string(...), array_keys($page)), $page);

@@ -9,6 +9,7 @@ use Jield\ApiTools\Hal\Link\Link;
 use Jield\ApiTools\Rest\AbstractResourceListener;
 use Jield\ApiTools\Rest\Resource;
 use Jield\ApiTools\Rest\RestController;
+use Jield\Stdlib\ArrayValue;
 use Jield\Stdlib\Service;
 use Laminas\EventManager\Event;
 use Laminas\EventManager\EventManagerInterface;
@@ -117,7 +118,7 @@ class RestControllerFactory implements AbstractFactoryInterface
         $resourceIdentifiers = [$listener::class];
         if (($config['resource_identifiers'] ?? null) !== null) {
             if (!is_array(value: $config['resource_identifiers'])) {
-                $config['resource_identifiers'] = (array) $config['resource_identifiers'];
+                $config['resource_identifiers'] = ArrayValue::from($config['resource_identifiers']);
             }
 
             $resourceIdentifiers = array_merge($resourceIdentifiers, $config['resource_identifiers']);

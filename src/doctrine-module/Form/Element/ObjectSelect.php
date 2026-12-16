@@ -5,13 +5,8 @@ declare(strict_types=1);
 namespace DoctrineModule\Form\Element;
 
 use Jield\Form\Element\Select as SelectElement;
-use Laminas\Stdlib\ArrayUtils;
 use Override;
-use Traversable;
 use Webmozart\Assert\Assert;
-
-use function array_map;
-use function is_array;
 
 /** @psalm-import-type ValueOptions from \Jield\Form\Element\Select */
 class ObjectSelect extends SelectElement
@@ -45,22 +40,11 @@ class ObjectSelect extends SelectElement
     {
         $multiple = $this->getAttribute(key: 'multiple');
 
-        if ($multiple === true || $multiple === 'multiple') {
-            if ($value instanceof Traversable) {
-                $value = ArrayUtils::iteratorToArray(iterator: $value);
-                return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
-            }
-            if ($value === null) {
-                return parent::setValue(value: []);
-            }
-            if (!is_array(value: $value)) {
-                $value = (array) $value;
-                return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
-            }
-            return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
+        if ($multiple !== true && $multiple !== 'multiple') {
+            return parent::setValue(value: $this->getProxy()->getValue(value: $value));
         }
 
-        return parent::setValue(value: $this->getProxy()->getValue(value: $value));
+        return parent::setValue(value: $this->getProxy()->getValues($value));
     }
 
     /**

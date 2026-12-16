@@ -31,13 +31,13 @@ class BodyParams extends AbstractPlugin
             return [];
         }
 
-        $request = Assert::objectish($controller->getRequest());
+        $request = Assert::object($controller->getRequest());
         if (!method_exists($request, 'getPost')) {
             return [];
         }
 
         /** @var \Laminas\Stdlib\ParametersInterface $params */
-        $params = Assert::object($request)->getPost();
+        $params = $request->getPost();
         return \Webmozart\Assert\Assert::isArray($params->toArray());
     }
 }

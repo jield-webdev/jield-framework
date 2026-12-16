@@ -265,11 +265,11 @@ class AuthorizeService
             );
         }
 
+        Assert::true($parent === null || is_string($parent) || $parent instanceof ResourceInterface);
         /**
          * @mago-var mixed $key
          * @mago-var mixed $value
          */
-        Assert::true($parent === null || is_string($parent) || $parent instanceof ResourceInterface);
         foreach ($resources as $key => $value) {
             // These alternatives are mutually exclusive; the following code consumes the selected state.
             // @mago-expect lint:no-else-clause(2)

@@ -29,6 +29,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Webmozart\Assert\Assert;
 
+use function boolval;
 use function defined;
 use function sprintf;
 
@@ -116,7 +117,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
             if (
                 ($this->config['solr']['timeout'] ?? null) !== null
-                && (bool) $this->config['solr']['timeout']
+                && boolval($this->config['solr']['timeout'])
             ) {
                 $adapter->setTimeout(timeoutInSeconds: (int) $this->config['solr']['timeout']);
             }
@@ -352,7 +353,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
             /**
              * To be able to delete by id we need to reconstruct the resource id, therefore we create a new entity
              */
-            $entity = Assert::isInstanceOf(new ($entity::class)(), HasSearchInterface::class);
+            $entity = new \ReflectionClass($entity)->newInstance();
             if (!is_callable([$entity, 'setId'])) {
                 throw new \TypeError(sprintf('Method %s::setId is not callable.', $entity::class));
             }
@@ -646,6 +647,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
             //When we have an AND we need all values
             if (($facet['andOr'] ?? null) !== null && $facet['andOr'] === 'and') {
+                /** @mago-var mixed $value */
                 foreach (Assert::isIterable($facet['values']) as $value) {
                     $this->addFilterQueryFromFacet(
                         key: $key++,
@@ -659,6 +661,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
 
             //An or is just to put all values in the result
             if (($facet['andOr'] ?? null) === null) {
+                /** @mago-var mixed $value */
                 $value = $facet['values'];
                 Assert::true(is_array($value) || is_int($value) || is_string($value));
                 $this->addFilterQueryFromFacet(
@@ -801,7 +804,7 @@ abstract class AbstractSearchService implements SearchServiceInterface
         // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(1)
         if (count($result) === 0) {
-            $entity = Assert::isInstanceOf(new ($entity::class)(), HasSearchInterface::class);
+            $entity = new \ReflectionClass($entity)->newInstance();
 
             $output->writeln(messages: sprintf('<comment>Test with empty object %s</comment>', $entity::class));
 

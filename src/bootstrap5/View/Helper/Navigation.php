@@ -85,7 +85,7 @@ final class Navigation
         $proxy = Assert::isInstanceOf($proxy, \Jield\Mvc\Navigation\View\Navigation::class);
         $proxy($this->resolveContainer($this->container));
 
-        return $proxy->$name(...$arguments);
+        return Assert::isCallable([$proxy, $name])(...$arguments);
     }
 
     /**

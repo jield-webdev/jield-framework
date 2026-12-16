@@ -22,6 +22,7 @@ use Reflector;
 use Webmozart\Assert\Assert;
 
 use function assert;
+use function boolval;
 use function class_exists;
 use function is_array;
 use function is_string;
@@ -322,6 +323,6 @@ abstract class AbstractBuilder implements EventManagerAwareInterface, FormFactor
         $results = $this->getEventManager()->triggerEventUntil(static fn(?bool $r): bool => true === $r, $event);
         // @codingStandardsIgnoreEnd
 
-        return (bool) $results->last();
+        return boolval($results->last());
     }
 }

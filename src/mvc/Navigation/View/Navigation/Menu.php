@@ -13,6 +13,7 @@ use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function array_merge;
+use function boolval;
 use function count;
 use function implode;
 use function is_array;
@@ -146,26 +147,23 @@ class Menu extends AbstractHelper
             return '';
         }
 
-        // special case if active page is one below minDepth
-        // These alternatives are mutually exclusive; the following code consumes the selected state.
-        // @mago-expect lint:no-else-clause(2)
-        if ($active['depth'] < ($minDepth ?? 0)) {
-            if (!$active['page']->hasPages(!$this->renderInvisible)) {
-                return '';
-            }
-        } elseif (!$active['page']->hasPages(!$this->renderInvisible)) {
-            // found pages has no children; render siblings
-            $active['page'] = $active['page']->getParent();
-        } elseif (is_int($maxDepth) && ($active['depth'] + 1) > $maxDepth) {
-            // children are below max depth; render siblings
-            $active['page'] = $active['page']->getParent();
+        $page = $active['page'];
+        $hasChildren = $page->hasPages(!$this->renderInvisible);
+        $belowMinimum = $active['depth'] < ($minDepth ?? 0);
+        if ($belowMinimum && !$hasChildren) {
+            return '';
+        }
+
+        // At the depth limit or a leaf, render siblings instead of children.
+        if (!$belowMinimum && (!$hasChildren || $maxDepth !== null && $active['depth'] >= $maxDepth)) {
+            $page = $page->getParent();
         }
 
         $escaper = $this->getView()->plugin('escapeHtmlAttr', \Laminas\View\Helper\EscapeHtmlAttr::class);
         $ulClass = $ulClass ? ' class="' . (string) $escaper($ulClass) . '"' : '';
         $html = $indent . '<ul' . $ulClass . '>' . PHP_EOL;
 
-        foreach ($active['page'] ?? [] as $subPage) {
+        foreach ($page ?? [] as $subPage) {
             if (!$this->accept($subPage)) {
                 continue;
             }
@@ -215,7 +213,7 @@ class Menu extends AbstractHelper
         $container ??= $this->getContainer();
 
         $options = $this->normalizeOptions($options);
-        if ((bool) $options['onlyActiveBranch'] && !$options['renderParents']) {
+        if (boolval($options['onlyActiveBranch']) && !$options['renderParents']) {
             return $this->renderDeepestMenu(
                 $container,
                 Assert::string($options['ulClass']),

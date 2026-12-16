@@ -31,11 +31,11 @@ class QueryParam extends AbstractPlugin
             return $default;
         }
 
-        $request = Assert::objectish($controller->getRequest());
+        $request = Assert::object($controller->getRequest());
         if (!method_exists($request, 'getQuery')) {
             return $default;
         }
 
-        return Assert::object($request)->getQuery($param, $default);
+        return $request->getQuery($param, $default);
     }
 }

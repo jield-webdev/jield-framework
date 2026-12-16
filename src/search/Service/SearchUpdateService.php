@@ -94,7 +94,7 @@ class SearchUpdateService
         $entityIds = [];
         /** @mago-var mixed $updateAbleEntity */
         foreach ($entities as $updateAbleEntity) {
-            $updateAbleEntity = Assert::object($updateAbleEntity);
+            $updateAbleEntity = Assert::isInstanceOf($updateAbleEntity, HasSearchInterface::class);
             $actualClassName = self::entityClassName($updateAbleEntity::class);
             if ($actualClassName !== $entityClassName) {
                 throw new InvalidArgumentException(

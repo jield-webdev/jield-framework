@@ -112,50 +112,41 @@ class FormDateTimeSelect extends AbstractFormDateSelect
         $shouldRenderDelimiters = $element->shouldRenderDelimiters();
         $selectHelper = $this->getSelectElementHelper();
         $pattern = $this->parsePattern(renderDelimiters: $shouldRenderDelimiters);
-        $daysOptions = $this->getDaysOptions(pattern: \Webmozart\Assert\Assert::string($pattern['day']));
-        $monthsOptions = $this->getMonthsOptions(pattern: \Webmozart\Assert\Assert::string($pattern['month']));
-        $yearOptions = $this->getYearsOptions(minYear: $element->getMinYear(), maxYear: $element->getMaxYear());
-        $hourOptions = $this->getHoursOptions(pattern: \Webmozart\Assert\Assert::string($pattern['hour']));
-        $minuteOptions = $this->getMinutesOptions(pattern: \Webmozart\Assert\Assert::string($pattern['minute']));
+        $selects = [
+            'day' => $element->getDayElement()->setValueOptions($this->getDaysOptions(Assert::string($pattern['day']))),
+            'month' => $element
+                ->getMonthElement()
+                ->setValueOptions($this->getMonthsOptions(Assert::string($pattern['month']))),
+            'year' => $element
+                ->getYearElement()
+                ->setValueOptions($this->getYearsOptions($element->getMinYear(), $element->getMaxYear())),
+            'hour' => $element
+                ->getHourElement()
+                ->setValueOptions($this->getHoursOptions(Assert::string($pattern['hour']))),
+            'minute' => $element
+                ->getMinuteElement()
+                ->setValueOptions($this->getMinutesOptions(Assert::string($pattern['minute']))),
+        ];
 
-        $dayElement = $element->getDayElement()->setValueOptions(options: $daysOptions);
-        $monthElement = $element->getMonthElement()->setValueOptions(options: $monthsOptions);
-        $yearElement = $element->getYearElement()->setValueOptions(options: $yearOptions);
-        $hourElement = $element->getHourElement()->setValueOptions(options: $hourOptions);
-        $minuteElement = $element->getMinuteElement()->setValueOptions(options: $minuteOptions);
-
-        if ($element->shouldCreateEmptyOption()) {
-            $dayElement->setEmptyOption(emptyOption: '');
-            $yearElement->setEmptyOption(emptyOption: '');
-            $monthElement->setEmptyOption(emptyOption: '');
-            $hourElement->setEmptyOption(emptyOption: '');
-            $minuteElement->setEmptyOption(emptyOption: '');
-        }
-
-        $data = [];
-        $data[$pattern['day']] = $selectHelper->render(element: $dayElement);
-        $data[$pattern['month']] = $selectHelper->render(element: $monthElement);
-        $data[Assert::validArrayKey($pattern['year'])] = $selectHelper->render(element: $yearElement);
-        $data[$pattern['hour']] = $selectHelper->render(element: $hourElement);
-        $data[$pattern['minute']] = $selectHelper->render(element: $minuteElement);
-
-        // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(1)
         if ($element->shouldShowSeconds() && array_key_exists(key: 'second', array: $pattern)) {
-            $secondOptions = $this->getSecondsOptions(pattern: \Webmozart\Assert\Assert::string($pattern['second']));
-            $secondElement = $element->getSecondElement()->setValueOptions(options: $secondOptions);
-
-            if ($element->shouldCreateEmptyOption()) {
-                $secondElement->setEmptyOption(emptyOption: '');
-            }
-
-            $data[$pattern['second']] = $selectHelper->render(element: $secondElement);
+            $selects['second'] = $element
+                ->getSecondElement()
+                ->setValueOptions($this->getSecondsOptions(Assert::string($pattern['second'])));
         } else {
             unset($pattern['second']);
-
             if ($shouldRenderDelimiters) {
                 unset($pattern[4]);
             }
+        }
+
+        $data = [];
+        foreach ($selects as $part => $select) {
+            if ($element->shouldCreateEmptyOption()) {
+                $select->setEmptyOption(emptyOption: '');
+            }
+
+            $data[Assert::validArrayKey($pattern[$part])] = $selectHelper->render(element: $select);
         }
 
         $markup = '';

@@ -30,6 +30,7 @@ trait LabelAwareTrait
     public function setLabelAttributes(array $labelAttributes): static
     {
         $attributes = [];
+        /** @mago-var mixed $value */
         foreach ($labelAttributes as $name => $value) {
             $attributes[Assert::string($name)] = Assert::nullOrScalar($value);
         }

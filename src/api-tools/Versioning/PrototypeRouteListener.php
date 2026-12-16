@@ -80,11 +80,13 @@ class PrototypeRouteListener implements ListenerAggregateInterface
         }
 
         $versioning = Assert::isArrayAccessible($config['api-tools-versioning']);
+        /** @mago-var mixed $versionedRoutes */
         $versionedRoutes = $versioning['uri'] ?? null;
         if (!is_array($versionedRoutes) || $versionedRoutes === []) {
             return;
         }
 
+        /** @mago-var mixed $defaultVersion */
         $defaultVersion = $versioning['default_version'] ?? null;
         if (is_scalar($defaultVersion)) {
             $this->versionRouteOptions['defaults']['version'] = $defaultVersion;
@@ -115,6 +117,7 @@ class PrototypeRouteListener implements ListenerAggregateInterface
 
             $route = Assert::isArrayAccessible($routes[$routeName]);
             $options = Assert::isArray($route['options']);
+            /** @mago-var mixed $pattern */
             $pattern = $options['route'];
             $pattern = (string) ($pattern instanceof \Stringable ? $pattern : Assert::nullOrScalar($pattern));
             if (!str_contains($pattern, $this->versionRoutePrefix)) {

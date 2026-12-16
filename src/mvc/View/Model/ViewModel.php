@@ -142,6 +142,10 @@ class ViewModel implements ModelInterface, ClearableModelInterface, RetrievableC
     private static function collectVariables(iterable $variables): array
     {
         $named = [];
+        /**
+         * @mago-var mixed $name
+         * @mago-var mixed $value
+         */
         foreach ($variables as $name => $value) {
             $named[Assert::stringNotEmpty($name)] = $value;
         }

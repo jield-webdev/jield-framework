@@ -13,6 +13,8 @@ use Laminas\Stdlib\ResponseInterface as Response;
 use Laminas\View\Model\ModelInterface as Model;
 use Webmozart\Assert\Assert;
 
+use function boolval;
+
 /**
  * @extends \Laminas\EventManager\Event<object|string|null, array<string, mixed>>
  */
@@ -173,7 +175,7 @@ class MvcEvent extends Event
      */
     public function isError(): bool
     {
-        return (bool) $this->getParam('error', false);
+        return boolval($this->getParam('error', false));
     }
 
     /**

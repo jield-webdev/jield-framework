@@ -19,6 +19,7 @@ class ModuleOptionsFactory implements FactoryInterface
         /** @mago-var mixed $config */
         $config = $container->get('config');
 
+        /** @mago-var mixed $options */
         $options = $config['jield_twig'] ?? [];
         if (!$options instanceof \Laminas\Stdlib\AbstractOptions) {
             $options = iterator_to_array(Assert::isIterable($options));

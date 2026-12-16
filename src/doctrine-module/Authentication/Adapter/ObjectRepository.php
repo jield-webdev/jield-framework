@@ -87,14 +87,17 @@ class ObjectRepository extends AbstractAdapter
         $credentialProperty = $this->options->getCredentialProperty();
         $getter = 'get' . $this->inflector->classify(word: $credentialProperty);
 
-        // These alternatives are mutually exclusive; the following code consumes the selected state.
+        $property = property_exists($identity, $credentialProperty)
+            ? new \ReflectionProperty($identity, $credentialProperty)
+            : null;
+
         // @mago-expect lint:no-else-clause(2)
         if (method_exists(object_or_class: $identity, method: $getter)) {
             /** @mago-var mixed $documentCredential */
-            $documentCredential = $identity->$getter();
-        } elseif (property_exists(object_or_class: $identity, property: $credentialProperty)) {
+            $documentCredential = Assert::isCallable([$identity, $getter])();
+        } elseif ($property?->isPublic()) {
             /** @mago-var mixed $documentCredential */
-            $documentCredential = $identity->{$credentialProperty};
+            $documentCredential = $property->getValue($identity);
         } else {
             throw new Exception\UnexpectedValueException(message: sprintf(
                 'Property (%s) in (%s) is not accessible. You should implement %s::%s()',

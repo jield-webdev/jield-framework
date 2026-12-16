@@ -8,6 +8,7 @@ use BadMethodCallException;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Persistence\ObjectRepository;
 use DoctrineModule\Validator\Service\Exception\ServiceCreationException;
+use Jield\Stdlib\ArrayValue;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\Stdlib\ArrayUtils;
 use Psr\Container\ContainerInterface;
@@ -81,7 +82,7 @@ abstract class AbstractValidatorFactory implements FactoryInterface
     protected function getFields(array $options): array
     {
         if (($options['fields'] ?? null) !== null) {
-            return (array) $options['fields'];
+            return ArrayValue::from($options['fields']);
         }
 
         return [];

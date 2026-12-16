@@ -10,6 +10,7 @@ use Jield\Form\ElementInterface;
 use Jield\Form\Exception;
 use Jield\Form\LabelAwareInterface;
 
+use function boolval;
 use function in_array;
 use function sprintf;
 use function strtolower;
@@ -199,7 +200,7 @@ class FormRow extends AbstractHelper
             $label !== ''
             && !$element->hasAttribute(key: 'id')
             || $element instanceof LabelAwareInterface
-            && (bool) $element->getLabelOption(key: 'always_wrap')
+            && boolval($element->getLabelOption(key: 'always_wrap'))
         ) {
             $label = '<span>' . $label . '</span>';
         }
@@ -211,7 +212,7 @@ class FormRow extends AbstractHelper
             $labelOpen = $labelClose;
         }
 
-        if ($element instanceof LabelAwareInterface && (bool) $element->getLabelOption(key: 'label_position')) {
+        if ($element instanceof LabelAwareInterface && boolval($element->getLabelOption(key: 'label_position'))) {
             /** @mago-var mixed $labelPosition */
             $labelPosition = $element->getLabelOption(key: 'label_position');
         }

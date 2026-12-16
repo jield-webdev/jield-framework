@@ -316,7 +316,7 @@ abstract class AbstractRestfulController extends AbstractController
                 $method = 'notFoundAction';
             }
             /** @mago-var mixed $return */
-            $return = $this->$method();
+            $return = [$this, $method]();
             $e->setResult($return);
             return $return;
         }

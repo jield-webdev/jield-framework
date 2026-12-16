@@ -126,6 +126,12 @@ paths, for example `module config test`. Review the diff before applying.
   `setDefaultItemCountPerPage()` become `setItemCountPerPage()`. Calls to
   `getDefaultItemCountPerPage()` become `getItemCountPerPage()`. A direct
   `ceil()` argument to `setPageRange()` gets an `int` cast.
+- The nested Doctrine paginator with `fetchJoinCollection: false`, an `all`
+  page option and a calculated full page range becomes
+  `DoctrinePagination::paginate(query: $query, page: $page)`. This uses the
+  helper's default of 25 items for both 25- and 30-item legacy lists.
+  Existing page lookups are preserved. If `$page` is undefined in an instance
+  method, the rule reads it from `$this->params('page')`.
 
 Rector needs to infer the receiver type from a declaration, PHPDoc or the
 surrounding code. For named arguments, add any application-specific receiver
@@ -161,6 +167,57 @@ return RectorConfig::configure()
 
 For changes to the structure of a call, add a Rector rule and register it in
 the set, following [`UpgradePaginatorRector`](rector/UpgradePaginatorRector.php).
+
+## Migrate Laminas Mail and MIME
+
+The main Rector set includes the Symfony Mailer and Mime conversion. To preview
+only the mail rule from an application root, run
+
+~~~sh
+migration=~/Developer/jield-framework/tools/jield-migration
+vendor/bin/rector process module --config "$migration/mail-rector.php" --dry-run
+~~~
+
+Use `vendor/jield/framework/tools/jield-migration` for an installed copy.
+Remove `--dry-run` to apply. The rule resolves aliases even after Composer has
+removed Laminas Mail and MIME. It handles the following class method patterns.
+
+- Address factories, filtered display names and helpers that collect
+  `toAddress()` results in an `AddressList`.
+- Local message builders with a literal plain body or the Jield multipart
+  alternative/related structure. Symfony builds the boundaries, encodes the
+  plain and HTML bodies and adds the original attachment and calendar loops.
+  The legacy `TEXT` prefix on `textPart` is removed.
+- Base64 attachment factories with a filename, content type and attachment
+  or inline disposition. Mailjet attachment objects can fall back to decoding
+  `base64Content` when `rawContent` is null.
+- Default sendmail and the SMTP options block populated from the mailer's
+  hostname, port, SSL, username and password getters. `ssl` and `smtps` use
+  implicit TLS. `tls` and `starttls` require STARTTLS. Blank settings use
+  implicit TLS on port 465 and allow automatic STARTTLS elsewhere. Review
+  other encryption values before deployment. Only the final SMTP 250 reply
+  is copied to the event, since the transcript can contain credentials.
+
+For applications sharing the `Mailing` module's queued attachment model, use
+this opt-in set. It includes the above rule and requires the entity methods
+`Mailing\Entity\Attachment::isInline()` and `setInline()`. Run it over the
+whole module so the value object, builders, Mailjet, SendGrid and Graph code
+change together.
+
+~~~sh
+vendor/bin/rector process module/mailing/src --config "$migration/mail-with-queue-rector.php" --dry-run
+~~~
+
+Check the diff for all producers and consumers of attachments before applying.
+The queue rule recognizes the specific `Mailing` class names and method
+bodies. It preserves the inline flag and handles both strings and Doctrine
+blob streams. It makes no database changes.
+
+Review remaining `Laminas\Mail` and `Laminas\Mime` references, especially
+custom headers, transports, grouped imports, external callers of address-list
+helpers and different MIME layouts. The rules skip unrecognized patterns.
+Review delivery configuration and test with a local SMTP sink before enabling
+delivery. The Composer pass and the Rector pass are separate.
 
 ## Migrate Laminas View asset helpers
 

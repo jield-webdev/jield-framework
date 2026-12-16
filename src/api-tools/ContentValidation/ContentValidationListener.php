@@ -500,6 +500,7 @@ class ContentValidationListener implements ListenerAggregateInterface, EventMana
             return false;
         }
 
+        /** @mago-var mixed $service */
         $service = $this->config[$controllerService]['input_filter'] ?? false;
         return $service === false ? false : Assert::string($service);
     }

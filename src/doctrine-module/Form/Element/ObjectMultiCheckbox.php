@@ -5,13 +5,8 @@ declare(strict_types=1);
 namespace DoctrineModule\Form\Element;
 
 use Jield\Form\Element\MultiCheckbox;
-use Laminas\Stdlib\ArrayUtils;
 use Override;
-use Traversable;
 use Webmozart\Assert\Assert;
-
-use function array_map;
-use function is_array;
 
 /** @phpstan-import-type ValueOptionSpec from MultiCheckbox */
 class ObjectMultiCheckbox extends MultiCheckbox
@@ -43,18 +38,7 @@ class ObjectMultiCheckbox extends MultiCheckbox
     #[Override]
     public function setValue($value): static
     {
-        if ($value instanceof Traversable) {
-            $value = ArrayUtils::iteratorToArray(iterator: $value);
-            return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
-        }
-        if ($value === null) {
-            return parent::setValue(value: []);
-        }
-        if (!is_array(value: $value)) {
-            $value = (array) $value;
-            return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
-        }
-        return parent::setValue(value: array_map(callback: [$this->getProxy(), 'getValue'], array: $value));
+        return parent::setValue(value: $this->getProxy()->getValues($value));
     }
 
     /**

@@ -8,10 +8,12 @@ use Jield\Form\Element\MultiCheckbox;
 use Jield\Form\ElementInterface;
 use Jield\Form\LabelAwareInterface;
 use Jield\Form\View\Helper;
+use Jield\Stdlib\ArrayValue;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function array_merge;
+use function boolval;
 use function count;
 use function implode;
 use function in_array;
@@ -38,13 +40,13 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
         $name = static::getName(element: $element);
 
         Assert::isInstanceOf($element, MultiCheckbox::class);
-        
+
         $options = $element->getValueOptions();
 
-        $attributes         = $element->getAttributes();
+        $attributes = $element->getAttributes();
         $attributes['name'] = $name;
         $attributes['type'] = $this->getInputType();
-        $selectedOptions    = (array)$element->getValue();
+        $selectedOptions = ArrayValue::from($element->getValue());
 
         $rendered = $this->renderOptions(
             element: $element,
@@ -71,17 +73,16 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
     // @mago-expect lint:halstead(1)
     protected function renderOptions(
         ElementInterface $element,
-        array            $options,
-        array            $selectedOptions,
-        array            $attributes,
-    ): string
-    {
-        $escapeHtmlHelper      = $this->getEscapeHtmlHelper();
-        $labelHelper           = $this->getLabelHelper();
-        $labelClose            = $labelHelper->closeTag();
-        $labelPosition         = $this->getLabelPosition();
+        array $options,
+        array $selectedOptions,
+        array $attributes,
+    ): string {
+        $escapeHtmlHelper = $this->getEscapeHtmlHelper();
+        $labelHelper = $this->getLabelHelper();
+        $labelClose = $labelHelper->closeTag();
+        $labelPosition = $this->getLabelPosition();
         $globalLabelAttributes = [];
-        $closingBracket        = $this->getInlineClosingBracket();
+        $closingBracket = $this->getInlineClosingBracket();
 
         if ($element instanceof LabelAwareInterface) {
             $globalLabelAttributes = $element->getLabelAttributes();
@@ -92,7 +93,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
         }
 
         $combinedMarkup = [];
-        $count          = 0;
+        $count = 0;
 
         /** @mago-var mixed $optionSpec */
         foreach ($options as $key => $optionSpec) {
@@ -101,15 +102,15 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                 unset($attributes['id']);
             }
 
-            $value           = '';
-            $label           = '';
+            $value = '';
+            $label = '';
             $inputAttributes = $attributes;
             $labelAttributes = $globalLabelAttributes;
-            $selected
-                             = ($inputAttributes['selected'] ?? null) !== null
+            $selected =
+                ($inputAttributes['selected'] ?? null) !== null
                 && $inputAttributes['type'] !== 'radio'
-                && (bool)$inputAttributes['selected'];
-            $disabled        = ($inputAttributes['disabled'] ?? null) !== null && (bool)$inputAttributes['disabled'];
+                && boolval($inputAttributes['selected']);
+            $disabled = boolval($inputAttributes['disabled'] ?? false);
 
             if (is_scalar(value: $optionSpec)) {
                 $optionSpec = [
@@ -136,7 +137,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
             }
             if (($optionSpec['label_attributes'] ?? null) !== null) {
                 $labelAttributes = array_merge(
-                    Assert::isArray($labelAttributes),
+                    $labelAttributes ?? [],
                     Assert::isArray($optionSpec['label_attributes']),
                 );
             }
@@ -148,7 +149,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                 $selected = true;
             }
 
-            $elementId                = md5(string: (string)$element->getName() . (string)$label . (string)$value);
+            $elementId = md5(string: (string) $element->getName() . (string) $label . (string) $value);
             $inputAttributes['class'] = 'form-check-input';
 
             if (count(value: $element->getMessages()) > 0) {
@@ -157,8 +158,8 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
 
             $inputAttributes['id'] = $elementId;
 
-            $inputAttributes['value']    = $value;
-            $inputAttributes['checked']  = $selected;
+            $inputAttributes['value'] = $value;
+            $inputAttributes['checked'] = $selected;
             $inputAttributes['disabled'] = $disabled;
 
             $input = sprintf(
@@ -176,7 +177,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                 $label = $escapeHtmlHelper(value: $label);
             }
 
-            $labelAttributes['for']   = $elementId;
+            $labelAttributes['for'] = $elementId;
             $labelAttributes['class'] = 'form-check-label';
 
             $labelOpen = $labelHelper->openTag(attributesOrElement: $labelAttributes);
@@ -192,7 +193,7 @@ class FormMultiCheckbox extends Helper\FormMultiCheckbox
                     $input,
                     $labelClose,
                 ),
-                default             => sprintf(
+                default => sprintf(
                     $this->template,
                     $inlineClass,
                     $input,

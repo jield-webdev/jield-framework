@@ -46,13 +46,16 @@ class AuthenticationService implements UserIdProviderInterface
         $identity = $this->authenticationService->getIdentity();
 
         if (is_object(value: $identity)) {
-            if (property_exists(object_or_class: $identity, property: $this->userId)) {
-                return $identity->{$this->userId};
+            if (property_exists($identity, $this->userId)) {
+                $property = new \ReflectionProperty($identity, $this->userId);
+                if ($property->isPublic()) {
+                    return $property->getValue($identity);
+                }
             }
 
             $method = 'get' . ucfirst(string: $this->userId);
             if (method_exists(object_or_class: $identity, method: $method)) {
-                return $identity->$method();
+                return \Webmozart\Assert\Assert::isCallable([$identity, $method])();
             }
 
             return null;

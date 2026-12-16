@@ -43,6 +43,7 @@ class ModuleManagerFactory implements FactoryInterface
         /** @mago-var mixed $configuration */
         $configuration = $container->get('ApplicationConfig');
         $configuration = Assert::isArrayAccessible($configuration);
+        /** @mago-var mixed $options */
         $options = $configuration['module_listener_options'] ?? null;
         if ($options !== null && !$options instanceof \Laminas\Stdlib\AbstractOptions) {
             $options = iterator_to_array(Assert::isIterable($options));

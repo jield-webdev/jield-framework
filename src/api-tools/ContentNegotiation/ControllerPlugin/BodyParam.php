@@ -31,11 +31,11 @@ class BodyParam extends AbstractPlugin
             return $default;
         }
 
-        $request = Assert::objectish($controller->getRequest());
+        $request = Assert::object($controller->getRequest());
         if (!method_exists($request, 'getPost')) {
             return $default;
         }
 
-        return Assert::object($request)->getPost(name: $param, default: $default);
+        return $request->getPost(name: $param, default: $default);
     }
 }

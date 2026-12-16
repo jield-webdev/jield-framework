@@ -93,7 +93,7 @@ abstract class AutoloaderFactory
                     $autoloader->setOptions(Assert::isIterable($autoloaderOptions));
                 } else {
                     $autoloader = Assert::isInstanceOf(
-                        new $class(Assert::nullOrIsIterable($autoloaderOptions)),
+                        new \ReflectionClass($class)->newInstance(Assert::nullOrIsIterable($autoloaderOptions)),
                         SplAutoloader::class,
                     );
                 }

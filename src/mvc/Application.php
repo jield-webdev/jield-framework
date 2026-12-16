@@ -100,6 +100,7 @@ class Application implements ApplicationInterface, EventManagerAwareInterface
      */
     public function getConfig(): object|array
     {
+        /** @mago-var mixed $config */
         $config = $this->serviceManager->get('config');
         Assert::true(is_array($config) || is_object($config));
         return $config;

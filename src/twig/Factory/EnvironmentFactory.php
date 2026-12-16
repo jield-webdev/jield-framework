@@ -44,7 +44,7 @@ class EnvironmentFactory implements FactoryInterface
         }
 
         $env = Assert::isInstanceOf(
-            new $envClass(
+            new \ReflectionClass($envClass)->newInstance(
                 Assert::isInstanceOf($container->get($moduleOptions->getEnvironmentLoader()), LoaderInterface::class),
                 $moduleOptions->getEnvironmentOptions(),
             ),

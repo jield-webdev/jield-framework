@@ -48,6 +48,7 @@ class SendResponseEvent extends Event
     public function setContentSent(): static
     {
         $response = $this->getResponse();
+        /** @mago-var mixed $contentSent */
         $contentSent = $this->getParam('contentSent', []);
         $contentSent = Assert::isArrayAccessible($contentSent === false ? [] : $contentSent ?? []);
         $responseId = spl_object_id($response);
@@ -72,6 +73,7 @@ class SendResponseEvent extends Event
     public function setHeadersSent(): static
     {
         $response = $this->getResponse();
+        /** @mago-var mixed $headersSent */
         $headersSent = $this->getParam('headersSent', []);
         $headersSent = Assert::isArrayAccessible($headersSent === false ? [] : $headersSent ?? []);
         $responseId = spl_object_id($response);

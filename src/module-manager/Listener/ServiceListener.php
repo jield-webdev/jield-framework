@@ -145,7 +145,7 @@ class ServiceListener implements ServiceListenerInterface
             }
 
             /** @mago-var mixed $config */
-            $config = $module->$method();
+            $config = Assert::isCallable([$module, $method])();
 
             if (is_object(value: $config)) {
                 // These alternatives are mutually exclusive; the following code consumes the selected state.

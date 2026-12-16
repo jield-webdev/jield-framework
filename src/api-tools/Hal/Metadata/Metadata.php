@@ -175,7 +175,7 @@ class Metadata
                     $key,
                 ));
             }
-            $this->$method($value);
+            [$this, $method]($value);
         }
 
         if (is_string(value: $legacyIdentifierName)) {

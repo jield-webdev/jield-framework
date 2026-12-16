@@ -298,11 +298,8 @@ class Links extends AbstractHelper
         $native = array_values(static::$RELATIONS);
 
         foreach (array_keys($result) as $rel) {
-            $meth = 'getDefined' . ucfirst($rel);
-            $types = array_merge($native, array_diff(
-                array_map(Assert::string(...), Assert::isArray(Assert::isArray($page->$meth()))),
-                $native,
-            ));
+            $defined = $rel === 'rel' ? $page->getDefinedRel() : $page->getDefinedRev();
+            $types = array_merge($native, array_diff(array_map(Assert::string(...), $defined), $native));
 
             foreach ($types as $type) {
                 $relFlag = array_search($type, static::$RELATIONS, strict: true);
@@ -368,9 +365,8 @@ class Links extends AbstractHelper
      */
     protected function findFromProperty(AbstractPage $page, string $rel, string $type)
     {
-        $method = 'get' . ucfirst($rel);
         /** @mago-var mixed $result */
-        $result = $page->$method($type);
+        $result = $rel === 'rel' ? $page->getRel($type) : $page->getRev($type);
         if ($result) {
             $result = $this->convertToPages($result);
             if ($result) {
@@ -410,7 +406,7 @@ class Links extends AbstractHelper
         $method = 'search' . ucfirst($rel) . ucfirst($type);
         if (method_exists($this, $method)) {
             /** @mago-var mixed $found */
-            $found = $this->$method($page);
+            $found = [$this, $method]($page);
         }
 
         return $found instanceof AbstractPage ? $found : Assert::nullOrIsArray($found);

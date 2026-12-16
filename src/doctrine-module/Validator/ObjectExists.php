@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DoctrineModule\Validator;
 
 use Doctrine\Persistence\ObjectRepository;
+use Jield\Stdlib\ArrayValue;
 use Jield\Validator\Options;
 use Laminas\Stdlib\ArrayUtils;
 use Laminas\Validator\AbstractValidator;
@@ -90,7 +91,7 @@ class ObjectExists extends AbstractValidator
      */
     private function validateFields(mixed $fields): array
     {
-        $fields = (array) $fields;
+        $fields = ArrayValue::from($fields);
 
         if ($fields === []) {
             throw new Exception\InvalidArgumentException(message: 'Provided fields list was empty!');
@@ -119,7 +120,7 @@ class ObjectExists extends AbstractValidator
      */
     protected function cleanSearchValue(mixed $value): array
     {
-        $value = is_object(value: $value) ? [$value] : (array) $value;
+        $value = is_object(value: $value) ? [$value] : ArrayValue::from($value);
         if (ArrayUtils::isHashTable(value: $value)) {
             $matchedFieldsValues = [];
             foreach ($this->fields as $field) {

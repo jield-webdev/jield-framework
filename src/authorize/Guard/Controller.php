@@ -8,6 +8,7 @@ use Jield\Authorize\Exception\UnAuthorizedException;
 use Jield\Authorize\Service\AuthorizeService;
 use Jield\Mvc\ApplicationInterface;
 use Jield\Mvc\MvcEvent;
+use Jield\Stdlib\ArrayValue;
 use Jield\Stdlib\Service;
 use Laminas\EventManager\EventManagerInterface;
 use Laminas\Http\Request as HttpRequest;
@@ -27,12 +28,11 @@ final class Controller extends AbstractGuard
     protected function extractResourcesFromRule(array $rule): array
     {
         $results = [];
-        $rule['action'] = ($rule['action'] ?? null) !== null ? (array) $rule['action'] : [null];
 
         /** @mago-var mixed $controller */
-        foreach ((array) $rule['controller'] as $controller) {
+        foreach (ArrayValue::from($rule['controller']) as $controller) {
             /** @mago-var mixed $action */
-            foreach ($rule['action'] as $action) {
+            foreach (Assert::isArray($rule['action']) as $action) {
                 $results[] = $this->getResourceName(
                     controller: Assert::string($controller),
                     action: Assert::nullOrString($action),

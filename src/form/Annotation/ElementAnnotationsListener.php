@@ -128,11 +128,9 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             return;
         }
 
-        $class = $annotation->getComposedObject();
-        $annotationManager = Assert::object($e->getTarget());
-        $specification = ArrayUtils::iteratorToArray(Assert::isIterable($annotationManager->getFormSpecification(
-            $class,
-        )));
+        $class = Assert::classExists($annotation->getComposedObject());
+        $annotationManager = Assert::isInstanceOf($e->getTarget(), AbstractBuilder::class);
+        $specification = ArrayUtils::iteratorToArray($annotationManager->getFormSpecification($class));
 
         /** @mago-var mixed $name */
         $name = $e->getParam('name');
@@ -168,19 +166,7 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
             $elementSpec['spec'] = $spec;
             return;
         }
-        // Compose input filter into parent input filter
-        $composedInputFilter = Assert::isArrayAccessible($specification['input_filter'] ?? []);
-        if (($composedInputFilter['type'] ?? null) === null) {
-            $composedInputFilter['type'] = InputFilter::class;
-        }
-        $inputSpec = Assert::isInstanceOf($e->getParam('inputSpec'), \ArrayObject::class);
-        $inputSpec->exchangeArray(match (true) {
-            is_array($composedInputFilter) => $composedInputFilter,
-            $composedInputFilter instanceof \ArrayObject,
-            $composedInputFilter instanceof \ArrayIterator,
-                => $composedInputFilter->getArrayCopy(),
-            default => get_mangled_object_vars($composedInputFilter),
-        });
+        $this->composeInputFilter($e, $specification);
         unset($specification['input_filter']);
         // Compose specification as a fieldset into parent form/fieldset
         if (($specification['type'] ?? null) === null) {
@@ -197,6 +183,23 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
         $specification['name'] = $name;
         $specification['options'] = new ArrayObject($this->mergeOptions($specification, $annotation));
         $elementSpec['spec'] = $specification;
+    }
+
+    private function composeInputFilter(EventInterface $e, array $specification): void
+    {
+        // Compose input filter into parent input filter
+        $composedInputFilter = Assert::isArrayAccessible($specification['input_filter'] ?? []);
+        if (($composedInputFilter['type'] ?? null) === null) {
+            $composedInputFilter['type'] = InputFilter::class;
+        }
+        $inputSpec = Assert::isInstanceOf($e->getParam('inputSpec'), \ArrayObject::class);
+        $inputSpec->exchangeArray(match (true) {
+            is_array($composedInputFilter) => $composedInputFilter,
+            $composedInputFilter instanceof \ArrayObject,
+            $composedInputFilter instanceof \ArrayIterator,
+                => $composedInputFilter->getArrayCopy(),
+            default => get_mangled_object_vars($composedInputFilter),
+        });
     }
 
     /**
@@ -427,6 +430,7 @@ final class ElementAnnotationsListener extends AbstractAnnotationsListener
 
     private function mergeOptions(array|ArrayAccess $spec, ComposedObject|Options $annotation): array
     {
+        /** @mago-var mixed $options */
         $options = $spec['options'] ?? null;
         if ($options instanceof ArrayObject) {
             $options = $options->getArrayCopy();

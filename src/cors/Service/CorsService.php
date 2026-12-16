@@ -253,7 +253,9 @@ class CorsService
     {
         /** @mago-var mixed $routeOptions */
         $routeOptions = $routeMatch->getParam(CorsOptions::ROUTE_PARAM);
-        $routeOptions = $routeOptions ? $routeOptions : [];
+        if (!$routeOptions) {
+            $routeOptions = [];
+        }
         if (!$routeOptions instanceof \Laminas\Stdlib\AbstractOptions) {
             $routeOptions = iterator_to_array(Assert::isIterable($routeOptions));
             $routeOptions = array_combine(array_map(Assert::string(...), array_keys($routeOptions)), $routeOptions);

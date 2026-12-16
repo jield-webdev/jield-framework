@@ -72,7 +72,7 @@ abstract class AbstractActionController extends AbstractController
         }
 
         /** @mago-var mixed $actionResponse */
-        $actionResponse = $this->$method();
+        $actionResponse = [$this, $method]();
 
         $e->setResult($actionResponse);
 

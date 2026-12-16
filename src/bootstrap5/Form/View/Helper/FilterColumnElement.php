@@ -11,6 +11,7 @@ use Jield\Form\Fieldset;
 use Jield\Form\FieldsetInterface;
 use Jield\Form\Form;
 use Jield\Search\ValueObject\FacetField;
+use Jield\Stdlib\ArrayValue;
 use Jield\Stdlib\Service;
 use Webmozart\Assert\Assert;
 
@@ -147,7 +148,7 @@ class FilterColumnElement extends FormElement
                 $currentValueOptions = Assert::isInstanceOf($element, MultiCheckbox::class)->getValueOptions();
 
                 /** @mago-var mixed $value */
-                foreach ((array) $element->getValue() as $value) {
+                foreach (ArrayValue::from($element->getValue()) as $value) {
                     //We can only unset the value if it is in the value options
                     if (!array_key_exists(key: Assert::validArrayKey($value), array: $currentValueOptions)) {
                         continue;

@@ -16,6 +16,7 @@ use Traversable;
 use Webmozart\Assert\Assert;
 
 use function assert;
+use function boolval;
 use function class_exists;
 use function is_a;
 use function is_array;
@@ -195,6 +196,7 @@ class Factory
 
         if (is_iterable(value: $attributes)) {
             $validated = [];
+            /** @mago-var mixed $value */
             foreach (iterator_to_array($attributes) as $attribute => $value) {
                 $validated[Assert::string($attribute)] = Assert::nullOrScalar($value);
             }
@@ -469,7 +471,7 @@ class Factory
             ));
         }
 
-        if ((bool) $hydratorOptions && $hydrator instanceof Hydrator\HydratorOptionsInterface) {
+        if (boolval($hydratorOptions) && $hydrator instanceof Hydrator\HydratorOptionsInterface) {
             $hydrator->setOptions(options: Assert::isArray($hydratorOptions));
         }
 

@@ -10,6 +10,8 @@ use Laminas\Http\Response as HttpResponse;
 use Laminas\Stdlib\ResponseInterface;
 use Psr\Container\ContainerInterface;
 
+use function boolval;
+
 class SendApiProblemResponseListenerFactory
 {
     /**
@@ -19,9 +21,7 @@ class SendApiProblemResponseListenerFactory
     {
         /** @mago-var mixed $config */
         $config = $container->get('config');
-        $displayExceptions =
-            ($config['view_manager']['display_exceptions'] ?? null) !== null
-            && (bool) $config['view_manager']['display_exceptions'];
+        $displayExceptions = boolval($config['view_manager']['display_exceptions'] ?? false);
 
         $listener = new SendApiProblemResponseListener();
         $listener->setDisplayExceptions(flag: $displayExceptions);

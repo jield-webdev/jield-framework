@@ -22,8 +22,8 @@ class AuthenticationIdentityProvider implements ProviderInterface
     public const string ACCESS_PUBLIC = 'public';
     public const string ACCESS_AUTHENTICATED = 'user';
 
-    protected RoleInterface|string $defaultRole;
-    protected RoleInterface|string $authenticatedRole;
+    protected RoleInterface|string|int $defaultRole;
+    protected RoleInterface|string|int $authenticatedRole;
 
     #[Pure]
     public function __construct(
@@ -32,14 +32,15 @@ class AuthenticationIdentityProvider implements ProviderInterface
         private readonly HasPermitInterface $permitService,
         array $authorizeConfig,
     ) {
-        $defaultRole = $authorizeConfig['default_role'] ?? self::ACCESS_PUBLIC;
-        $this->defaultRole = is_string($defaultRole)
-            ? $defaultRole
-            : Assert::isInstanceOf($defaultRole, RoleInterface::class);
-        $authenticatedRole = $authorizeConfig['authenticated_role'] ?? self::ACCESS_AUTHENTICATED;
-        $this->authenticatedRole = is_string($authenticatedRole)
-            ? $authenticatedRole
-            : Assert::isInstanceOf($authenticatedRole, RoleInterface::class);
+        $this->defaultRole = self::configuredRole($authorizeConfig['default_role'] ?? self::ACCESS_PUBLIC);
+        $this->authenticatedRole = self::configuredRole(
+            $authorizeConfig['authenticated_role'] ?? self::ACCESS_AUTHENTICATED,
+        );
+    }
+
+    private static function configuredRole(mixed $role): RoleInterface|string|int
+    {
+        return is_string($role) || is_int($role) ? $role : Assert::isInstanceOf($role, RoleInterface::class);
     }
 
     public function getIdentityAsRole(): UserAsRole

@@ -6,7 +6,7 @@ namespace Jield\ApiTools\MvcAuth\Authorization;
 
 use Webmozart\Assert\Assert;
 
-use function array_key_exists;
+use function boolval;
 use function is_array;
 
 // phpcs:ignore WebimpressCodingStandard.NamingConventions.AbstractClass.Prefix
@@ -19,46 +19,26 @@ abstract class AclAuthorizationFactory
      */
     public static function factory(array $config): AclAuthorization
     {
-        // Determine whether we are whitelisting or blacklisting
-        $denyByDefault = false;
-        if (array_key_exists(key: 'deny_by_default', array: $config)) {
-            $denyByDefault = (bool) $config['deny_by_default'];
-            unset($config['deny_by_default']);
-        }
+        $denyByDefault = boolval($config['deny_by_default'] ?? false);
+        unset($config['deny_by_default']);
 
         // By default, create an open ACL
         $acl = new AclAuthorization();
         $acl->addRole('guest');
         $acl->allow();
 
-        $grant = 'deny';
         if ($denyByDefault) {
             $acl->deny('guest', null, null);
-            $grant = 'allow';
         }
 
-        if ($config !== []) {
-            return self::injectGrants(acl: $acl, grantType: $grant, rules: $config);
-        }
-
-        return $acl;
-    }
-
-    /**
-     * Inject the ACL with the grants specified in the collection of rules.
-     *
-     * @param string $grantType Either "allow" or "deny".
-     * @throws \ReflectionException
-     */
-    private static function injectGrants(AclAuthorization $acl, string $grantType, array $rules): AclAuthorization
-    {
+        $grant = $denyByDefault ? $acl->allow(...) : $acl->deny(...);
         /** @mago-var mixed $set */
-        foreach ($rules as $set) {
+        foreach ($config as $set) {
             if (!is_array(value: $set) || ($set['resource'] ?? null) === null) {
                 continue;
             }
 
-            self::injectGrant(acl: $acl, grantType: $grantType, ruleSet: $set);
+            self::injectGrant(acl: $acl, grant: $grant, ruleSet: $set);
         }
 
         return $acl;
@@ -69,7 +49,7 @@ abstract class AclAuthorizationFactory
      *
      * @throws \ReflectionException
      */
-    private static function injectGrant(AclAuthorization $acl, string $grantType, array $ruleSet): void
+    private static function injectGrant(AclAuthorization $acl, callable $grant, array $ruleSet): void
     {
         // Add new resource to ACL
         /** @mago-var mixed $resource */
@@ -77,7 +57,6 @@ abstract class AclAuthorizationFactory
         Assert::true(is_string($resource) || $resource instanceof \Laminas\Permissions\Acl\Resource\ResourceInterface);
         $acl->addResource($resource);
 
-        // Deny guest specified privileges to resource
         /** @mago-var mixed $privileges */
         $privileges = $ruleSet['privileges'] ?? null;
 
@@ -86,6 +65,7 @@ abstract class AclAuthorizationFactory
             return;
         }
 
-        $acl->$grantType('guest', $resource, $privileges);
+        Assert::true(is_string($privileges) || is_array($privileges));
+        $grant('guest', $resource, $privileges);
     }
 }

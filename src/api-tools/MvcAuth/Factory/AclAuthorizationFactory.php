@@ -14,9 +14,10 @@ use Webmozart\Assert\Assert;
 
 use function array_key_exists;
 use function array_keys;
+use function boolval;
 use function lcfirst;
 use function sprintf;
-use function strtr;
+use function str_replace;
 
 /**
  * Factory for creating an AclAuthorization instance from configuration
@@ -41,8 +42,11 @@ class AclAuthorizationFactory implements FactoryInterface
      * @throws \Psr\Container\ContainerExceptionInterface
      */
     #[Override]
-    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): AclAuthorization
-    {
+    public function __invoke(
+        ContainerInterface $container,
+        string $requestedName,
+        ?array $options = null,
+    ): AclAuthorization {
         $config = $this->getConfigFromContainer(container: $container);
         return $this->createAclFromConfig(config: $config);
     }
@@ -60,7 +64,7 @@ class AclAuthorizationFactory implements FactoryInterface
         $denyByDefault = false;
 
         if (array_key_exists(key: 'deny_by_default', array: $config)) {
-            $aclConfig['deny_by_default'] = (bool) $config['deny_by_default'];
+            $aclConfig['deny_by_default'] = boolval($config['deny_by_default']);
             $denyByDefault = $aclConfig['deny_by_default'];
             unset($config['deny_by_default']);
         }
@@ -91,9 +95,8 @@ class AclAuthorizationFactory implements FactoryInterface
         bool $denyByDefault,
     ): void {
         // Normalize the controller service name.
-        // laminas-mvc will always pass the name using namespace seprators, but
-        // the admin may write the name using dash seprators.
-        $controllerService = strtr($controllerService, '-', '\\');
+        // Configuration may use dashes in place of namespace separators.
+        $controllerService = str_replace('-', '\\', $controllerService);
         if (($privileges['actions'] ?? null) !== null) {
             /**
              * @mago-var mixed $action
@@ -141,7 +144,7 @@ class AclAuthorizationFactory implements FactoryInterface
     {
         $privileges = [];
 
-        if (($methods['default'] ?? null) !== null && (bool) $methods['default']) {
+        if ($methods['default'] ?? false) {
             $privileges = $this->httpMethods;
             unset($methods['default']);
         }
@@ -151,7 +154,7 @@ class AclAuthorizationFactory implements FactoryInterface
             // If the flag evaluates true and we're denying by default, OR
             // if the flag evaluates false and we're allowing by default,
             // THEN no rule needs to be added
-            if ($denyByDefault && (bool) $flag || !$denyByDefault && !$flag) {
+            if ($denyByDefault === boolval($flag)) {
                 if (($privileges[$method] ?? null) !== null) {
                     unset($privileges[$method]);
                 }

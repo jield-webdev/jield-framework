@@ -15,6 +15,7 @@ use Laminas\View\Helper\EscapeHtml;
 use Laminas\View\Helper\EscapeHtmlAttr;
 use Webmozart\Assert\Assert;
 
+use function boolval;
 use function implode;
 use function in_array;
 use function is_bool;
@@ -270,21 +271,7 @@ abstract class AbstractHelper extends BaseAbstractHelper
             //check if attribute is translatable and translate it
             $value = $this->translateHtmlAttributeValue(key: $key, value: Assert::nullOrString($value));
 
-            // @todo Escape event attributes like AbstractHtmlElement view helper does in htmlAttribs ??
-            try {
-                /** @mago-var mixed $escapedAttribute */
-                $escapedAttribute = $escapeAttr(value: $value);
-                $strings[] = sprintf(
-                    '%s="%s"',
-                    Assert::nullOrScalar($escape(value: $key)),
-                    $escapedAttribute instanceof \Stringable
-                        ? $escapedAttribute
-                        : Assert::nullOrScalar($escapedAttribute),
-                );
-            } catch (EscaperException) {
-                // If an escaper exception happens, escape only the key, and use a blank value.
-                $strings[] = sprintf('%s=""', Assert::nullOrScalar($escape(value: $key)));
-            }
+            $strings[] = $this->escapeAttribute($key, $value, $escape, $escapeAttr);
         }
 
         return implode(separator: ' ', array: array_map(
@@ -293,6 +280,27 @@ abstract class AbstractHelper extends BaseAbstractHelper
                 : Assert::nullOrScalar($value),
             $strings,
         ));
+    }
+
+    private function escapeAttribute(
+        string $key,
+        ?string $value,
+        EscapeHtml $escape,
+        EscapeHtmlAttr $escapeAttr,
+    ): string {
+        // @todo Escape event attributes like AbstractHtmlElement view helper does in htmlAttribs ??
+        try {
+            /** @mago-var mixed $escapedAttribute */
+            $escapedAttribute = $escapeAttr(value: $value);
+            return sprintf(
+                '%s="%s"',
+                Assert::nullOrScalar($escape(value: $key)),
+                $escapedAttribute instanceof \Stringable ? $escapedAttribute : Assert::nullOrScalar($escapedAttribute),
+            );
+        } catch (EscaperException) {
+            // If an escaper exception happens, escape only the key, and use a blank value.
+            return sprintf('%s=""', Assert::nullOrScalar($escape(value: $key)));
+        }
     }
 
     /**
@@ -455,7 +463,7 @@ abstract class AbstractHelper extends BaseAbstractHelper
             return Assert::string($value);
         }
 
-        $value = (bool) $value;
+        $value = boolval($value);
         return Assert::string(
             $value
                 ? Assert::isArrayAccessible($this->booleanAttributes[$attribute])['on']
@@ -609,7 +617,7 @@ abstract class AbstractHelper extends BaseAbstractHelper
     {
         if (
             $element instanceof LabelAwareInterface
-            && (bool) $element->getLabelOption(key: 'disable_html_escape')
+            && boolval($element->getLabelOption(key: 'disable_html_escape'))
         ) {
             return $label;
         }

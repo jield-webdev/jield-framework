@@ -35,7 +35,7 @@ abstract class AbstractPluginManagerFactory implements FactoryInterface
         /** @var ServiceManagerConfiguration $managerConfiguration */
         $managerConfiguration = $options;
         return Assert::isInstanceOf(
-            new $pluginManagerClass($container, $managerConfiguration),
+            new \ReflectionClass($pluginManagerClass)->newInstance($container, $managerConfiguration),
             AbstractPluginManager::class,
         );
     }

@@ -461,10 +461,7 @@ class ConsoleService
             Assert::isAOf($storageLocationEntity, StorageLocationInterface::class);
 
             //This entity has to implement the StorageLocationInterface
-            Assert::implementsInterface(
-                value: new $storageLocationEntity(),
-                interface: StorageLocationInterface::class,
-            );
+            Assert::implementsInterface(value: $storageLocationEntity, interface: StorageLocationInterface::class);
 
             $storageLocations = $this->entityManager->getRepository(
                 $storageLocationEntity,

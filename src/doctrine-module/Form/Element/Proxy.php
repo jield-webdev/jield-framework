@@ -11,6 +11,7 @@ use Doctrine\Inflector\InflectorFactory;
 use Doctrine\Persistence\ObjectManager;
 use DoctrineModule\Form\Element\Exception\InvalidRepositoryResultException;
 use DoctrineModule\Persistence\ObjectManagerAwareInterface;
+use Jield\Stdlib\ArrayValue;
 use Laminas\Stdlib\ArrayUtils;
 use Laminas\Stdlib\Guard\ArrayOrTraversableGuardTrait;
 use ReflectionMethod;
@@ -345,6 +346,12 @@ class Proxy implements ObjectManagerAwareInterface
         return Assert::nullOrString($labelGenerator($targetEntity));
     }
 
+    public function getValues(mixed $value): array
+    {
+        $values = $value instanceof Traversable ? ArrayUtils::iteratorToArray($value) : ArrayValue::from($value);
+        return array_map($this->getValue(...), $values);
+    }
+
     /**
      * @throws \RuntimeException
      * @throws BadMethodCallException
@@ -413,6 +420,7 @@ class Proxy implements ObjectManagerAwareInterface
             /** @mago-var mixed $findMethodName */
             $findMethodName = $findMethod['name'];
             $findMethodParams = [];
+            /** @mago-var mixed $value */
             foreach (Assert::isArray($findMethod['params'] ?? []) as $parameter => $value) {
                 $findMethodParams[strtolower(Assert::string($parameter))] = $value;
             }
@@ -509,7 +517,8 @@ class Proxy implements ObjectManagerAwareInterface
 
                 $getter = 'get' . $this->inflector->classify(word: Assert::string($property));
 
-                if (!is_callable(value: [$object, $getter])) {
+                $callback = [$object, $getter];
+                if (!is_callable(value: $callback)) {
                     throw new RuntimeException(message: sprintf(
                         'Method "%s::%s" is not callable',
                         $this->targetClass,
@@ -518,7 +527,7 @@ class Proxy implements ObjectManagerAwareInterface
                 }
 
                 /** @mago-var mixed $label */
-                $label = Assert::object($object)->$getter();
+                $label = $callback();
             } else {
                 if (!is_callable(value: [$object, '__toString'])) {
                     throw new RuntimeException(message: sprintf(
@@ -570,7 +579,8 @@ class Proxy implements ObjectManagerAwareInterface
             // optgroup_identifier found, handle grouping
             $optgroupGetter = 'get' . $this->inflector->classify(word: $optgroupIdentifier);
 
-            if (!is_callable(value: [$object, $optgroupGetter])) {
+            $callback = [$object, $optgroupGetter];
+            if (!is_callable(value: $callback)) {
                 throw new RuntimeException(message: sprintf(
                     'Method "%s::%s" is not callable',
                     $this->targetClass,
@@ -579,7 +589,7 @@ class Proxy implements ObjectManagerAwareInterface
             }
 
             /** @mago-var mixed $optgroup */
-            $optgroup = Assert::object($object)->$optgroupGetter();
+            $optgroup = $callback();
 
             // optgroup_identifier contains a valid group-name. Handle default grouping.
             if ($optgroup !== null && trim(string: Assert::string($optgroup)) !== '') {

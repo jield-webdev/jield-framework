@@ -108,7 +108,7 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
         // @mago-expect lint:no-else-clause(2)
         if ($module instanceof ConfigProviderInterface || $module !== null && is_callable([$module, 'getConfig'])) {
             /** @mago-var mixed $config */
-            $config = $module->getConfig();
+            $config = Assert::isCallable([$module, 'getConfig'])();
         } elseif (is_callable(value: $module)) {
             /** @mago-var mixed $config */
             $config = $this->getConfigFromProvider($module);
@@ -152,12 +152,14 @@ class ConfigListener extends AbstractListener implements ConfigMergerInterface
             return $provider();
         }
 
-        if (is_callable(value: [$provider, 'getConfig'])) {
-            return $provider->getConfig();
+        $callback = [$provider, 'getConfig'];
+        if (is_callable(value: $callback)) {
+            return $callback();
         }
 
-        if (is_callable(value: [$provider, 'toArray'])) {
-            return $provider->toArray();
+        $callback = [$provider, 'toArray'];
+        if (is_callable(value: $callback)) {
+            return $callback();
         }
 
         return null;

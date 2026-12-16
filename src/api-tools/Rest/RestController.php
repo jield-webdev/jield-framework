@@ -324,8 +324,8 @@ final class RestController extends AbstractRestfulController
         $events->trigger(eventName: 'create.pre', target: $this, argv: ['data' => $data]);
 
         try {
-            /** @mago-var mixed $value */
             Assert::true(is_array($data) || is_object($data));
+            /** @mago-var mixed $value */
             $value = $this->getResource()->create(data: $data);
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
@@ -623,9 +623,11 @@ final class RestController extends AbstractRestfulController
         $events->trigger(eventName: 'patch.pre', target: $this, argv: ['id' => $id, 'data' => $data]);
 
         try {
-            /** @mago-var mixed $entity */
-            $data = $data ? $data : [];
+            if (!$data) {
+                $data = [];
+            }
             Assert::true(is_array($data) || is_object($data));
+            /** @mago-var mixed $entity */
             $entity = $this->getResource()->patch(id: (int) $id, data: $data);
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);
@@ -662,8 +664,8 @@ final class RestController extends AbstractRestfulController
         $events->trigger(eventName: 'update.pre', target: $this, argv: ['id' => $id, 'data' => $data]);
 
         try {
-            /** @mago-var mixed $entity */
             Assert::true(is_array($data) || is_object($data));
+            /** @mago-var mixed $entity */
             $entity = $this->getResource()->update(id: Assert::validArrayKey($id), data: $data);
         } catch (Throwable $throwable) {
             return $this->createApiProblemFromException(e: $throwable);

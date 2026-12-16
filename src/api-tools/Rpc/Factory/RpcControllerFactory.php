@@ -72,8 +72,8 @@ class RpcControllerFactory implements AbstractFactoryInterface
     {
         /** @mago-var mixed $config */
         $config = $container->get('config');
-        /** @mago-var mixed $callable */
         $rpcConfig = Assert::isArrayAccessible(Assert::isArrayAccessible($config)['api-tools-rpc']);
+        /** @mago-var mixed $callable */
         $callable = Assert::isArrayAccessible($rpcConfig[$requestedName])['callable'];
 
         if (!is_string(value: $callable) && !is_callable(value: $callable)) {

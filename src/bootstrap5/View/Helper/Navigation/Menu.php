@@ -16,6 +16,7 @@ use Webmozart\Assert\Assert;
 
 use function array_filter;
 use function array_values;
+use function boolval;
 use function implode;
 use function max;
 use function rtrim;
@@ -59,7 +60,7 @@ final class Menu
         $liActiveClass = $options['liActiveClass'] ?? 'active';
         $minDepth = max(0, Assert::integer($minDepth));
         $maxDepth = Assert::nullOrInteger($maxDepth);
-        $renderInvisible = (bool) ($options['renderInvisible'] ?? false);
+        $renderInvisible = boolval($options['renderInvisible'] ?? false);
         $accept ??= static fn(AbstractPage $page): bool => $renderInvisible || $page->isVisible(true);
         $pages = $this->getRenderablePages($container, $minDepth, $maxDepth, $accept);
 

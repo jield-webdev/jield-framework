@@ -6,6 +6,7 @@ namespace Jield\Search\ValueObject;
 
 use Doctrine\Common\Collections\Order;
 use Exception;
+use Jield\Stdlib\ArrayValue;
 use Webmozart\Assert\Assert;
 
 use function array_key_exists;
@@ -59,16 +60,16 @@ final class SearchFormResult
     public function updateFromEncodedFilter(string $encodedFilter): SearchFormResult
     {
         try {
-            $filter = (array) json_decode(
+            $filter = ArrayValue::from(json_decode(
                 json: Assert::string(base64_decode(string: $encodedFilter, strict: true)),
                 associative: true,
-            );
+            ));
         } catch (Exception) {
             $filter = [];
         }
 
-        $this->filter = (array) ($filter['filter'] ?? []);
-        $this->facet = (array) ($filter['facet'] ?? []);
+        $this->filter = ArrayValue::from($filter['filter'] ?? []);
+        $this->facet = ArrayValue::from($filter['facet'] ?? []);
         $this->dateInterval = DateInterval::fromValue(value: Assert::string($filter['dateInterval'] ?? ''));
         $this->query = Assert::nullOrString($filter['query'] ?? null);
 

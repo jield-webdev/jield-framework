@@ -15,7 +15,7 @@ interface ProviderInterface
     /**
      * Retrieve roles for the current identity
      *
-     * @return string[]|RoleInterface[]
+     * @return array<array-key, string|int|RoleInterface>
      */
     public function getIdentityRoles(): array;
 }

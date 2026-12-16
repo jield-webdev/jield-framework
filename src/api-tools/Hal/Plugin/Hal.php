@@ -25,6 +25,7 @@ use Jield\ApiTools\Hal\Metadata\MetadataMap;
 use Jield\ApiTools\Hal\ResourceFactory;
 use Jield\Mvc\Controller\Plugin\PluginInterface as ControllerPluginInterface;
 use Jield\Mvc\View\Helper\AbstractHelper;
+use Jield\Stdlib\ArrayValue;
 use Laminas\EventManager\Event;
 use Laminas\EventManager\EventInterface;
 use Laminas\EventManager\EventManagerAwareInterface;
@@ -647,19 +648,14 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
      */
     public function createEntity(mixed $entity, string $route, string $routeIdentifierName): Entity|Collection
     {
-        $metadataMap = $this->getMetadataMap();
+        $metadata = is_object($entity) ? $this->getMetadataMap()->get($entity) : false;
 
-        // These alternatives are mutually exclusive; the following code consumes the selected state.
         // @mago-expect lint:no-else-clause(2)
-        if (is_object($entity) && $metadataMap->has($entity)) {
-            /** @psalm-suppress PossiblyFalseArgument,ArgumentTypeCoercion */
-            $halEntity = $this->getResourceFactory()->createEntityFromMetadata($entity, Assert::isInstanceOf(
-                $metadataMap->get($entity),
-                Metadata::class,
-            ));
+        if (is_object($entity) && $metadata instanceof Metadata) {
+            $halEntity = $this->getResourceFactory()->createEntityFromMetadata($entity, $metadata);
         } elseif (!$entity instanceof \Jield\ApiTools\Hal\Entity) {
-            /** @mago-var mixed $id */
             Assert::true(is_array($entity) || is_object($entity));
+            /** @mago-var mixed $id */
             $id = $this->getIdFromEntity($entity);
             if (!$id) {
                 $id = null;
@@ -668,8 +664,6 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
         } else {
             $halEntity = $entity;
         }
-
-        $metadata = is_object($entity) && $metadataMap->has($entity) ? $metadataMap->get($entity) : false;
 
         if (!$metadata || $metadata->getForceSelfLink()) {
             $this->injectSelfLink($halEntity, $route, $routeIdentifierName);
@@ -926,7 +920,7 @@ class Hal extends AbstractHelper implements ControllerPluginInterface, EventMana
             $routeOptions = $eventParams['routeOptions'] ?? null;
             $selfLink->setRoute(
                 route: (string) $eventParams['route'],
-                params: array_merge((array) $eventParams['routeParams'], [
+                params: array_merge(ArrayValue::from($eventParams['routeParams']), [
                     $routeIdentifierName => $id,
                 ]),
                 options: $routeOptions,

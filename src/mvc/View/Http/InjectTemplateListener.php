@@ -13,6 +13,7 @@ use Webmozart\Assert\Assert;
 
 use function array_diff;
 use function array_pop;
+use function boolval;
 use function explode;
 use function implode;
 use function is_object;
@@ -84,7 +85,7 @@ class InjectTemplateListener extends AbstractListenerAggregate
 
         /** @mago-var mixed $routeMatchController */
         $routeMatchController = Assert::notNull($routeMatch)->getParam('controller', '');
-        if (!$controller || $this->preferRouteMatchController && (bool) $routeMatchController) {
+        if (!$controller || $this->preferRouteMatchController && boolval($routeMatchController)) {
             /** @mago-var mixed $controller */
             $controller = $routeMatchController;
         }

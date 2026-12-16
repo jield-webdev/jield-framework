@@ -152,6 +152,7 @@ class MonthSelect extends Element implements InputProviderInterface, ElementPrep
     protected static function partAttributes(array $attributes): array
     {
         $validated = [];
+        /** @mago-var mixed $value */
         foreach ($attributes as $name => $value) {
             $validated[Assert::string($name)] = Assert::nullOrScalar($value);
         }

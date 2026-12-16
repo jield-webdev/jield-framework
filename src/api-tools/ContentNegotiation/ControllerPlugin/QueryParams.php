@@ -29,13 +29,13 @@ class QueryParams extends AbstractPlugin
             return [];
         }
 
-        $request = Assert::objectish($controller->getRequest());
+        $request = Assert::object($controller->getRequest());
         if (!method_exists($request, 'getQuery')) {
             return [];
         }
 
         /** @var \Laminas\Stdlib\ParametersInterface $params */
-        $params = Assert::object($request)->getQuery();
+        $params = $request->getQuery();
         return \Webmozart\Assert\Assert::isArray($params->toArray());
     }
 }

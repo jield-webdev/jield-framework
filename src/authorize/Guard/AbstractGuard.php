@@ -8,6 +8,7 @@ namespace Jield\Authorize\Guard;
 
 use Jield\Authorize\Provider\Resource\ProviderInterface as ResourceProviderInterface;
 use Jield\Authorize\Provider\Rule\ProviderInterface as RuleProviderInterface;
+use Jield\Stdlib\ArrayValue;
 use Laminas\EventManager\AbstractListenerAggregate;
 use Psr\Container\ContainerInterface;
 use Webmozart\Assert\Assert;
@@ -31,9 +32,9 @@ abstract class AbstractGuard extends AbstractListenerAggregate implements
         /** @mago-var mixed $rule */
         foreach ($rules as $rule) {
             $rule = Assert::isArrayAccessible($rule);
-            $roles = (array) $rule['roles'];
+            $roles = ArrayValue::from($rule['roles']);
             $rule['roles'] = $roles;
-            $rule['action'] = ($rule['action'] ?? null) !== null ? (array) $rule['action'] : [null];
+            $rule['action'] = ArrayValue::from($rule['action'] ?? [null]);
             /** @mago-var mixed $resource */
             foreach (Assert::isIterable($this->extractResourcesFromRule(Assert::isArray($rule))) as $resource) {
                 $this->rules[Assert::validArrayKey($resource)] = [

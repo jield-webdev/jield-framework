@@ -72,6 +72,7 @@ final class ConfigurationFactory extends DoctrineConfigurationFactory
         $config->setProxyNamespace(ns: $options->getProxyNamespace());
 
         $namespaces = [];
+        /** @mago-var mixed $namespace */
         foreach ($options->getEntityNamespaces() as $alias => $namespace) {
             $namespaces[Assert::string($alias)] = Assert::string($namespace);
         }

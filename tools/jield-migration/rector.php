@@ -18,6 +18,7 @@ use Jield\Migration\Rector\UpgradePaginatorRector;
 use Rector\Config\RectorConfig;
 
 return static function (RectorConfig $config): void {
+    (require __DIR__ . '/mail-rector.php')($config);
     require_once __DIR__ . '/rector/RenameNamedArgumentsRector.php';
     require_once __DIR__ . '/rector/RenameServiceLocatorGetArgumentRector.php';
     require_once __DIR__ . '/rector/RenameTcpdfNamedArgumentsRector.php';

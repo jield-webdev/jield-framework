@@ -18,6 +18,7 @@ use Override;
 use Throwable;
 use Webmozart\Assert\Assert;
 
+use function boolval;
 use function in_array;
 use function is_array;
 use function is_string;
@@ -99,7 +100,7 @@ class OAuth2Adapter extends AbstractAdapter
             !in_array(needle: $request->getMethod(), haystack: $this->requestsWithoutBodies, strict: true)
             && $contentTypeHeader instanceof ContentTypeHeader
             && $contentTypeHeader->match('application/x-www-form-urlencoded')
-            && (bool) $request->getPost(name: 'access_token')
+            && boolval($request->getPost(name: 'access_token'))
         ) {
             return 'oauth2';
         }

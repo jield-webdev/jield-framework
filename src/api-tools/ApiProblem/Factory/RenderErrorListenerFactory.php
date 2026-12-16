@@ -7,6 +7,8 @@ namespace Jield\ApiTools\ApiProblem\Factory;
 use Jield\ApiTools\ApiProblem\Listener\RenderErrorListener;
 use Psr\Container\ContainerInterface;
 
+use function boolval;
+
 class RenderErrorListenerFactory
 {
     /**
@@ -16,11 +18,7 @@ class RenderErrorListenerFactory
     {
         /** @mago-var mixed $config */
         $config = $container->get('config');
-        $displayExceptions = false;
-
-        if (($config['view_manager']['display_exceptions'] ?? null) !== null) {
-            $displayExceptions = (bool) $config['view_manager']['display_exceptions'];
-        }
+        $displayExceptions = boolval($config['view_manager']['display_exceptions'] ?? false);
 
         $listener = new RenderErrorListener();
         $listener->setDisplayExceptions(flag: $displayExceptions);

@@ -162,6 +162,7 @@ class HelperConfig
         $aliases = Assert::isArrayAccessible($config['aliases'] ?? []);
         $factories = Assert::isArrayAccessible($config['factories'] ?? []);
 
+        /** @mago-var mixed $class */
         foreach ($invokables as $name => $class) {
             $name = Assert::string($name);
             $class = Assert::string($class);

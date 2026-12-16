@@ -94,6 +94,7 @@ class ContentTypeFilterListener extends AbstractListenerAggregate
             ));
         }
 
+        /** @mago-var mixed $types */
         $types = $this->config[$controllerName];
         Assert::true(is_array($types) || is_string($types));
         $matched = $contentTypeHeader->match($types);

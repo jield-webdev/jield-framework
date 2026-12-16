@@ -109,23 +109,26 @@ class DispatchListener extends AbstractListenerAggregate
             return $this->complete(return: $return, event: $e);
         }
 
+        return $this->dispatchController($controller, $controllerName, $e, Assert::notNull($application));
+    }
+
+    private function dispatchController(
+        \Laminas\Stdlib\DispatchableInterface $controller,
+        string $controllerName,
+        MvcEvent $e,
+        ApplicationInterface $application,
+    ): mixed {
         if ($controller instanceof InjectApplicationEventInterface) {
             $controller->setEvent($e);
         }
 
         $request = $e->getRequest();
-        $response = Assert::notNull($application)->getResponse();
-        $caughtException = null;
-        $return = null;
+        $response = $application->getResponse();
 
         try {
             /** @mago-var mixed $return */
             $return = $controller->dispatch(request: $request, response: $response);
-        } catch (Throwable $ex) {
-            $caughtException = $ex;
-        }
-
-        if ($caughtException !== null) {
+        } catch (Throwable $caughtException) {
             $e->setName(MvcEvent::EVENT_DISPATCH_ERROR);
             $e->setError(Application::ERROR_EXCEPTION);
             $e->setController($controllerName);
@@ -133,7 +136,7 @@ class DispatchListener extends AbstractListenerAggregate
             $e->setParam(name: 'exception', value: $caughtException);
 
             /** @mago-var mixed $return */
-            $return = Assert::notNull($application)->getEventManager()->triggerEvent($e)->last();
+            $return = $application->getEventManager()->triggerEvent($e)->last();
             if (!$return) {
                 /** @mago-var mixed $return */
                 $return = $e->getResult();

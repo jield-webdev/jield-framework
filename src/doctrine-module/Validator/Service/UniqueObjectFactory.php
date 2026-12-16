@@ -8,6 +8,8 @@ use DoctrineModule\Validator\UniqueObject;
 use Psr\Container\ContainerInterface;
 use Webmozart\Assert\Assert;
 
+use function boolval;
+
 final class UniqueObjectFactory extends AbstractValidatorFactory
 {
     protected string $validatorClass = UniqueObject::class;
@@ -19,7 +21,7 @@ final class UniqueObjectFactory extends AbstractValidatorFactory
      */
     public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): UniqueObject
     {
-        $useContext = ($options['use_context'] ?? null) !== null ? (bool) $options['use_context'] : false;
+        $useContext = boolval($options['use_context'] ?? false);
 
         return new UniqueObject(options: $this->merge(previousOptions: Assert::isArray($options), newOptions: [
             'object_manager' => $this->getObjectManager(container: $container, options: $options),

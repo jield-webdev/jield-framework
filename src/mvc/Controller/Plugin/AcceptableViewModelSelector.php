@@ -9,6 +9,7 @@ use Jield\Mvc\Exception\InvalidArgumentException;
 use Jield\Mvc\InjectApplicationEventInterface;
 use Jield\Mvc\MvcEvent;
 use Jield\Mvc\View\Model\ViewModel;
+use Jield\Stdlib\ArrayValue;
 use Laminas\Http\Header\Accept;
 use Laminas\Http\Header\Accept\FieldValuePart\AbstractFieldValuePart;
 use Laminas\Http\Headers;
@@ -145,7 +146,7 @@ class AcceptableViewModelSelector extends AbstractPlugin
         /** @mago-var mixed $modelStrings */
         foreach ($matchAgainst as $modelName => $modelStrings) {
             /** @mago-var mixed $modelString */
-            foreach ((array) $modelStrings as $modelString) {
+            foreach (ArrayValue::from($modelStrings) as $modelString) {
                 $matchAgainstString .= $this->injectViewModelName(
                     Assert::string($modelString),
                     Assert::string($modelName),

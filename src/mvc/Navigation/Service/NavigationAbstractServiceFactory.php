@@ -136,6 +136,7 @@ final class NavigationAbstractServiceFactory implements AbstractFactoryInterface
 
         $configuredPages = Assert::isArray($config[$withoutPrefix] ?? $config[strtolower($withoutPrefix)] ?? []);
         $pages = [];
+        /** @mago-var mixed $page */
         foreach ($configuredPages as $key => $page) {
             $page = Assert::isArray($page);
             $pages[$key] = array_combine(array_map(Assert::string(...), array_keys($page)), $page);

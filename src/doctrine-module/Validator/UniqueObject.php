@@ -7,12 +7,14 @@ namespace DoctrineModule\Validator;
 use Doctrine\Persistence\ObjectManager;
 use DoctrineModule\Persistence\ObjectManagerAwareInterface;
 use DoctrineModule\Persistence\ProvidesObjectManager;
+use Jield\Stdlib\ArrayValue;
 use Laminas\Validator\Exception;
 use Override;
 use Webmozart\Assert\Assert;
 
 use function array_diff_assoc;
 use function array_key_exists;
+use function boolval;
 use function gettype;
 use function is_object;
 use function sprintf;
@@ -58,7 +60,7 @@ class UniqueObject extends ObjectExists implements ObjectManagerAwareInterface
         }
 
         $this->objectManager = $options['object_manager'];
-        $this->useContext = ($options['use_context'] ?? null) !== null ? (bool) $options['use_context'] : false;
+        $this->useContext = boolval($options['use_context'] ?? false);
     }
 
     /**
@@ -68,7 +70,7 @@ class UniqueObject extends ObjectExists implements ObjectManagerAwareInterface
     public function isValid(mixed $value, mixed $context = null): bool
     {
         if (!$this->useContext) {
-            $context = (array) $value;
+            $context = ArrayValue::from($value);
         }
 
         $cleanedValue = $this->cleanSearchValue(value: $value);
