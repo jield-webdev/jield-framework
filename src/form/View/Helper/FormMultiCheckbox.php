@@ -103,10 +103,10 @@ class FormMultiCheckbox extends FormInput
 
         $options = $element->getValueOptions();
 
-        $attributes = $element->getAttributes();
+        $attributes         = $element->getAttributes();
         $attributes['name'] = $name;
         $attributes['type'] = $this->getInputType();
-        $selectedOptions = (array) $element->getValue();
+        $selectedOptions    = (array)$element->getValue();
 
         $rendered = $this->renderOptions(
             element: $element,
@@ -132,15 +132,16 @@ class FormMultiCheckbox extends FormInput
     // @mago-expect lint:halstead(1)
     protected function renderOptions(
         MultiCheckboxElement $element,
-        array $options,
-        array $selectedOptions,
-        array $attributes,
-    ): string {
-        $labelHelper = $this->getLabelHelper();
-        $labelClose = $labelHelper->closeTag();
-        $labelPosition = $this->getLabelPosition();
+        array                $options,
+        array                $selectedOptions,
+        array                $attributes,
+    ): string
+    {
+        $labelHelper           = $this->getLabelHelper();
+        $labelClose            = $labelHelper->closeTag();
+        $labelPosition         = $this->getLabelPosition();
         $globalLabelAttributes = [];
-        $closingBracket = $this->getInlineClosingBracket();
+        $closingBracket        = $this->getInlineClosingBracket();
 
         $globalLabelAttributes = $element->getLabelAttributes();
 
@@ -149,7 +150,7 @@ class FormMultiCheckbox extends FormInput
         }
 
         $combinedMarkup = [];
-        $count = 0;
+        $count          = 0;
 
         /** @mago-var mixed $optionSpec */
         foreach ($options as $key => $optionSpec) {
@@ -158,15 +159,15 @@ class FormMultiCheckbox extends FormInput
                 unset($attributes['id']);
             }
 
-            $value = '';
-            $label = '';
+            $value           = '';
+            $label           = '';
             $inputAttributes = $attributes;
             $labelAttributes = $globalLabelAttributes;
-            $selected =
-                ($inputAttributes['selected'] ?? null) !== null
+            $selected
+                             = ($inputAttributes['selected'] ?? null) !== null
                 && $inputAttributes['type'] !== 'radio'
-                && (bool) $inputAttributes['selected'];
-            $disabled = ($inputAttributes['disabled'] ?? null) !== null && (bool) $inputAttributes['disabled'];
+                && (bool)$inputAttributes['selected'];
+            $disabled        = ($inputAttributes['disabled'] ?? null) !== null && (bool)$inputAttributes['disabled'];
 
             if (is_scalar(value: $optionSpec)) {
                 $optionSpec = [
@@ -205,8 +206,8 @@ class FormMultiCheckbox extends FormInput
                 $selected = true;
             }
 
-            $inputAttributes['value'] = $value;
-            $inputAttributes['checked'] = $selected;
+            $inputAttributes['value']    = $value;
+            $inputAttributes['checked']  = $selected;
             $inputAttributes['disabled'] = $disabled;
 
             $input = sprintf(
@@ -218,11 +219,11 @@ class FormMultiCheckbox extends FormInput
             $label = $this->translateLabel(label: Assert::string($label));
             $label = $this->escapeLabel(element: $element, label: $label);
 
-            $labelOpen = $labelHelper->openTag(attributesOrElement: Assert::isArray($labelAttributes));
-            $template = $labelOpen . '%s%s' . $labelClose;
-            $markup = match ($labelPosition) {
+            $labelOpen = $labelHelper->openTag(attributesOrElement: $labelAttributes);
+            $template  = $labelOpen . '%s%s' . $labelClose;
+            $markup    = match ($labelPosition) {
                 self::LABEL_PREPEND => sprintf($template, $label, $input),
-                default => sprintf($template, $input, $label),
+                default             => sprintf($template, $input, $label),
             };
 
             $combinedMarkup[] = $markup;
@@ -243,7 +244,7 @@ class FormMultiCheckbox extends FormInput
         $uncheckedValue = $element->getUncheckedValue() ?? $this->uncheckedValue;
 
         $hiddenAttributes = [
-            'name' => $element->getName(),
+            'name'  => $element->getName(),
             'value' => $uncheckedValue,
         ];
 
