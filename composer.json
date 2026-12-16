@@ -134,7 +134,10 @@
   "autoload-dev": {
     "psr-4": {
       "JieldTest\\": "test"
-    }
+    },
+    "exclude-from-classmap": [
+      "/test/Integration/fixtures/"
+    ]
   },
   "config": {
     "vendor-dir": "vendor",
