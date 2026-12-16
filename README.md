@@ -2,7 +2,7 @@
 
 A modular PHP framework built on Laminas, Doctrine, and Twig.
 
-The migration and installation examples target **0.1.0-alpha.4**. The release
+The migration and installation examples target **0.1.0-beta.1**. The release
 path is 0.x alpha → 0.x beta → 0.x RC → **1.0.0**. Prerelease APIs and
 configuration can change. See the [release policy](docs/releases.md) and
 [changelog](CHANGELOG.md).
@@ -63,7 +63,7 @@ Use `composer init` first if the application has no manifest.
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
-    "jield/framework": "0.1.0-alpha.4",
+    "jield/framework": "0.1.0-beta.1",
     "laminas/laminas-stdlib": "4.0.x-dev as 3.22.0"
   }
 }

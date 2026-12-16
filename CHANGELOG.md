@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0-beta.1]
+
 - Replaced the Assetic asset manager with Symfony AssetMapper and moved
   Bootstrap 5 to versioned asset URLs. See the [migration and deployment
   guide](src/asset-mapper/README.md).
