@@ -46,12 +46,12 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
 
         if ($hasDateInterval) {
             $this->add(elementOrFieldset: [
-                'type' => Text::class,
-                'name' => 'dateInterval',
+                'type'    => Text::class,
+                'name'    => 'dateInterval',
                 'options' => [
                     'is-date-range' => true,
-                    'label' => 'Date interval',
-                    'visibility' => $facetFieldVisibilityEnum,
+                    'label'         => 'Date interval',
+                    'visibility'    => $facetFieldVisibilityEnum,
                 ],
             ]);
         }
@@ -63,12 +63,12 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
             /** @mago-var mixed $values */
             foreach ($fields as $key => $values) {
                 $filter->add(elementOrFieldset: [
-                    'type' => MultiCheckbox::class,
-                    'name' => $key,
+                    'type'    => MultiCheckbox::class,
+                    'name'    => $key,
                     'options' => [
-                        'label' => $key,
+                        'label'         => $key,
                         'value_options' => $values,
-                        'visibility' => $facetFieldVisibilityEnum,
+                        'visibility'    => $facetFieldVisibilityEnum,
                     ],
                 ]);
             }
@@ -91,15 +91,16 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
             $facetElementFieldset = new Fieldset(name: $facetField->getField());
             $facetElementFieldset->setOption(key: 'visibility', value: $facetField->getvisibility());
 
-            /** @mago-var mixed $field */
             $field = $this->getFacetByFacetField(fieldName: $facetField->getField());
+
+            Assert::isInstanceOf($field, \Solarium\Component\Result\Facet\Field::class);
 
             if ($facetField->getHasYesNo()) {
                 $facetElementFieldset->add(elementOrFieldset: $this->createYesNoFormElement());
             }
 
             $facetElementFieldset->add(elementOrFieldset: $this->createFacetFieldFormElement(
-                field: Assert::isInstanceOf($field, \Solarium\Component\Result\Facet\Field::class),
+                field: $field,
                 facetField: $facetField,
             ));
 
@@ -107,7 +108,7 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
                 $facetElementFieldset->add(elementOrFieldset: $this->createAndOrFormElement());
             }
 
-            if ((is_countable(value: $field) ? count(value: $field) : 0) > 0) {
+            if (count(value: $field) > 0) {
                 $facetFieldset->add(elementOrFieldset: $facetElementFieldset);
             }
         }
@@ -119,7 +120,7 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
      * @throws RuntimeException
      * @throws \ReflectionException
      */
-    private function getFacetByFacetField(string $fieldName)
+    private function getFacetByFacetField(string $fieldName): ?\Solarium\Component\Result\Facet\FacetResultInterface
     {
         $facetSet = $this->searchService->getResultSet()->getFacetSet();
 
@@ -200,53 +201,53 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
     public function getBadges(): array
     {
         $submittedData = $this->data ?? [];
-        $badges = [];
+        $badges        = [];
 
         if (!!($submittedData['query'] ?? null)) {
             $data = [
-                'facet' => $submittedData['facet'],
-                'filter' => $submittedData['filter'],
+                'facet'        => $submittedData['facet'],
+                'filter'       => $submittedData['filter'],
                 'dateInterval' => $submittedData['dateInterval'] ?? null,
-                'query' => '',
+                'query'        => '',
             ];
 
             $badges[] = [
-                'type' => 'search',
-                'query' => $submittedData['query'],
-                'facetArguments' => http_build_query(data: $data),
+                'type'               => 'search',
+                'query'              => $submittedData['query'],
+                'facetArguments'     => http_build_query(data: $data),
                 'resetEncodedFilter' => base64_encode(string: Assert::string(json_encode(value: $data))),
             ];
         }
 
         if (!!($submittedData['dateInterval'] ?? null)) {
             $data = [
-                'facet' => $submittedData['facet'],
+                'facet'  => $submittedData['facet'],
                 'filter' => $submittedData['filter'],
-                'query' => '',
+                'query'  => '',
             ];
 
             $badges[] = [
-                'type' => 'dateInterval',
-                'value' => $submittedData['dateInterval'],
-                'facetArguments' => http_build_query(data: $data),
+                'type'               => 'dateInterval',
+                'value'              => $submittedData['dateInterval'],
+                'facetArguments'     => http_build_query(data: $data),
                 'resetEncodedFilter' => base64_encode(string: Assert::string(json_encode(value: $data))),
             ];
         }
 
         if (!!($submittedData['filter']['general'] ?? null)) {
             $selectedValues = array_map(static fn(mixed $value): \Stringable|bool|float|int|string|null => $value
-                instanceof \Stringable
-                    ? $value
-                    : Assert::nullOrScalar($value), Assert::isArray($submittedData['filter']['general']));
+            instanceof \Stringable
+                ? $value
+                : Assert::nullOrScalar($value), Assert::isArray($submittedData['filter']['general']));
             foreach ($selectedValues as $value) {
                 $remainingValues = array_diff($selectedValues, [$value]);
 
                 $data = [
-                    'facet' => $submittedData['facet'],
+                    'facet'  => $submittedData['facet'],
                     'filter' => [
                         'general' => $remainingValues,
                     ],
-                    'query' => $submittedData['query'],
+                    'query'  => $submittedData['query'],
                 ];
 
                 if (!!($submittedData['dateInterval'] ?? null)) {
@@ -254,9 +255,9 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
                 }
 
                 $badges[] = [
-                    'type' => 'general',
-                    'value' => $value,
-                    'facetArguments' => http_build_query(data: $data),
+                    'type'               => 'general',
+                    'value'              => $value,
+                    'facetArguments'     => http_build_query(data: $data),
                     'resetEncodedFilter' => base64_encode(string: Assert::string(json_encode(value: $data))),
                 ];
             }
@@ -280,7 +281,7 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
             // These alternatives are mutually exclusive; the following code consumes the selected state.
             // @mago-expect lint:no-else-clause(2)
             if (is_string(value: $values) && $facetField->isSlider()) {
-                $values = array_map(callback: intval(...), array: explode(separator: ',', string: $values));
+                $values    = array_map(callback: intval(...), array: explode(separator: ',', string: $values));
                 $valueText = sprintf('BETWEEN %s and %s', $values[0], $values[1] ?? '');
             } elseif ($facetField->isCheckboxMin()) {
                 $valueText = sprintf('AT LEAST %d', Assert::nullOrScalar($values[0] ?? ''));
@@ -299,8 +300,8 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
             unset($remainingFacets[$facetName]);
 
             $data = [
-                'query' => $submittedData['query'],
-                'facet' => $remainingFacets,
+                'query'  => $submittedData['query'],
+                'facet'  => $remainingFacets,
                 'filter' => $submittedData['filter'],
             ];
 
@@ -309,13 +310,13 @@ class SolrSearchFilter extends SearchFilter implements InputFilterProviderInterf
             }
 
             $badges[] = [
-                'type' => 'facet',
-                'facetField' => $facetField,
-                'name' => $facetField->getName(),
-                'values' => $valueText,
-                'hasValues' => (is_countable(value: $values) ? count(value: $values) : 0) > 0,
-                'not' => !(($facetData['yesNo'] ?? null) !== null && $facetData['yesNo'] === 'no'),
-                'facetArguments' => http_build_query(data: $data),
+                'type'               => 'facet',
+                'facetField'         => $facetField,
+                'name'               => $facetField->getName(),
+                'values'             => $valueText,
+                'hasValues'          => (is_countable(value: $values) ? count(value: $values) : 0) > 0,
+                'not'                => !(($facetData['yesNo'] ?? null) !== null && $facetData['yesNo'] === 'no'),
+                'facetArguments'     => http_build_query(data: $data),
                 'resetEncodedFilter' => base64_encode(string: json_encode(value: $data, flags: JSON_THROW_ON_ERROR)),
             ];
         }

@@ -81,7 +81,7 @@
     "jetbrains/phpstorm-attributes": "^1",
     "monolog/monolog": "^3.10",
     "samsonasik/array-lookup": "^2",
-    "seld/jsonlint": "^1.9",
+    "seld/jsonlint": "^1.12",
     "webimpress/safe-writer": "^2.0",
     "webmozart/assert": "^2.0",
     "ext-curl": "*",
